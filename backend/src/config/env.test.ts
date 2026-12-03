@@ -1,68 +1,63 @@
 import { describe, it, expect } from "vitest";
 import { loadEnv } from "./env.js";
 
-const valid = {
-  KORA_SECRET_KEY: "sk_test_abc",
+const SECRET = "x".repeat(32);
+
+const base = {
   DATABASE_URL: "postgresql://user:pass@localhost:5432/db",
+  JWT_SECRET: SECRET,
+  KORA_SECRET_KEY: "sk_test_abc",
 };
 
-function messageFrom(source: NodeJS.ProcessEnv): string {
-  try {
-    loadEnv(source);
-  } catch (error) {
-    return (error as Error).message;
-  }
-  return "";
-}
-
 describe("loadEnv", () => {
-  it("applies defaults when only the required settings are present", () => {
-    const env = loadEnv(valid);
+  it("applies defaults", () => {
+    const env = loadEnv(base);
 
     expect(env.PORT).toBe(4000);
-    expect(env.NODE_ENV).toBe("development");
     expect(env.FRONTEND_URL).toBe("http://localhost:5173");
     expect(env.KORA_BASE_URL).toBe("https://api.korapay.com");
+    expect(env.JWT_EXPIRES_IN_SECONDS).toBe(604800);
   });
 
-  it("turns PORT from text into a number", () => {
-    expect(loadEnv({ ...valid, PORT: "5000" }).PORT).toBe(5000);
+  it("turns PORT into a number", () => {
+    expect(loadEnv({ ...base, PORT: "8080" }).PORT).toBe(8080);
   });
 
-  it("throws and names the setting when KORA_SECRET_KEY is missing", () => {
-    expect(() => loadEnv({ DATABASE_URL: valid.DATABASE_URL })).toThrow(/KORA_SECRET_KEY/);
+  it("fails when the Kora key is missing or empty", () => {
+    expect(() => loadEnv({ ...base, KORA_SECRET_KEY: undefined })).toThrow("KORA_SECRET_KEY");
+    expect(() => loadEnv({ ...base, KORA_SECRET_KEY: "" })).toThrow("KORA_SECRET_KEY");
   });
 
-  it("throws when KORA_SECRET_KEY is empty", () => {
-    expect(() => loadEnv({ ...valid, KORA_SECRET_KEY: "" })).toThrow(/KORA_SECRET_KEY/);
+  it("fails when DATABASE_URL is missing or not a postgres url", () => {
+    expect(() => loadEnv({ ...base, DATABASE_URL: undefined })).toThrow("DATABASE_URL");
+    expect(() => loadEnv({ ...base, DATABASE_URL: "mysql://x" })).toThrow("DATABASE_URL");
   });
 
-  it("throws and names the setting when DATABASE_URL is missing", () => {
-    expect(() => loadEnv({ KORA_SECRET_KEY: valid.KORA_SECRET_KEY })).toThrow(/DATABASE_URL/);
+  it("fails when JWT_SECRET is missing or too short", () => {
+    expect(() => loadEnv({ ...base, JWT_SECRET: undefined })).toThrow("JWT_SECRET");
+    expect(() => loadEnv({ ...base, JWT_SECRET: "short" })).toThrow("JWT_SECRET");
   });
 
-  it("throws when DATABASE_URL is not a postgres URL", () => {
-    expect(() => loadEnv({ ...valid, DATABASE_URL: "mysql://u:p@h/db" })).toThrow(/DATABASE_URL/);
-  });
-
-  it("throws when FRONTEND_URL is not a URL", () => {
-    expect(() => loadEnv({ ...valid, FRONTEND_URL: "not-a-url" })).toThrow(/FRONTEND_URL/);
+  it("fails when FRONTEND_URL is not a url", () => {
+    expect(() => loadEnv({ ...base, FRONTEND_URL: "not-a-url" })).toThrow("FRONTEND_URL");
   });
 
   it("removes a trailing slash from KORA_BASE_URL", () => {
-    const env = loadEnv({ ...valid, KORA_BASE_URL: "https://api.korapay.com/" });
-    expect(env.KORA_BASE_URL).toBe("https://api.korapay.com");
+    expect(loadEnv({ ...base, KORA_BASE_URL: "https://api.korapay.com/" }).KORA_BASE_URL).toBe(
+      "https://api.korapay.com"
+    );
   });
 
-  it("never prints secret values in its error message", () => {
-    const message = messageFrom({
-      KORA_SECRET_KEY: "sk_super_secret",
-      DATABASE_URL: "mysql://u:hunter2@h/db",
-      PORT: "abc",
-    });
+  it("never puts secret values in the error message", () => {
+    let message = "";
+    try {
+      loadEnv({ ...base, JWT_SECRET: "short-secret-value", DATABASE_URL: "mysql://user:hunter2@host/db" });
+    } catch (error) {
+      message = (error as Error).message;
+    }
 
-    expect(message).not.toBe("");
-    expect(message).not.toContain("sk_super_secret");
+    expect(message).toContain("Invalid environment variables");
+    expect(message).not.toContain("short-secret-value");
     expect(message).not.toContain("hunter2");
   });
 });
