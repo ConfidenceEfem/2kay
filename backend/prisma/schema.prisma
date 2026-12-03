@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Platform {
+  TELEGRAM
+  X
+}
+
+enum GiftStatus {
+  PENDING
+  FUNDED
+  FAILED
+}
+
+enum WithdrawalStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+  NEEDS_REVIEW
+}
+
+enum LedgerEntryType {
+  GIFT_CREDIT
+  WITHDRAWAL_DEBIT
+  WITHDRAWAL_REFUND
+}
+
+model User {
+  id            String       @id @default(cuid())
+  email         String       @unique
+  passwordHash  String
+  kycVerifiedAt DateTime?
+  kycFullName   String?
+  createdAt     DateTime     @default(now())
+
+  identities  SocialIdentity[]
+  giftsSent   Gift[]
+  withdrawals Withdrawal[]
+}
+
+// A social handle (e.g. @ada on Telegram). Exists as soon as someone sends it a gift.
+model SocialIdentity {
+  id             String    @id @default(cuid())
+  platform       Platform
+  username       String // always stored lowercase
+  platformUserId String?
+  verifiedAt     DateTime?
+  balanceKobo    Int       @default(0) // NGN, in kobo. Only the ledger service changes this.
+  createdAt      DateTime  @default(now())
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
+
+  gifts         Gift[]
+  withdrawals   Withdrawal[]
+  ledgerEntries LedgerEntry[]
+
+  @@unique([platform, username])
+}
+
+model Gift {
+  id            String     @id @default(cuid())
+  tokens        Int
+  amountKobo    Int // naira value of the gift: tokens x 10,000 kobo
+  message       String?
+  anonymous     Boolean    @default(false)
+  senderName    String?
+  senderEmail   String
+  status        GiftStatus @default(PENDING)
+  koraReference String     @unique
+
+  // What the sender actually paid, if not in naira
+  paymentCurrency String
+  paymentAmount   Int? // minor units of paymentCurrency
+  fxRate          Float?
+
+  createdAt DateTime  @default(now())
+  fundedAt  DateTime?
+
+  senderId String?
+  sender   User?   @relation(fields: [senderId], references: [id])
+
+  recipientId String
+  recipient   SocialIdentity @relation(fields: [recipientId], references: [id])
+
+  @@index([recipientId])
+}
+
+model Withdrawal {
+  id         String           @id @default(cuid())
+  amountKobo Int // naira taken from the balance
+  status     WithdrawalStatus @default(PENDING)
+
+  payoutCurrency String
+  payoutAmount   Int? // minor units of payoutCurrency
+  fxRate         Float?
+
+  destinationType    String // "bank_account" or "mobile_money"
+  destinationCode    String // bank code or mobile money operator
+  destinationAccount String // account number or phone number
+  destinationName    String?
+
+  conversionReference String? @unique
+  payoutReference     String  @unique
+  failureReason       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  identityId String
+  identity   SocialIdentity @relation(fields: [identityId], references: [id])
+
+  @@index([userId])
+}
+
+model LedgerEntry {
+  id              String          @id @default(cuid())
+  type            LedgerEntryType
+  amountKobo      Int // positive = credit, negative = debit
+  balanceAfterKobo Int
+  refId           String // the gift or withdrawal this belongs to
+  idempotencyKey  String          @unique // e.g. "gift:abc123:credit"
+  createdAt       DateTime        @default(now())
+
+  identityId String
+  identity   SocialIdentity @relation(fields: [identityId], references: [id])
+
+  @@index([identityId])
+}
+
+// Remembers webhooks we already handled, so a repeat does nothing
+model WebhookEvent {
+  id         String   @id @default(cuid())
+  provider   String
+  event      String
+  reference  String
+  receivedAt DateTime @default(now())
+
+  @@unique([provider, event, reference])
+}
