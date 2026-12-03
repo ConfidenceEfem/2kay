@@ -4,37 +4,53 @@ import type { ErrorRequestHandler } from "express";
 import { createAuthRouter } from "./auth/authRoutes.js";
 import type { TokenOptions } from "./auth/token.js";
 import type { Db } from "./db/client.js";
+import { createGiftRouter } from "./gifts/giftRoutes.js";
+import { createIdentityRouter } from "./identities/identityRoutes.js";
 import type { KoraClient } from "./kora/koraClient.js";
 import { createKoraWebhookRouter } from "./webhooks/koraWebhookRoute.js";
 
 export interface AppOptions {
   frontendUrl?: string;
+  backendUrl?: string; // the public address of this server, used for Kora's webhook
   db?: Db;
   jwt?: TokenOptions;
   bcryptCost?: number;
   kora?: KoraClient;
   koraSecretKey?: string;
+  telegramBotToken?: string;
 }
 
 export function createApp(options: AppOptions = {}) {
+  const { db, jwt, kora, koraSecretKey, frontendUrl, backendUrl, telegramBotToken } = options;
   const app = express();
 
   app.disable("x-powered-by");
-  app.use(cors({ origin: options.frontendUrl }));
+  app.use(cors({ origin: frontendUrl }));
   app.use(express.json());
 
   app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
   });
 
-  if (options.db && options.jwt) {
-    app.use("/auth", createAuthRouter({ db: options.db, jwt: options.jwt, bcryptCost: options.bcryptCost }));
+  if (db && jwt) {
+    app.use("/auth", createAuthRouter({ db, jwt, bcryptCost: options.bcryptCost }));
+    app.use("/identities", createIdentityRouter({ db, jwt, telegramBotToken }));
   }
 
-  if (options.db && options.kora && options.koraSecretKey) {
+  if (db && kora && koraSecretKey) {
+    app.use("/webhooks", createKoraWebhookRouter({ db, kora, secretKey: koraSecretKey }));
+  }
+
+  if (db && jwt && kora && frontendUrl && backendUrl) {
     app.use(
-      "/webhooks",
-      createKoraWebhookRouter({ db: options.db, kora: options.kora, secretKey: options.koraSecretKey })
+      "/gifts",
+      createGiftRouter({
+        db,
+        kora,
+        jwt,
+        redirectUrl: `${frontendUrl}/gift/complete`,
+        notificationUrl: `${backendUrl}/webhooks/kora`,
+      })
     );
   }
 

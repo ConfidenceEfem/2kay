@@ -12,6 +12,7 @@ const envSchema = z.object({
   JWT_EXPIRES_IN_SECONDS: z.coerce.number().int().positive().default(60 * 60 * 24 * 7),
   KORA_SECRET_KEY: z.string().min(1),
   KORA_BASE_URL: z.url().default("https://api.korapay.com").transform(withoutTrailingSlash),
+  TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

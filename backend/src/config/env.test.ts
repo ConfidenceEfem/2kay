@@ -1,11 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { loadEnv } from "./env.js";
 
-const SECRET = "x".repeat(32);
-
 const base = {
   DATABASE_URL: "postgresql://user:pass@localhost:5432/db",
-  JWT_SECRET: SECRET,
+  JWT_SECRET: "x".repeat(32),
   KORA_SECRET_KEY: "sk_test_abc",
 };
 
@@ -15,6 +13,7 @@ describe("loadEnv", () => {
 
     expect(env.PORT).toBe(4000);
     expect(env.FRONTEND_URL).toBe("http://localhost:5173");
+    expect(env.BACKEND_URL).toBe("http://localhost:4000");
     expect(env.KORA_BASE_URL).toBe("https://api.korapay.com");
     expect(env.JWT_EXPIRES_IN_SECONDS).toBe(604800);
   });
@@ -38,14 +37,27 @@ describe("loadEnv", () => {
     expect(() => loadEnv({ ...base, JWT_SECRET: "short" })).toThrow("JWT_SECRET");
   });
 
-  it("fails when FRONTEND_URL is not a url", () => {
+  it("fails when FRONTEND_URL or BACKEND_URL is not a url", () => {
     expect(() => loadEnv({ ...base, FRONTEND_URL: "not-a-url" })).toThrow("FRONTEND_URL");
+    expect(() => loadEnv({ ...base, BACKEND_URL: "not-a-url" })).toThrow("BACKEND_URL");
   });
 
-  it("removes a trailing slash from KORA_BASE_URL", () => {
-    expect(loadEnv({ ...base, KORA_BASE_URL: "https://api.korapay.com/" }).KORA_BASE_URL).toBe(
-      "https://api.korapay.com"
-    );
+  it("removes trailing slashes from every url", () => {
+    const env = loadEnv({
+      ...base,
+      FRONTEND_URL: "https://app.example.com/",
+      BACKEND_URL: "https://api.example.com/",
+      KORA_BASE_URL: "https://api.korapay.com/",
+    });
+
+    expect(env.FRONTEND_URL).toBe("https://app.example.com");
+    expect(env.BACKEND_URL).toBe("https://api.example.com");
+    expect(env.KORA_BASE_URL).toBe("https://api.korapay.com");
+  });
+
+  it("treats the Telegram bot token as optional", () => {
+    expect(loadEnv(base).TELEGRAM_BOT_TOKEN).toBeUndefined();
+    expect(loadEnv({ ...base, TELEGRAM_BOT_TOKEN: "123:abc" }).TELEGRAM_BOT_TOKEN).toBe("123:abc");
   });
 
   it("never puts secret values in the error message", () => {
