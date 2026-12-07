@@ -7,6 +7,7 @@ import { resolveBankAccount } from "../kora/bankAccount.js";
 import { KoraApiError } from "../kora/koraClient.js";
 import type { KoraClient } from "../kora/koraClient.js";
 import { submitPayout, verifyPayout } from "../kora/payout.js";
+import type { PayoutSubmission } from "../kora/payout.js";
 import { InsufficientBalanceError, postCredit, postDebit } from "../ledger/ledgerService.js";
 
 export const MIN_WITHDRAWAL_TOKENS = 5; // ₦500
@@ -17,7 +18,11 @@ export type WithdrawalErrorCode =
   | "IDENTITY_NOT_FOUND"
   | "ACCOUNT_NOT_FOUND"
   | "NAME_MISMATCH"
-  | "INSUFFICIENT_BALANCE";
+  | "INSUFFICIENT_BALANCE"
+  | "CURRENCY_NOT_SUPPORTED"
+  | "QUOTE_INVALID"
+  | "QUOTE_EXPIRED"
+  | "QUOTE_USED";
 
 export class WithdrawalError extends Error {
   constructor(
@@ -41,11 +46,13 @@ export interface WithdrawalDeps {
   notificationUrl?: string;
 }
 
-const publicSelect = {
+// failureReason can hold Kora's raw error text: it is for our logs and operators, and routes must not show it to users
+export const publicWithdrawalSelect = {
   id: true,
   status: true,
   amountKobo: true,
   payoutCurrency: true,
+  payoutAmount: true,
   destinationName: true,
   failureReason: true,
   createdAt: true,
@@ -131,7 +138,7 @@ export async function requestWithdrawal(db: Db, deps: WithdrawalDeps, user: { id
     email: account.email,
   });
 
-  return db.withdrawal.findUniqueOrThrow({ where: { id: withdrawal.id }, select: publicSelect });
+  return db.withdrawal.findUniqueOrThrow({ where: { id: withdrawal.id }, select: publicWithdrawalSelect });
 }
 
 async function attemptPayout(
@@ -140,7 +147,7 @@ async function attemptPayout(
   withdrawalId: string,
   payout: { reference: string; amountKobo: number; bankCode: string; accountNumber: string; accountName: string; email: string }
 ) {
-  let submission;
+  let submission: PayoutSubmission;
   try {
     submission = await submitPayout(deps.kora, {
       reference: payout.reference,
@@ -159,6 +166,11 @@ async function attemptPayout(
     return;
   }
 
+  await applyPayoutSubmission(db, withdrawalId, submission);
+}
+
+// What to do with Kora's answer to a payout request. Shared by every kind of withdrawal.
+export async function applyPayoutSubmission(db: Db, withdrawalId: string, submission: PayoutSubmission) {
   if (submission.kind === "rejected") {
     await failWithdrawal(db, withdrawalId, submission.message);
   } else if (submission.kind === "submitted") {
@@ -196,6 +208,15 @@ export async function failWithdrawal(db: Db, withdrawalId: string, reason: strin
     });
     return true;
   });
+}
+
+// Holds the money and hands the withdrawal to a human, for cases we cannot safely resolve alone
+export async function flagForReview(db: Db, withdrawalId: string, reason: string): Promise<boolean> {
+  const { count } = await db.withdrawal.updateMany({
+    where: { id: withdrawalId, status: "PROCESSING" },
+    data: { status: "NEEDS_REVIEW", failureReason: reason.slice(0, 200) },
+  });
+  return count === 1;
 }
 
 export type SettleOutcome = "paid" | "refunded" | "unconfirmed" | "already_final" | "not_found";

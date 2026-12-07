@@ -10,6 +10,7 @@ datasource db {
 enum Platform {
   TELEGRAM
   X
+  TIKTOK
 }
 
 enum GiftStatus {
@@ -147,4 +148,17 @@ model WebhookEvent {
   receivedAt DateTime @default(now())
 
   @@unique([provider, event, reference])
+}
+
+// A platform login someone has started but not finished. Deleted when used, or after it expires.
+model PendingClaim {
+  state        String   @id // random value we send to the platform and get back, so we know it is ours
+  userId       String // the logged-in person who started the claim
+  identityId   String // the handle being claimed
+  platform     Platform
+  codeVerifier String? // PKCE secret, for platforms that use it
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([expiresAt])
 }

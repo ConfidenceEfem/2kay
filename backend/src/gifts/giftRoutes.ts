@@ -1,6 +1,6 @@
 import { Router } from "express";
 import type { Response } from "express";
-import { getUserId, requireAuth } from "../auth/authMiddleware.js";
+import { getOptionalUserId, optionalAuth } from "../auth/authMiddleware.js";
 import type { TokenOptions } from "../auth/token.js";
 import type { Db } from "../db/client.js";
 import { KoraApiError } from "../kora/koraClient.js";
@@ -8,6 +8,8 @@ import type { KoraClient } from "../kora/koraClient.js";
 import { handleKoraWebhook } from "../webhooks/koraWebhook.js";
 import { startGiftCheckout } from "./giftCheckout.js";
 import { GiftError } from "./giftService.js";
+import type { Sender } from "./giftService.js";
+import { guestEmailSchema } from "./schemas.js";
 
 export interface GiftRouterDeps {
   db: Db;
@@ -17,7 +19,7 @@ export interface GiftRouterDeps {
   notificationUrl: string; // where Kora sends the webhook
 }
 
-// What the frontend is allowed to see about a gift
+// What anyone holding the gift reference may see. Never the sender's email.
 const publicGiftSelect = {
   id: true,
   tokens: true,
@@ -34,14 +36,32 @@ function unauthorized(res: Response) {
 export function createGiftRouter({ db, kora, jwt, redirectUrl, notificationUrl }: GiftRouterDeps): Router {
   const router = Router();
 
-  router.use(requireAuth(jwt.secret));
-
-  router.post("/", async (req, res, next) => {
+  // Anyone can send a gift. Logged in, the email comes from the account; as a guest, from the request.
+  router.post("/", optionalAuth(jwt.secret), async (req, res, next) => {
     try {
-      const sender = await db.user.findUnique({ where: { id: getUserId(res) }, select: { id: true, email: true } });
-      if (!sender) {
-        unauthorized(res);
-        return;
+      const userId = getOptionalUserId(res);
+      let sender: Sender;
+
+      if (userId) {
+        const user = await db.user.findUnique({ where: { id: userId }, select: { id: true, email: true } });
+        if (!user) {
+          unauthorized(res);
+          return;
+        }
+        sender = { id: user.id, email: user.email };
+      } else {
+        const guestEmail = guestEmailSchema.safeParse((req.body as { senderEmail?: unknown } | undefined)?.senderEmail);
+        if (!guestEmail.success) {
+          res.status(400).json({
+            error: {
+              code: "INVALID_INPUT",
+              message: "Please check the details you entered",
+              issues: ["Enter a valid email address so we can send your receipt"],
+            },
+          });
+          return;
+        }
+        sender = { id: null, email: guestEmail.data };
       }
 
       const { gift, checkoutUrl } = await startGiftCheckout(db, kora, sender, req.body, { redirectUrl, notificationUrl });
@@ -78,11 +98,12 @@ export function createGiftRouter({ db, kora, jwt, redirectUrl, notificationUrl }
     }
   });
 
-  // The sender checks whether their gift was paid. Only the sender can see it.
+  // Checking whether a gift was paid. The reference is random and only the payer learns it (from
+  // Kora's redirect), so it works as a private link and needs no login: guests can use it too.
   router.get("/:reference", async (req, res, next) => {
     try {
       const reference = String(req.params.reference);
-      const where = { koraReference: reference, senderId: getUserId(res) };
+      const where = { koraReference: reference };
 
       let gift = await db.gift.findFirst({ where, select: publicGiftSelect });
       if (!gift) {

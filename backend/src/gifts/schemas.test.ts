@@ -29,8 +29,8 @@ describe("createGiftSchema", () => {
     expect(createGiftSchema.safeParse({ ...valid, tokens }).success).toBe(false);
   });
 
-  it("rejects an unknown platform", () => {
-    expect(createGiftSchema.safeParse({ ...valid, platform: "TIKTOK" }).success).toBe(false);
+    it("rejects an unknown platform", () => {
+    expect(createGiftSchema.safeParse({ ...valid, platform: "FACEBOOK" }).success).toBe(false);
   });
 
   it("enforces Telegram handle length", () => {

@@ -1,3 +1,4 @@
+import type { ClaimPlatform } from "../claims/provider.js";
 import type { Db } from "../db/client.js";
 import type { TelegramUser } from "../telegram/telegramAuth.js";
 
@@ -8,29 +9,39 @@ export class IdentityError extends Error {
   }
 }
 
-// Links a verified Telegram account to a 2kay user, together with any balance already on the handle
-export async function claimTelegramIdentity(db: Db, userId: string, telegram: TelegramUser) {
+// An account the platform itself has just confirmed belongs to the person logging in
+export interface VerifiedAccount {
+  platform: ClaimPlatform;
+  username: string;
+  platformUserId: string;
+}
+
+// Links a verified platform account to a 2kay user, together with any balance already on the handle
+export async function claimIdentity(db: Db, userId: string, account: VerifiedAccount) {
+  const { platform, platformUserId } = account;
+  const username = account.username.toLowerCase();
+
   return db.$transaction(async (tx) => {
     // Creates the handle if nobody has gifted to it yet. Atomic, so two claims can't both create it.
     const identity = await tx.socialIdentity.upsert({
-      where: { platform_username: { platform: "TELEGRAM", username: telegram.username } },
-      create: { platform: "TELEGRAM", username: telegram.username },
+      where: { platform_username: { platform, username } },
+      create: { platform, username },
       update: {},
     });
 
-    // This handle was verified before for a different Telegram account: the username was reused
-    if (identity.platformUserId && identity.platformUserId !== telegram.id) throw new IdentityError("IDENTITY_TAKEN");
+    // This handle was verified before for a different platform account: the username was reused
+    if (identity.platformUserId && identity.platformUserId !== platformUserId) throw new IdentityError("IDENTITY_TAKEN");
 
-    // This Telegram account already belongs to someone else on 2kay
+    // This platform account already belongs to someone else on 2kay
     const heldElsewhere = await tx.socialIdentity.findFirst({
-      where: { platform: "TELEGRAM", platformUserId: telegram.id, userId: { not: userId } },
+      where: { platform, platformUserId, userId: { not: userId } },
     });
     if (heldElsewhere) throw new IdentityError("IDENTITY_TAKEN");
 
     // The condition makes this win-or-lose in one step: if someone else got there first, nothing changes
     const { count } = await tx.socialIdentity.updateMany({
       where: { id: identity.id, OR: [{ userId: null }, { userId }] },
-      data: { userId, platformUserId: telegram.id, verifiedAt: identity.verifiedAt ?? new Date() },
+      data: { userId, platformUserId, verifiedAt: identity.verifiedAt ?? new Date() },
     });
     if (count === 0) throw new IdentityError("IDENTITY_TAKEN");
 
@@ -39,6 +50,10 @@ export async function claimTelegramIdentity(db: Db, userId: string, telegram: Te
       select: { id: true, platform: true, username: true, balanceKobo: true },
     });
   });
+}
+
+export function claimTelegramIdentity(db: Db, userId: string, telegram: TelegramUser) {
+  return claimIdentity(db, userId, { platform: "TELEGRAM", username: telegram.username, platformUserId: telegram.id });
 }
 
 export async function listIdentities(db: Db, userId: string) {

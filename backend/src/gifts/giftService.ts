@@ -17,7 +17,7 @@ export class GiftError extends Error {
 }
 
 export interface Sender {
-  id: string;
+  id: string | null; // null for a guest who has no account
   email: string;
 }
 

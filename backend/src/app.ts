@@ -1,13 +1,20 @@
 import cors from "cors";
 import express from "express";
-import type { ErrorRequestHandler } from "express";
+import type { ErrorRequestHandler, RequestHandler } from "express";
+import { requireAuth } from "./auth/authMiddleware.js";
 import { createAuthRouter } from "./auth/authRoutes.js";
 import type { TokenOptions } from "./auth/token.js";
+import { createBankRouter } from "./banks/bankRoutes.js";
+import type { ClaimProviders } from "./claims/claimService.js";
 import type { Db } from "./db/client.js";
 import { createGiftRouter } from "./gifts/giftRoutes.js";
+import { limitByIp, limitByUser } from "./http/rateLimit.js";
+import type { RateLimitConfig } from "./http/rateLimit.js";
 import { createIdentityRouter } from "./identities/identityRoutes.js";
 import type { KoraClient } from "./kora/koraClient.js";
+import { createKycRouter } from "./kyc/kycRoutes.js";
 import { createKoraWebhookRouter } from "./webhooks/koraWebhookRoute.js";
+import { createWithdrawalRouter } from "./withdrawals/withdrawalRoutes.js";
 
 export interface AppOptions {
   frontendUrl?: string;
@@ -15,18 +22,42 @@ export interface AppOptions {
   db?: Db;
   jwt?: TokenOptions;
   bcryptCost?: number;
-  kora?: KoraClient;
-  koraSecretKey?: string;
+  kora?: KoraClient; // already holds the secret and public keys it needs
+  koraSecretKey?: string; // used only to verify webhook signatures
   telegramBotToken?: string;
+  claimProviders?: ClaimProviders; // X and TikTok logins, for claiming a handle
+  rateLimits?: RateLimitConfig; // leave out to switch limiting off (tests)
+  trustProxy?: number; // how many proxies sit in front of the server (Render: 1)
 }
 
 export function createApp(options: AppOptions = {}) {
-  const { db, jwt, kora, koraSecretKey, frontendUrl, backendUrl, telegramBotToken } = options;
+  const { db, jwt, kora, koraSecretKey, frontendUrl, backendUrl, telegramBotToken, claimProviders, rateLimits, trustProxy } =
+    options;
   const app = express();
 
   app.disable("x-powered-by");
+  if (trustProxy !== undefined) app.set("trust proxy", trustProxy);
   app.use(cors({ origin: frontendUrl }));
   app.use(express.json());
+
+  if (rateLimits) {
+    // Kora's webhooks and the health check are never limited: blocking Kora's retries could delay a payment
+    const everything = limitByIp(rateLimits.api);
+    const unlessExempt: RequestHandler = (req, res, next) =>
+      req.path === "/health" || req.path.startsWith("/webhooks") ? next() : everything(req, res, next);
+    app.use(unlessExempt);
+
+    if (db && jwt) {
+      app.post("/auth/login", limitByIp(rateLimits.login));
+      app.post("/auth/register", limitByIp(rateLimits.register));
+
+      if (kora) {
+        // Login runs first, so strangers cannot use up a real person's allowance
+        app.post("/kyc/bvn", requireAuth(jwt.secret), limitByUser(rateLimits.bvn));
+        app.post("/withdrawals", requireAuth(jwt.secret), limitByUser(rateLimits.withdrawal));
+      }
+    }
+  }
 
   app.get("/health", (_req, res) => {
     res.json({ status: "ok" });
@@ -34,11 +65,19 @@ export function createApp(options: AppOptions = {}) {
 
   if (db && jwt) {
     app.use("/auth", createAuthRouter({ db, jwt, bcryptCost: options.bcryptCost }));
-    app.use("/identities", createIdentityRouter({ db, jwt, telegramBotToken }));
+    app.use("/identities", createIdentityRouter({ db, jwt, telegramBotToken, frontendUrl, claimProviders }));
   }
 
   if (db && kora && koraSecretKey) {
     app.use("/webhooks", createKoraWebhookRouter({ db, kora, secretKey: koraSecretKey }));
+  }
+
+  if (db && jwt && kora) {
+    app.use("/kyc", createKycRouter({ db, kora, jwt }));
+  }
+
+  if (jwt && kora) {
+    app.use("/banks", createBankRouter({ jwt, kora }));
   }
 
   if (db && jwt && kora && frontendUrl && backendUrl) {
@@ -52,6 +91,10 @@ export function createApp(options: AppOptions = {}) {
         notificationUrl: `${backendUrl}/webhooks/kora`,
       })
     );
+  }
+
+  if (db && jwt && kora && backendUrl) {
+    app.use("/withdrawals", createWithdrawalRouter({ db, kora, jwt, notificationUrl: `${backendUrl}/webhooks/kora` }));
   }
 
   app.use((_req, res) => {

@@ -42,6 +42,7 @@ describe("createKoraClient", () => {
     const fetchMock = fakeFetch(200, { status: true, data: [] });
     const client = createKoraClient({
       secretKey: SECRET,
+      publicKey: "pk_test_public",
       baseUrl: `${BASE}/`,
       fetchImpl: fetchMock as unknown as typeof fetch,
     });

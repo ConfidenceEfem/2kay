@@ -30,6 +30,9 @@ export interface KoraBank {
 
 export interface KoraClientOptions {
   secretKey: string;
+  // Kora accepts only the public key on some endpoints (the bank list, as found in sandbox).
+  // It is not used for anything that moves money.
+  publicKey?: string;
   baseUrl: string;
   fetchImpl?: typeof fetch; // tests pass a fake here
   timeoutMs?: number;
@@ -38,17 +41,17 @@ export interface KoraClientOptions {
 export type KoraClient = ReturnType<typeof createKoraClient>;
 
 export function createKoraClient(options: KoraClientOptions) {
-  const { secretKey, baseUrl, fetchImpl = fetch, timeoutMs = 15_000 } = options;
+  const { secretKey, publicKey, baseUrl, fetchImpl = fetch, timeoutMs = 15_000 } = options;
   const apiRoot = `${baseUrl.replace(/\/+$/, "")}/merchant/api/v1`;
 
-  async function request<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+  async function request<T>(method: "GET" | "POST", path: string, key: string, body?: unknown): Promise<T> {
     let response: Response;
 
     try {
       response = await fetchImpl(`${apiRoot}${path}`, {
         method,
         headers: {
-          Authorization: `Bearer ${secretKey}`,
+          Authorization: `Bearer ${key}`,
           "Content-Type": "application/json",
           Accept: "application/json",
         },
@@ -83,13 +86,25 @@ export function createKoraClient(options: KoraClientOptions) {
     return json.data as T;
   }
 
+  function requirePublicKey(): string {
+    if (!publicKey) {
+      // A setup mistake, not a Kora outage: say exactly what to fix, and send nothing
+      throw new Error("KORA_PUBLIC_KEY is not set. Add your Kora public key to .env.");
+    }
+    return publicKey;
+  }
+
   return {
-    get: <T>(path: string) => request<T>("GET", path),
-    post: <T>(path: string, body: unknown) => request<T>("POST", path, body),
+    get: <T>(path: string) => request<T>("GET", path, secretKey),
+    post: <T>(path: string, body: unknown) => request<T>("POST", path, secretKey, body),
 
-    getBalances: () => request<KoraBalances>("GET", "/balances"),
+    getWithPublicKey: <T>(path: string) => request<T>("GET", path, requirePublicKey()),
+    postWithPublicKey: <T>(path: string, body: unknown) => request<T>("POST", path, requirePublicKey(), body),
 
+    getBalances: () => request<KoraBalances>("GET", "/balances", secretKey),
+
+    // Sandbox answers 401 to the secret key here and 200 to the public key
     listBanks: (countryCode: string) =>
-      request<KoraBank[]>("GET", `/misc/banks?countryCode=${encodeURIComponent(countryCode)}`),
+      request<KoraBank[]>("GET", `/misc/banks?countryCode=${encodeURIComponent(countryCode)}`, requirePublicKey()),
   };
 }

@@ -3,11 +3,15 @@ import { failGift, fundGift } from "../gifts/giftService.js";
 import type { FundDetails } from "../gifts/giftService.js";
 import type { KoraClient } from "../kora/koraClient.js";
 import { verifyCharge } from "../kora/verifyCharge.js";
+import { settleWithdrawal } from "../withdrawals/withdrawalService.js";
 
 export type WebhookOutcome =
   | "funded"
   | "already_funded"
   | "gift_failed"
+  | "withdrawal_paid"
+  | "withdrawal_refunded"
+  | "already_settled"
   | "ignored" // not something we need to act on: tell Kora "got it"
   | "unconfirmed" // Kora can't confirm yet: ask Kora to retry later
   | "needs_review"; // something doesn't add up: nothing credited, a human should look
@@ -23,6 +27,24 @@ export async function handleKoraWebhook(db: Db, kora: KoraClient, payload: KoraW
 
   if (payload.event === "charge.failed") {
     return (await failGift(db, reference)) ? "gift_failed" : "ignored";
+  }
+
+  if (payload.event === "transfer.success" || payload.event === "transfer.failed") {
+    // The event is only a nudge: we ask Kora what really happened and settle on Kora's answer
+    const settled = await settleWithdrawal(db, kora, reference);
+
+    switch (settled) {
+      case "paid":
+        return "withdrawal_paid";
+      case "refunded":
+        return "withdrawal_refunded";
+      case "already_final":
+        return "already_settled";
+      case "not_found":
+        return "ignored";
+      case "unconfirmed":
+        return "unconfirmed";
+    }
   }
 
   if (payload.event !== "charge.success") return "ignored";

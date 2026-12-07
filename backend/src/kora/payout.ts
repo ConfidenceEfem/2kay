@@ -5,8 +5,11 @@ export interface PayoutParams {
   reference: string; // unique per withdrawal, at least 5 characters
   amount: number; // in the payout currency, as a normal amount like 500.25
   currency: string;
-  bankCode: string;
-  accountNumber: string;
+  // Either a bank account...
+  bankCode?: string;
+  accountNumber?: string;
+  // ...or a mobile money wallet
+  mobileMoney?: { operator: string; number: string };
   customerName: string;
   customerEmail: string;
   narration: string;
@@ -22,7 +25,7 @@ export type PayoutSubmission =
 
 // Kora says a 502/504 does not mean the payout failed. Only a clear refusal counts as one.
 // 408 (timeout) is ambiguous, so it is treated as uncertain too.
-function isDefiniteRejection(error: KoraApiError): boolean {
+export function isDefiniteRejection(error: KoraApiError): boolean {
   return error.status !== 0 && error.status < 500 && error.status !== 408;
 }
 
@@ -43,20 +46,38 @@ export function normalizePayoutStatus(raw: unknown): PayoutStatus {
   }
 }
 
+function destinationFor(params: PayoutParams) {
+  const common = {
+    amount: Math.round(params.amount * 100) / 100, // two decimal places
+    currency: params.currency,
+    narration: params.narration,
+    customer: { name: params.customerName, email: params.customerEmail },
+  };
+
+  if (params.mobileMoney) {
+    return {
+      type: "mobile_money",
+      ...common,
+      mobile_money: { operator: params.mobileMoney.operator, mobile_number: params.mobileMoney.number },
+    };
+  }
+
+  if (!params.bankCode || !params.accountNumber) throw new Error("INVALID_DESTINATION");
+
+  return {
+    type: "bank_account",
+    ...common,
+    bank_account: { bank: params.bankCode, account: params.accountNumber },
+  };
+}
+
 export async function submitPayout(kora: KoraClient, params: PayoutParams): Promise<PayoutSubmission> {
   if (params.reference.length < 5) throw new Error("INVALID_REFERENCE");
   if (!Number.isFinite(params.amount) || params.amount <= 0) throw new Error("INVALID_AMOUNT");
 
   const body = {
     reference: params.reference,
-    destination: {
-      type: "bank_account",
-      amount: Math.round(params.amount * 100) / 100, // two decimal places
-      currency: params.currency,
-      narration: params.narration,
-      bank_account: { bank: params.bankCode, account: params.accountNumber },
-      customer: { name: params.customerName, email: params.customerEmail },
-    },
+    destination: destinationFor(params),
     ...(params.notificationUrl && { notification_url: params.notificationUrl }),
   };
 

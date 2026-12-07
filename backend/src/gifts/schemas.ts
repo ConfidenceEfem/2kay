@@ -9,9 +9,36 @@ const optionalText = (max: number) =>
     .optional()
     .transform((value) => (value ? value : undefined));
 
+// A guest has no account, so Kora's checkout and receipt need an email from them
+export const guestEmailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());
+
+const HANDLE_RULES = {
+  TELEGRAM: {
+    label: "Telegram",
+    min: 5,
+    max: 32,
+    allowed: /^[a-z0-9_]+$/,
+    charactersMessage: "Handles use only letters, numbers and underscores",
+  },
+  X: {
+    label: "X",
+    min: 1,
+    max: 15,
+    allowed: /^[a-z0-9_]+$/,
+    charactersMessage: "Handles use only letters, numbers and underscores",
+  },
+  TIKTOK: {
+    label: "TikTok",
+    min: 2,
+    max: 24,
+    allowed: /^[a-z0-9_.]+$/,
+    charactersMessage: "TikTok handles use only letters, numbers, underscores and periods",
+  },
+} as const;
+
 export const createGiftSchema = z
   .object({
-    platform: z.enum(["TELEGRAM", "X"]),
+    platform: z.enum(["TELEGRAM", "X", "TIKTOK"]),
     // "@Ada_Lovelace" and "ada_lovelace" mean the same person
     username: z
       .string()
@@ -29,16 +56,18 @@ export const createGiftSchema = z
   })
   .superRefine((value, ctx) => {
     const { platform, username } = value;
-    const limits = platform === "TELEGRAM" ? { min: 5, max: 32 } : { min: 1, max: 15 };
+    const rules = HANDLE_RULES[platform];
 
-    if (!/^[a-z0-9_]+$/.test(username)) {
-      ctx.addIssue({ code: "custom", path: ["username"], message: "Handles use only letters, numbers and underscores" });
-    } else if (username.length < limits.min || username.length > limits.max) {
+    if (!rules.allowed.test(username)) {
+      ctx.addIssue({ code: "custom", path: ["username"], message: rules.charactersMessage });
+    } else if (username.length < rules.min || username.length > rules.max) {
       ctx.addIssue({
         code: "custom",
         path: ["username"],
-        message: `A ${platform === "TELEGRAM" ? "Telegram" : "X"} handle is ${limits.min}-${limits.max} characters`,
+        message: `A ${rules.label} handle is ${rules.min}-${rules.max} characters`,
       });
+    } else if (platform === "TIKTOK" && username.endsWith(".")) {
+      ctx.addIssue({ code: "custom", path: ["username"], message: "A TikTok handle cannot end with a period" });
     }
   });
 
