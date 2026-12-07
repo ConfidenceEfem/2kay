@@ -23,24 +23,42 @@ describe("createClaimProviders", () => {
   it("switches on only the platforms that have credentials", () => {
     const onlyX = createClaimProviders({ BACKEND_URL, X_CLIENT_ID: "id", X_CLIENT_SECRET: "secret" });
     const onlyTiktok = createClaimProviders({ BACKEND_URL, TIKTOK_CLIENT_KEY: "key", TIKTOK_CLIENT_SECRET: "secret" });
+    const onlyTelegram = createClaimProviders({ BACKEND_URL, TELEGRAM_BOT_ID: "123", TELEGRAM_BOT_SECRET: "secret" });
 
     expect(Object.keys(onlyX)).toEqual(["X"]);
     expect(Object.keys(onlyTiktok)).toEqual(["TIKTOK"]);
+    expect(Object.keys(onlyTelegram)).toEqual(["TELEGRAM"]);
   });
 
-  it("sends people back to the address derived from the backend URL", () => {
-    const { X, TIKTOK } = createClaimProviders({
+  it("switches on all three together", () => {
+    const providers = createClaimProviders({
       BACKEND_URL,
       X_CLIENT_ID: "id",
       X_CLIENT_SECRET: "secret",
       TIKTOK_CLIENT_KEY: "key",
       TIKTOK_CLIENT_SECRET: "secret",
+      TELEGRAM_BOT_ID: "123",
+      TELEGRAM_BOT_SECRET: "secret",
     });
 
-    const xRedirect = new URL(X!.buildAuthorizationUrl("s", "c")).searchParams.get("redirect_uri");
-    const tiktokRedirect = new URL(TIKTOK!.buildAuthorizationUrl("s")).searchParams.get("redirect_uri");
+    expect(Object.keys(providers).sort()).toEqual(["TELEGRAM", "TIKTOK", "X"]);
+  });
 
-    expect(xRedirect).toBe("https://api.example.com/identities/claim/callback/x");
-    expect(tiktokRedirect).toBe("https://api.example.com/identities/claim/callback/tiktok");
+  it("sends people back to the address derived from the backend URL", () => {
+    const { X, TIKTOK, TELEGRAM } = createClaimProviders({
+      BACKEND_URL,
+      X_CLIENT_ID: "id",
+      X_CLIENT_SECRET: "secret",
+      TIKTOK_CLIENT_KEY: "key",
+      TIKTOK_CLIENT_SECRET: "secret",
+      TELEGRAM_BOT_ID: "123",
+      TELEGRAM_BOT_SECRET: "secret",
+    });
+
+    const redirectOf = (url: string) => new URL(url).searchParams.get("redirect_uri");
+
+    expect(redirectOf(X!.buildAuthorizationUrl("s", "c"))).toBe("https://api.example.com/identities/claim/callback/x");
+    expect(redirectOf(TIKTOK!.buildAuthorizationUrl("s"))).toBe("https://api.example.com/identities/claim/callback/tiktok");
+    expect(redirectOf(TELEGRAM!.buildAuthorizationUrl("s", "c"))).toBe("https://api.example.com/identities/claim/callback/telegram");
   });
 });
