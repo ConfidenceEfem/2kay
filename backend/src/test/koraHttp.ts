@@ -13,6 +13,7 @@ export type Routes = Record<string, () => Reply | Promise<Reply>>;
 function clientFor(fetchMock: ReturnType<typeof vi.fn>) {
   return createKoraClient({
     secretKey: "sk_test_x",
+    publicKey: "pk_test_x",
     baseUrl: "https://kora.example.com",
     fetchImpl: fetchMock as unknown as typeof fetch,
   });

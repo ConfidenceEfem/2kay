@@ -1,6 +1,6 @@
 import { Router } from "express";
 import type { Response } from "express";
-import { getOptionalUserId, optionalAuth } from "../auth/authMiddleware.js";
+import { getOptionalUserId, getUserId, optionalAuth, requireAuth } from "../auth/authMiddleware.js";
 import type { TokenOptions } from "../auth/token.js";
 import type { Db } from "../db/client.js";
 import { KoraApiError } from "../kora/koraClient.js";
@@ -94,6 +94,59 @@ export function createGiftRouter({ db, kora, jwt, redirectUrl, notificationUrl }
         return;
       }
 
+      next(error);
+    }
+  });
+
+    // Gifts the logged-in person sent
+  router.get("/sent", requireAuth(jwt.secret), async (_req, res, next) => {
+    try {
+      const gifts = await db.gift.findMany({
+        where: { senderId: getUserId(res) },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        select: {
+          id: true,
+          tokens: true,
+          amountKobo: true,
+          status: true,
+          paymentCurrency: true,
+          message: true,
+          createdAt: true,
+          recipient: { select: { platform: true, username: true } },
+        },
+      });
+      res.json({ gifts });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Paid gifts sent to handles this person has claimed. An anonymous sender's name is never shown.
+  router.get("/received", requireAuth(jwt.secret), async (_req, res, next) => {
+    try {
+      const rows = await db.gift.findMany({
+        where: { status: "FUNDED", recipient: { userId: getUserId(res) } },
+        orderBy: { fundedAt: "desc" },
+        take: 50,
+        select: {
+          id: true,
+          tokens: true,
+          amountKobo: true,
+          message: true,
+          anonymous: true,
+          senderName: true,
+          fundedAt: true,
+          recipient: { select: { platform: true, username: true } },
+        },
+      });
+
+      const gifts = rows.map(({ anonymous, senderName, ...gift }) => ({
+        ...gift,
+        from: anonymous ? null : senderName,
+      }));
+      res.json({ gifts });
+    } catch (error) {
       next(error);
     }
   });

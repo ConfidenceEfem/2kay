@@ -26,6 +26,8 @@ const limits = (overrides: Partial<RateLimitConfig> = {}): RateLimitConfig => ({
   register: rule(3),
   bvn: rule(2),
   withdrawal: rule(2),
+    gift: rule(2),
+  claim: rule(2),
   api: rule(1_000),
   ...overrides,
 });
@@ -160,5 +162,17 @@ describe("when limits are not configured", () => {
     const app = build(undefined);
 
     for (let i = 0; i < 20; i++) expect((await login(app)).status).toBe(401);
+  });
+});
+
+describe("gift limit", () => {
+  it("blocks a client that starts too many gifts", async () => {
+    const app = build(limits());
+
+    for (let i = 0; i < 2; i++) expect((await request(app).post("/gifts").send({})).status).toBe(400);
+
+    const blocked = await request(app).post("/gifts").send({});
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe("RATE_LIMITED");
   });
 });

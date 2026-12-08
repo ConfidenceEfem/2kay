@@ -12,6 +12,8 @@ export interface RateLimitConfig {
   register: LimitRule;
   bvn: LimitRule;
   withdrawal: LimitRule;
+  gift: LimitRule; // anyone can start a payment, so it is limited per client address
+  claim: LimitRule;
   api: LimitRule; // everything else, except Kora's webhooks
 }
 
@@ -24,6 +26,8 @@ export const PRODUCTION_LIMITS: RateLimitConfig = {
   bvn: { windowMs: HOUR, limit: 5 }, // each check costs money
   withdrawal: { windowMs: HOUR, limit: 10 },
   api: { windowMs: MINUTE, limit: 300 },
+    gift: { windowMs: HOUR, limit: 30 },
+  claim: { windowMs: HOUR, limit: 20 },
 };
 
 function build(rule: LimitRule, keyGenerator?: (req: unknown, res: { locals: Record<string, unknown> }) => string): RequestHandler {

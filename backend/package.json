@@ -10,6 +10,7 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "kora:check": "tsx src/scripts/koraCheck.ts",
+    "kora:bvn": "tsx src/scripts/koraBvnProbe.ts",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "postinstall": "prisma generate"

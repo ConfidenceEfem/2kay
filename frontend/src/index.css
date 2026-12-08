@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Unbounded Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-pay: #15cea5;
+  --color-pay-deep: #0fb08c;
+  --color-pay-soft: #c9f5e8;
+  --color-bottle: #0b3d33;
+  --color-bottle-soft: #3f6d61;
+  --color-mint: #e6faf3;
+  --color-mist: #f4fbf8;
+  --color-marigold: #ffc93c;
+  --color-coral: #d9402b;
+
+  --animate-ticket-in: ticket-in 1000ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-roll: roll 380ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+
+  @keyframes ticket-in {
+    from {
+      opacity: 0;
+      transform: translateY(-48px) rotate(-12deg) scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-9px);
+    }
+  }
+  @keyframes roll {
+    from {
+      opacity: 0;
+      transform: translateY(55%);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-mist);
+    color: var(--color-bottle);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-pay);
+    color: var(--color-bottle);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-bottle);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* The gift ticket: a card with a semicircle cut out of the top and bottom edge, where the stub tears off */
+.ticket {
+  --notch: 13px;
+  --split: 36%;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at var(--split) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--split) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at var(--split) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--split) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

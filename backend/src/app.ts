@@ -51,6 +51,9 @@ export function createApp(options: AppOptions = {}) {
       app.post("/auth/login", limitByIp(rateLimits.login));
       app.post("/auth/register", limitByIp(rateLimits.register));
 
+      app.post("/gifts", limitByIp(rateLimits.gift));
+      app.post("/identities/claim/start", limitByIp(rateLimits.claim));
+
       if (kora) {
         // Login runs first, so strangers cannot use up a real person's allowance
         app.post("/kyc/bvn", requireAuth(jwt.secret), limitByUser(rateLimits.bvn));

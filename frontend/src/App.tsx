@@ -1,0 +1,41 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import Send from "./pages/Send";
+import GiftComplete from "./pages/GiftComplete";
+import Dashboard from "./pages/Dashboard";
+import Claim from "./pages/Claim";
+import Verify from "./pages/Verify";
+import Withdraw from "./pages/Withdraw";
+import { ClaimError, ClaimSuccess } from "./pages/ClaimResult";
+import NotFound from "./pages/NotFound";
+import History from "./pages/History";
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/send" element={<Send />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+                    <Route path="/claim" element={<Claim />} />
+          <Route path="/claim/success" element={<ClaimSuccess />} />
+          <Route path="/claim/error" element={<ClaimError />} />
+          <Route path="/gift/complete" element={<GiftComplete />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+                        <Route path="/verify" element={<Verify />} />
+                                    <Route path="/history" element={<History />} />
+            <Route path="/withdraw" element={<Withdraw />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
