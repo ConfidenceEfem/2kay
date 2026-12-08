@@ -13,6 +13,7 @@ import Withdraw from "./pages/Withdraw";
 import { ClaimError, ClaimSuccess } from "./pages/ClaimResult";
 import NotFound from "./pages/NotFound";
 import History from "./pages/History";
+import Share from "./pages/Share";
 
 export default function App() {
   return (
@@ -21,6 +22,9 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/send" element={<Send />} />
+                    <Route path="/to/:platform/:handle" element={<Send />} />
+          <Route path="/share" element={<Share />} />
+          <Route path="/share/:platform/:handle" element={<Share />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
                     <Route path="/claim" element={<Claim />} />

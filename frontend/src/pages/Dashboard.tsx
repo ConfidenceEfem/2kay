@@ -3,8 +3,9 @@ import { Gift } from "lucide-react";
 import { apiFetch, ApiError } from "../lib/api";
 import { formatNaira } from "../lib/money";
 import { ButtonLink } from "../components/Button";
-import PlatformIcon from "../components/PlatformIcon";
+import PlatformIcon,  { slugOf }  from "../components/PlatformIcon";
 import type { Platform } from "../components/PlatformIcon";
+import { Link } from "react-router-dom"
 
 interface Identity {
   id: string;
@@ -64,7 +65,10 @@ export default function Dashboard() {
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-pay-soft"><PlatformIcon platform={i.platform} size={18} /></span>
                 <span className="truncate">@{i.username}</span>
               </span>
-              <span className="font-display text-lg font-bold">{formatNaira(i.balanceKobo / 100)}</span>
+                           <span className="flex shrink-0 items-center gap-4">
+                <Link to={`/share/${slugOf(i.platform)}/${i.username}`} className="text-sm font-semibold underline decoration-pay decoration-2 underline-offset-4">Share link</Link>
+                <span className="font-display text-lg font-bold">{formatNaira(i.balanceKobo / 100)}</span>
+              </span>
             </li>
           ))}
         </ul>

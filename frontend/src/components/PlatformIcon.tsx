@@ -8,6 +8,14 @@ export const PLATFORMS: { value: Platform; label: string }[] = [
   { value: "TIKTOK", label: "TikTok" },
 ];
 
+
+export function platformFromSlug(slug?: string): Platform | null {
+  const found = PLATFORMS.find((p) => p.value.toLowerCase() === slug?.toLowerCase());
+  return found ? found.value : null;
+}
+
+export const slugOf = (platform: Platform) => platform.toLowerCase();
+
 export default function PlatformIcon({ platform, size = 18 }: { platform: Platform; size?: number }) {
   if (platform === "TELEGRAM") return <Plane size={size} strokeWidth={2.2} aria-hidden="true" />;
 

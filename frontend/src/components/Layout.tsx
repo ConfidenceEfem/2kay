@@ -86,6 +86,7 @@ export default function Layout() {
           <div className="flex flex-col gap-2 text-white/80">
             <Link to="/send" className="hover:text-pay">Send a gift</Link>
             <Link to="/claim" className="hover:text-pay">Claim a gift</Link>
+                        <Link to="/share" className="hover:text-pay">Get a gift link</Link>
             <Link to="/login" className="hover:text-pay">Log in</Link>
           </div>
         </div>

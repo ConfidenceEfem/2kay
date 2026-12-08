@@ -5,14 +5,17 @@ import { useAuth } from "../auth/useAuth";
 import { DEFAULT_CURRENCY, MAX_TOKENS, MIN_TOKENS, NAIRA_PER_TOKEN, PAY_CURRENCIES, QUICK_TOKENS, formatNaira } from "../lib/money";
 import Button from "../components/Button";
 import { FormError, SelectField, TextArea, TextField } from "../components/Field";
-import PlatformIcon, { PLATFORMS } from "../components/PlatformIcon";
+import PlatformIcon, { PLATFORMS,platformFromSlug } from "../components/PlatformIcon";
 import type { Platform } from "../components/PlatformIcon";
 import Ticket from "../components/Ticket";
+import { useParams } from "react-router-dom";
+
 
 export default function Send() {
-  const { token } = useAuth();
-  const [platform, setPlatform] = useState<Platform>("TELEGRAM");
-  const [username, setUsername] = useState("");
+    const { token } = useAuth();
+  const params = useParams(); // a shared link like /to/x/ada_codes fills these in
+  const [platform, setPlatform] = useState<Platform>(platformFromSlug(params.platform) ?? "TELEGRAM");
+  const [username, setUsername] = useState(params.handle ?? "");
   const [tokens, setTokens] = useState(10);
   const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY);
   const [message, setMessage] = useState("");
