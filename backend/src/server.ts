@@ -6,6 +6,7 @@ import { getDb } from "./db/client.js";
 import { PRODUCTION_LIMITS } from "./http/rateLimit.js";
 import { createKoraClient } from "./kora/koraClient.js";
 import { reconcileWithdrawals, startReconciler } from "./withdrawals/reconcile.js";
+import { createBrevoMailer } from "./email/mailer.js";
 
 const env = getEnv();
 
@@ -24,6 +25,12 @@ const kora = createKoraClient({
 const claimProviders = createClaimProviders(env);
 console.log(`Social login switched on for: ${Object.keys(claimProviders).join(", ") || "none"}`);
 
+const mailer =
+  env.BREVO_API_KEY && env.EMAIL_FROM
+    ? createBrevoMailer({ apiKey: env.BREVO_API_KEY, fromEmail: env.EMAIL_FROM, fromName: env.EMAIL_FROM_NAME })
+    : undefined;
+console.log(`Email is ${mailer ? "switched on" : "off (BREVO_API_KEY not set)"}`);
+
 const app = createApp({
   frontendUrl: env.FRONTEND_URL,
   backendUrl: env.BACKEND_URL,
@@ -34,7 +41,8 @@ const app = createApp({
   telegramBotToken: env.TELEGRAM_BOT_TOKEN,
   claimProviders,
   rateLimits: PRODUCTION_LIMITS,
-  trustProxy: 1, // Render puts one proxy in front of the app
+  trustProxy: 1, 
+  mailer
 });
 
 app.listen(env.PORT, () => {

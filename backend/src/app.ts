@@ -15,6 +15,8 @@ import type { KoraClient } from "./kora/koraClient.js";
 import { createKycRouter } from "./kyc/kycRoutes.js";
 import { createKoraWebhookRouter } from "./webhooks/koraWebhookRoute.js";
 import { createWithdrawalRouter } from "./withdrawals/withdrawalRoutes.js";
+import { createGiftNotifier } from "./email/giftEmails.js";
+import type { Mailer } from "./email/mailer.js";
 
 export interface AppOptions {
   frontendUrl?: string;
@@ -27,12 +29,15 @@ export interface AppOptions {
   telegramBotToken?: string;
   claimProviders?: ClaimProviders; // X and TikTok logins, for claiming a handle
   rateLimits?: RateLimitConfig; // leave out to switch limiting off (tests)
-  trustProxy?: number; // how many proxies sit in front of the server (Render: 1)
+  trustProxy?: number;
+  mailer?: Mailer;
 }
 
 export function createApp(options: AppOptions = {}) {
-  const { db, jwt, kora, koraSecretKey, frontendUrl, backendUrl, telegramBotToken, claimProviders, rateLimits, trustProxy } =
+  const { db, jwt, kora, koraSecretKey, frontendUrl, backendUrl, telegramBotToken, claimProviders, rateLimits, trustProxy, mailer } =
     options;
+
+      const onGiftFunded = db && mailer && frontendUrl ? createGiftNotifier({ db, mailer, frontendUrl }) : undefined;
   const app = express();
 
   app.disable("x-powered-by");
@@ -72,7 +77,7 @@ export function createApp(options: AppOptions = {}) {
   }
 
   if (db && kora && koraSecretKey) {
-    app.use("/webhooks", createKoraWebhookRouter({ db, kora, secretKey: koraSecretKey }));
+     app.use("/webhooks", createKoraWebhookRouter({ db, kora, secretKey: koraSecretKey, onGiftFunded }));
   }
 
   if (db && jwt && kora) {
@@ -92,6 +97,7 @@ export function createApp(options: AppOptions = {}) {
         jwt,
         redirectUrl: `${frontendUrl}/gift/complete`,
         notificationUrl: `${backendUrl}/webhooks/kora`,
+        onGiftFunded
       })
     );
   }

@@ -8,9 +8,10 @@ export interface KoraWebhookDeps {
   db: Db;
   kora: KoraClient;
   secretKey: string;
+  onGiftFunded?: (giftId: string) => void | Promise<void>;
 }
 
-export function createKoraWebhookRouter({ db, kora, secretKey }: KoraWebhookDeps): Router {
+export function createKoraWebhookRouter({ db, kora, secretKey,onGiftFunded }: KoraWebhookDeps): Router {
   const router = Router();
 
   router.post("/kora", async (req, res, next) => {
@@ -27,10 +28,12 @@ export function createKoraWebhookRouter({ db, kora, secretKey }: KoraWebhookDeps
     }
 
     try {
-      const outcome = await handleKoraWebhook(db, kora, {
-        event: body.event,
-        data: body.data as Record<string, unknown>,
-      });
+           const outcome = await handleKoraWebhook(
+        db,
+        kora,
+        { event: body.event, data: body.data as Record<string, unknown> },
+        onGiftFunded
+      );
 
       // Kora retries on anything other than 200, so "not confirmed yet" asks for a retry
       res.status(outcome === "unconfirmed" ? 503 : 200).json({ outcome });

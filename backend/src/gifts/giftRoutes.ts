@@ -15,8 +15,9 @@ export interface GiftRouterDeps {
   db: Db;
   kora: KoraClient;
   jwt: TokenOptions;
-  redirectUrl: string; // where Kora sends the sender after paying
-  notificationUrl: string; // where Kora sends the webhook
+  redirectUrl: string;
+  notificationUrl: string; 
+  onGiftFunded?: (giftId: string) => void | Promise<void>
 }
 
 // What anyone holding the gift reference may see. Never the sender's email.
@@ -33,7 +34,7 @@ function unauthorized(res: Response) {
   res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Please log in to continue" } });
 }
 
-export function createGiftRouter({ db, kora, jwt, redirectUrl, notificationUrl }: GiftRouterDeps): Router {
+export function createGiftRouter({ db, kora, jwt, redirectUrl, notificationUrl, onGiftFunded }: GiftRouterDeps): Router {
   const router = Router();
 
   // Anyone can send a gift. Logged in, the email comes from the account; as a guest, from the request.
@@ -165,13 +166,12 @@ export function createGiftRouter({ db, kora, jwt, redirectUrl, notificationUrl }
       }
 
       if (gift.status === "PENDING") {
-        // The webhook may be late or unable to reach us. Ask Kora directly, using the same
-        // checks as the webhook, so a paid gift is never stuck.
+     
         try {
-          await handleKoraWebhook(db, kora, { event: "charge.success", data: { reference } });
+                   await handleKoraWebhook(db, kora, { event: "charge.success", data: { reference } }, onGiftFunded);
           gift = (await db.gift.findFirst({ where, select: publicGiftSelect })) ?? gift;
         } catch {
-          // Kora unreachable or the charge doesn't exist yet: the gift simply stays pending
+
         }
       }
 

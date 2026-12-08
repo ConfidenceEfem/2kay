@@ -22,14 +22,15 @@ const envSchema = z
     KORA_PUBLIC_KEY: z.string().min(1).optional(),
     KORA_BASE_URL: z.url().default("https://api.korapay.com").transform(withoutTrailingSlash),
     TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
-
-    // Social login credentials, one pair per platform
     X_CLIENT_ID: z.string().min(1).optional(),
     X_CLIENT_SECRET: z.string().min(1).optional(),
     TIKTOK_CLIENT_KEY: z.string().min(1).optional(),
     TIKTOK_CLIENT_SECRET: z.string().min(1).optional(),
     TELEGRAM_BOT_ID: z.string().min(1).optional(),
     TELEGRAM_BOT_SECRET: z.string().min(1).optional(),
+    BREVO_API_KEY: z.string().min(1).optional(),
+    EMAIL_FROM: z.email().optional(), // a sender verified in Brevo
+    EMAIL_FROM_NAME: z.string().min(1).default("2kay"),
   })
   .superRefine((value, ctx) => {
     for (const [first, second] of CREDENTIAL_PAIRS) {

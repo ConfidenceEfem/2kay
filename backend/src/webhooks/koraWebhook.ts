@@ -21,7 +21,9 @@ export interface KoraWebhookPayload {
   data: Record<string, unknown>;
 }
 
-export async function handleKoraWebhook(db: Db, kora: KoraClient, payload: KoraWebhookPayload): Promise<WebhookOutcome> {
+export async function handleKoraWebhook(db: Db, kora: KoraClient, payload: KoraWebhookPayload,
+  onGiftFunded?: (giftId: string) => void | Promise<void>
+): Promise<WebhookOutcome> {
   const reference = typeof payload.data.reference === "string" ? payload.data.reference : undefined;
   if (!reference) return "ignored";
 
@@ -87,6 +89,15 @@ export async function handleKoraWebhook(db: Db, kora: KoraClient, payload: KoraW
     return "needs_review";
   }
 
-  const result = await fundGift(db, reference, details);
-  return result.applied ? "funded" : "already_funded";
+   const result = await fundGift(db, reference, details);
+  if (!result.applied) return "already_funded";
+
+  // Runs in the background: emails must never slow down or break the payment
+  if (onGiftFunded) {
+    void Promise.resolve()
+      .then(() => onGiftFunded(result.giftId))
+      .catch((error: Error) => console.error(`[gift ${result.giftId}] notification failed: ${error.message}`));
+  }
+
+  return "funded";
 }
