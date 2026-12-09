@@ -34,12 +34,17 @@ enum LedgerEntryType {
 }
 
 model User {
-  id            String       @id @default(cuid())
-  email         String       @unique
+  id            String    @id @default(cuid())
+  email         String    @unique
   passwordHash  String
   kycVerifiedAt DateTime?
   kycFullName   String?
-  createdAt     DateTime     @default(now())
+  createdAt     DateTime  @default(now())
+  
+  // Withdrawal PIN: stored hashed, locked for 15 minutes after 5 wrong tries
+  pinHash        String?
+  pinFailures    Int       @default(0)
+  pinLockedUntil DateTime?
 
   identities  SocialIdentity[]
   giftsSent   Gift[]
@@ -62,6 +67,7 @@ model SocialIdentity {
   gifts         Gift[]
   withdrawals   Withdrawal[]
   ledgerEntries LedgerEntry[]
+  campaigns     Campaign[]
 
   @@unique([platform, username])
 }
@@ -91,7 +97,12 @@ model Gift {
   recipientId String
   recipient   SocialIdentity @relation(fields: [recipientId], references: [id])
 
+  // Set when the gift was given to a fundraiser
+  campaignId String?
+  campaign   Campaign? @relation(fields: [campaignId], references: [id])
+
   @@index([recipientId])
+  @@index([campaignId])
 }
 
 model Withdrawal {
@@ -125,16 +136,16 @@ model Withdrawal {
 }
 
 model LedgerEntry {
-  id              String          @id @default(cuid())
-  type            LedgerEntryType
-  amountKobo      Int // positive = credit, negative = debit
+  id               String          @id @default(cuid())
+  type             LedgerEntryType
+  amountKobo       Int // positive = credit, negative = debit
   balanceAfterKobo Int
-  refId           String // the gift or withdrawal this belongs to
-  idempotencyKey  String          @unique // e.g. "gift:abc123:credit"
-  createdAt       DateTime        @default(now())
-
-  identityId String
-  identity   SocialIdentity @relation(fields: [identityId], references: [id])
+  refId            String // the gift or withdrawal this belongs to
+  idempotencyKey   String          @unique // e.g. "gift:abc123:credit"
+  createdAt        DateTime        @default(now())
+  campaigns        Campaign[]
+  identityId       String
+  identity         SocialIdentity  @relation(fields: [identityId], references: [id])
 
   @@index([identityId])
 }
@@ -150,7 +161,6 @@ model WebhookEvent {
   @@unique([provider, event, reference])
 }
 
-// A platform login someone has started but not finished. Deleted when used, or after it expires.
 model PendingClaim {
   state        String   @id // random value we send to the platform and get back, so we know it is ours
   userId       String // the logged-in person who started the claim
@@ -161,4 +171,24 @@ model PendingClaim {
   createdAt    DateTime @default(now())
 
   @@index([expiresAt])
+}
+
+// A fundraiser: a public page where people give to one claimed handle for a stated cause
+model Campaign {
+  id         String    @id @default(cuid())
+  slug       String    @unique
+  title      String
+  story      String    @default("")
+  goalTokens Int?
+  closedAt   DateTime?
+  createdAt  DateTime  @default(now())
+
+  identityId String
+  identity   SocialIdentity @relation(fields: [identityId], references: [id])
+
+  gifts         Gift[]
+  ledgerEntry   LedgerEntry? @relation(fields: [ledgerEntryId], references: [id])
+  ledgerEntryId String?
+
+  @@index([identityId])
 }

@@ -38,7 +38,9 @@ export default function Dashboard() {
                    <ButtonLink to="/withdraw" variant="dark">Withdraw</ButtonLink>
           <ButtonLink to="/claim" variant="outline">Claim a handle</ButtonLink>
           <ButtonLink to="/verify" variant="ghost">Verify identity</ButtonLink>
-                    <ButtonLink to="/history" variant="ghost">Gift history</ButtonLink>
+          <ButtonLink to="/pin" variant="ghost">Withdrawal PIN</ButtonLink>
+          <ButtonLink to="/fundraisers" variant="ghost">Fundraisers</ButtonLink>
+          <ButtonLink to="/history" variant="ghost">Gift history</ButtonLink>
         </div>
       </div>
 

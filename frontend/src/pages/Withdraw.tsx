@@ -36,6 +36,8 @@ function useCountdown(expiresAt: string | null) {
 export default function Withdraw() {
   const [identities, setIdentities] = useState<Identity[] | null>(null);
   const [verified, setVerified] = useState<boolean | null>(null);
+  const [hasPin, setHasPin] = useState<boolean | null>(null);
+  const [pin, setPin] = useState("");
   const [options, setOptions] = useState<Options | null>(null);
   const [banks, setBanks] = useState<Bank[]>([]);
   const [history, setHistory] = useState<Withdrawal[]>([]);
@@ -59,8 +61,9 @@ export default function Withdraw() {
   }
 
   useEffect(() => {
-    Promise.all([apiFetch("/identities"), apiFetch("/kyc"), apiFetch("/withdrawals/options")])
-      .then(([i, k, o]) => {
+    Promise.all([apiFetch("/identities"), apiFetch("/kyc"), apiFetch("/withdrawals/options"), apiFetch("/pin")])
+      .then(([i, k, o, p]) => {
+        setHasPin(Boolean(p.hasPin));
         setIdentities(i.identities);
         setIdentityId(i.identities[0]?.id ?? "");
         setVerified(Boolean(k.verified));
@@ -87,7 +90,7 @@ export default function Withdraw() {
     setError(null);
   }
 
-  function fail(err: unknown) {
+  async function fail(err: unknown) {
     setError(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
   }
 
@@ -96,11 +99,13 @@ export default function Withdraw() {
     setError(null);
     setBusy(true);
     try {
-      const d = await apiFetch("/withdrawals", { method: "POST", body: JSON.stringify({ identityId, tokens, bankCode, accountNumber }) });
+      const d = await apiFetch("/withdrawals", { method: "POST", body: JSON.stringify({ identityId, tokens, bankCode, accountNumber, pin }) });
+      setPin("");
       setResult(d.withdrawal);
       loadHistory();
     } catch (err) {
-      fail(err);
+      setPin("");
+      await fail(err);
     } finally {
       setBusy(false);
     }
@@ -114,7 +119,7 @@ export default function Withdraw() {
       const d = await apiFetch("/withdrawals/quote", { method: "POST", body: JSON.stringify({ identityId, tokens, currency: destination }) });
       setQuote(d.quote);
     } catch (err) {
-      fail(err);
+      await fail(err);
     } finally {
       setBusy(false);
     }
@@ -126,19 +131,21 @@ export default function Withdraw() {
     setError(null);
     setBusy(true);
     try {
-      const d = await apiFetch("/withdrawals", { method: "POST", body: JSON.stringify({ quoteToken: quote.quoteToken, operator: foreign.operators[0], mobileNumber: mobile }) });
+      const d = await apiFetch("/withdrawals", { method: "POST", body: JSON.stringify({ quoteToken: quote.quoteToken, operator: foreign.operators[0], mobileNumber: mobile, pin }) });
+      setPin("");
       setResult(d.withdrawal);
       setQuote(null);
       loadHistory();
     } catch (err) {
-      fail(err);
+      setPin("");
+      await fail(err);
     } finally {
       setBusy(false);
     }
   }
 
   if (loadError) return <section className="mx-auto max-w-xl px-6 pt-12"><FormError>{loadError}</FormError></section>;
-  if (!identities || verified === null || !options) return <section className="mx-auto max-w-xl px-6 pt-12"><div className="h-48 animate-pulse rounded-3xl bg-mint" aria-label="Loading" /></section>;
+  if (!identities || verified === null || hasPin === null || !options) return <section className="mx-auto max-w-xl px-6 pt-12"><div className="h-48 animate-pulse rounded-3xl bg-mint" aria-label="Loading" /></section>;
 
   if (result) {
     const failed = result.status === "FAILED";
@@ -168,6 +175,16 @@ export default function Withdraw() {
         <h1 className="font-display text-3xl font-bold tracking-tight">Verify your identity first</h1>
         <p className="mt-3 text-bottle-soft">We need to confirm your BVN once before any money can leave your balance.</p>
         <ButtonLink to="/verify" size="lg" full className="mt-8">Verify with BVN</ButtonLink>
+      </section>
+    );
+  }
+
+  if (!hasPin) {
+    return (
+      <section className="mx-auto max-w-lg px-6 py-20 text-center">
+        <h1 className="font-display text-3xl font-bold tracking-tight">Set a withdrawal PIN first</h1>
+        <p className="mt-3 text-bottle-soft">Choose a 4-digit PIN once. You'll enter it whenever you withdraw.</p>
+        <ButtonLink to="/pin" size="lg" full className="mt-8">Set my PIN</ButtonLink>
       </section>
     );
   }
@@ -215,7 +232,8 @@ export default function Withdraw() {
               {banks.map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}
             </SelectField>
             <TextField label="Account number" inputMode="numeric" maxLength={10} required hint="The account name must match your verified name." value={accountNumber} onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, ""))} />
-            <Button type="submit" size="lg" full loading={busy} disabled={!tokensOk || accountNumber.length !== 10 || !bankCode}>Withdraw {tokensOk ? formatNaira(tokens * NAIRA_PER_TOKEN) : ""}</Button>
+            <TextField label="Withdrawal PIN" type="password" inputMode="numeric" autoComplete="off" maxLength={4} required value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} hint="Forgot it? Change it from your dashboard." />
+            <Button type="submit" size="lg" full loading={busy} disabled={!tokensOk || accountNumber.length !== 10 || !bankCode || pin.length !== 4}>Withdraw {tokensOk ? formatNaira(tokens * NAIRA_PER_TOKEN) : ""}</Button>
           </form>
         )}
 
@@ -234,8 +252,9 @@ export default function Withdraw() {
               <p className="mt-2 text-sm text-bottle-soft">1 {quote.currency} = {formatNaira(quote.rate)}. {seconds > 0 ? `Rate held for ${seconds}s.` : "This rate has expired."}</p>
             </div>
             <TextField label={`${OPERATOR_NAMES[foreign.operators[0]] ?? "Mobile money"} number`} inputMode="numeric" required hint={`With country code, digits only. Example: ${foreign.numberExample}`} value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))} />
+            <TextField label="Withdrawal PIN" type="password" inputMode="numeric" autoComplete="off" maxLength={4} required value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} hint="Forgot it? Change it from your dashboard." />
             {seconds > 0 ? (
-              <Button type="submit" size="lg" full loading={busy} disabled={mobile.length < 8}>Confirm and withdraw</Button>
+              <Button type="submit" size="lg" full loading={busy} disabled={mobile.length < 8 || pin.length !== 4}>Confirm and withdraw</Button>
             ) : (
               <Button type="button" size="lg" full onClick={() => setQuote(null)}>Get a new rate</Button>
             )}

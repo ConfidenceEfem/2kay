@@ -52,3 +52,8 @@ export type WebhookEvent = Prisma.WebhookEventModel
  * 
  */
 export type PendingClaim = Prisma.PendingClaimModel
+/**
+ * Model Campaign
+ * 
+ */
+export type Campaign = Prisma.CampaignModel

@@ -57,6 +57,7 @@ export type GiftMinAggregateOutputType = {
   fundedAt: Date | null
   senderId: string | null
   recipientId: string | null
+  campaignId: string | null
 }
 
 export type GiftMaxAggregateOutputType = {
@@ -76,6 +77,7 @@ export type GiftMaxAggregateOutputType = {
   fundedAt: Date | null
   senderId: string | null
   recipientId: string | null
+  campaignId: string | null
 }
 
 export type GiftCountAggregateOutputType = {
@@ -95,6 +97,7 @@ export type GiftCountAggregateOutputType = {
   fundedAt: number
   senderId: number
   recipientId: number
+  campaignId: number
   _all: number
 }
 
@@ -130,6 +133,7 @@ export type GiftMinAggregateInputType = {
   fundedAt?: true
   senderId?: true
   recipientId?: true
+  campaignId?: true
 }
 
 export type GiftMaxAggregateInputType = {
@@ -149,6 +153,7 @@ export type GiftMaxAggregateInputType = {
   fundedAt?: true
   senderId?: true
   recipientId?: true
+  campaignId?: true
 }
 
 export type GiftCountAggregateInputType = {
@@ -168,6 +173,7 @@ export type GiftCountAggregateInputType = {
   fundedAt?: true
   senderId?: true
   recipientId?: true
+  campaignId?: true
   _all?: true
 }
 
@@ -274,6 +280,7 @@ export type GiftGroupByOutputType = {
   fundedAt: Date | null
   senderId: string | null
   recipientId: string
+  campaignId: string | null
   _count: GiftCountAggregateOutputType | null
   _avg: GiftAvgAggregateOutputType | null
   _sum: GiftSumAggregateOutputType | null
@@ -316,8 +323,10 @@ export type GiftWhereInput = {
   fundedAt?: Prisma.DateTimeNullableFilter<"Gift"> | Date | string | null
   senderId?: Prisma.StringNullableFilter<"Gift"> | string | null
   recipientId?: Prisma.StringFilter<"Gift"> | string
+  campaignId?: Prisma.StringNullableFilter<"Gift"> | string | null
   sender?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   recipient?: Prisma.XOR<Prisma.SocialIdentityScalarRelationFilter, Prisma.SocialIdentityWhereInput>
+  campaign?: Prisma.XOR<Prisma.CampaignNullableScalarRelationFilter, Prisma.CampaignWhereInput> | null
 }
 
 export type GiftOrderByWithRelationInput = {
@@ -337,8 +346,10 @@ export type GiftOrderByWithRelationInput = {
   fundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   senderId?: Prisma.SortOrderInput | Prisma.SortOrder
   recipientId?: Prisma.SortOrder
+  campaignId?: Prisma.SortOrderInput | Prisma.SortOrder
   sender?: Prisma.UserOrderByWithRelationInput
   recipient?: Prisma.SocialIdentityOrderByWithRelationInput
+  campaign?: Prisma.CampaignOrderByWithRelationInput
 }
 
 export type GiftWhereUniqueInput = Prisma.AtLeast<{
@@ -361,8 +372,10 @@ export type GiftWhereUniqueInput = Prisma.AtLeast<{
   fundedAt?: Prisma.DateTimeNullableFilter<"Gift"> | Date | string | null
   senderId?: Prisma.StringNullableFilter<"Gift"> | string | null
   recipientId?: Prisma.StringFilter<"Gift"> | string
+  campaignId?: Prisma.StringNullableFilter<"Gift"> | string | null
   sender?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   recipient?: Prisma.XOR<Prisma.SocialIdentityScalarRelationFilter, Prisma.SocialIdentityWhereInput>
+  campaign?: Prisma.XOR<Prisma.CampaignNullableScalarRelationFilter, Prisma.CampaignWhereInput> | null
 }, "id" | "koraReference">
 
 export type GiftOrderByWithAggregationInput = {
@@ -382,6 +395,7 @@ export type GiftOrderByWithAggregationInput = {
   fundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   senderId?: Prisma.SortOrderInput | Prisma.SortOrder
   recipientId?: Prisma.SortOrder
+  campaignId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.GiftCountOrderByAggregateInput
   _avg?: Prisma.GiftAvgOrderByAggregateInput
   _max?: Prisma.GiftMaxOrderByAggregateInput
@@ -409,6 +423,7 @@ export type GiftScalarWhereWithAggregatesInput = {
   fundedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Gift"> | Date | string | null
   senderId?: Prisma.StringNullableWithAggregatesFilter<"Gift"> | string | null
   recipientId?: Prisma.StringWithAggregatesFilter<"Gift"> | string
+  campaignId?: Prisma.StringNullableWithAggregatesFilter<"Gift"> | string | null
 }
 
 export type GiftCreateInput = {
@@ -428,6 +443,7 @@ export type GiftCreateInput = {
   fundedAt?: Date | string | null
   sender?: Prisma.UserCreateNestedOneWithoutGiftsSentInput
   recipient: Prisma.SocialIdentityCreateNestedOneWithoutGiftsInput
+  campaign?: Prisma.CampaignCreateNestedOneWithoutGiftsInput
 }
 
 export type GiftUncheckedCreateInput = {
@@ -447,6 +463,7 @@ export type GiftUncheckedCreateInput = {
   fundedAt?: Date | string | null
   senderId?: string | null
   recipientId: string
+  campaignId?: string | null
 }
 
 export type GiftUpdateInput = {
@@ -466,6 +483,7 @@ export type GiftUpdateInput = {
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sender?: Prisma.UserUpdateOneWithoutGiftsSentNestedInput
   recipient?: Prisma.SocialIdentityUpdateOneRequiredWithoutGiftsNestedInput
+  campaign?: Prisma.CampaignUpdateOneWithoutGiftsNestedInput
 }
 
 export type GiftUncheckedUpdateInput = {
@@ -485,6 +503,7 @@ export type GiftUncheckedUpdateInput = {
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
+  campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GiftCreateManyInput = {
@@ -504,6 +523,7 @@ export type GiftCreateManyInput = {
   fundedAt?: Date | string | null
   senderId?: string | null
   recipientId: string
+  campaignId?: string | null
 }
 
 export type GiftUpdateManyMutationInput = {
@@ -540,6 +560,7 @@ export type GiftUncheckedUpdateManyInput = {
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
+  campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GiftListRelationFilter = {
@@ -569,6 +590,7 @@ export type GiftCountOrderByAggregateInput = {
   fundedAt?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   recipientId?: Prisma.SortOrder
+  campaignId?: Prisma.SortOrder
 }
 
 export type GiftAvgOrderByAggregateInput = {
@@ -595,6 +617,7 @@ export type GiftMaxOrderByAggregateInput = {
   fundedAt?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   recipientId?: Prisma.SortOrder
+  campaignId?: Prisma.SortOrder
 }
 
 export type GiftMinOrderByAggregateInput = {
@@ -614,6 +637,7 @@ export type GiftMinOrderByAggregateInput = {
   fundedAt?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   recipientId?: Prisma.SortOrder
+  campaignId?: Prisma.SortOrder
 }
 
 export type GiftSumOrderByAggregateInput = {
@@ -731,6 +755,48 @@ export type NullableFloatFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type GiftCreateNestedManyWithoutCampaignInput = {
+  create?: Prisma.XOR<Prisma.GiftCreateWithoutCampaignInput, Prisma.GiftUncheckedCreateWithoutCampaignInput> | Prisma.GiftCreateWithoutCampaignInput[] | Prisma.GiftUncheckedCreateWithoutCampaignInput[]
+  connectOrCreate?: Prisma.GiftCreateOrConnectWithoutCampaignInput | Prisma.GiftCreateOrConnectWithoutCampaignInput[]
+  createMany?: Prisma.GiftCreateManyCampaignInputEnvelope
+  connect?: Prisma.GiftWhereUniqueInput | Prisma.GiftWhereUniqueInput[]
+}
+
+export type GiftUncheckedCreateNestedManyWithoutCampaignInput = {
+  create?: Prisma.XOR<Prisma.GiftCreateWithoutCampaignInput, Prisma.GiftUncheckedCreateWithoutCampaignInput> | Prisma.GiftCreateWithoutCampaignInput[] | Prisma.GiftUncheckedCreateWithoutCampaignInput[]
+  connectOrCreate?: Prisma.GiftCreateOrConnectWithoutCampaignInput | Prisma.GiftCreateOrConnectWithoutCampaignInput[]
+  createMany?: Prisma.GiftCreateManyCampaignInputEnvelope
+  connect?: Prisma.GiftWhereUniqueInput | Prisma.GiftWhereUniqueInput[]
+}
+
+export type GiftUpdateManyWithoutCampaignNestedInput = {
+  create?: Prisma.XOR<Prisma.GiftCreateWithoutCampaignInput, Prisma.GiftUncheckedCreateWithoutCampaignInput> | Prisma.GiftCreateWithoutCampaignInput[] | Prisma.GiftUncheckedCreateWithoutCampaignInput[]
+  connectOrCreate?: Prisma.GiftCreateOrConnectWithoutCampaignInput | Prisma.GiftCreateOrConnectWithoutCampaignInput[]
+  upsert?: Prisma.GiftUpsertWithWhereUniqueWithoutCampaignInput | Prisma.GiftUpsertWithWhereUniqueWithoutCampaignInput[]
+  createMany?: Prisma.GiftCreateManyCampaignInputEnvelope
+  set?: Prisma.GiftWhereUniqueInput | Prisma.GiftWhereUniqueInput[]
+  disconnect?: Prisma.GiftWhereUniqueInput | Prisma.GiftWhereUniqueInput[]
+  delete?: Prisma.GiftWhereUniqueInput | Prisma.GiftWhereUniqueInput[]
+  connect?: Prisma.GiftWhereUniqueInput | Prisma.GiftWhereUniqueInput[]
+  update?: Prisma.GiftUpdateWithWhereUniqueWithoutCampaignInput | Prisma.GiftUpdateWithWhereUniqueWithoutCampaignInput[]
+  updateMany?: Prisma.GiftUpdateManyWithWhereWithoutCampaignInput | Prisma.GiftUpdateManyWithWhereWithoutCampaignInput[]
+  deleteMany?: Prisma.GiftScalarWhereInput | Prisma.GiftScalarWhereInput[]
+}
+
+export type GiftUncheckedUpdateManyWithoutCampaignNestedInput = {
+  create?: Prisma.XOR<Prisma.GiftCreateWithoutCampaignInput, Prisma.GiftUncheckedCreateWithoutCampaignInput> | Prisma.GiftCreateWithoutCampaignInput[] | Prisma.GiftUncheckedCreateWithoutCampaignInput[]
+  connectOrCreate?: Prisma.GiftCreateOrConnectWithoutCampaignInput | Prisma.GiftCreateOrConnectWithoutCampaignInput[]
+  upsert?: Prisma.GiftUpsertWithWhereUniqueWithoutCampaignInput | Prisma.GiftUpsertWithWhereUniqueWithoutCampaignInput[]
+  createMany?: Prisma.GiftCreateManyCampaignInputEnvelope
+  set?: Prisma.GiftWhereUniqueInput | Prisma.GiftWhereUniqueInput[]
+  disconnect?: Prisma.GiftWhereUniqueInput | Prisma.GiftWhereUniqueInput[]
+  delete?: Prisma.GiftWhereUniqueInput | Prisma.GiftWhereUniqueInput[]
+  connect?: Prisma.GiftWhereUniqueInput | Prisma.GiftWhereUniqueInput[]
+  update?: Prisma.GiftUpdateWithWhereUniqueWithoutCampaignInput | Prisma.GiftUpdateWithWhereUniqueWithoutCampaignInput[]
+  updateMany?: Prisma.GiftUpdateManyWithWhereWithoutCampaignInput | Prisma.GiftUpdateManyWithWhereWithoutCampaignInput[]
+  deleteMany?: Prisma.GiftScalarWhereInput | Prisma.GiftScalarWhereInput[]
+}
+
 export type GiftCreateWithoutSenderInput = {
   id?: string
   tokens: number
@@ -747,6 +813,7 @@ export type GiftCreateWithoutSenderInput = {
   createdAt?: Date | string
   fundedAt?: Date | string | null
   recipient: Prisma.SocialIdentityCreateNestedOneWithoutGiftsInput
+  campaign?: Prisma.CampaignCreateNestedOneWithoutGiftsInput
 }
 
 export type GiftUncheckedCreateWithoutSenderInput = {
@@ -765,6 +832,7 @@ export type GiftUncheckedCreateWithoutSenderInput = {
   createdAt?: Date | string
   fundedAt?: Date | string | null
   recipientId: string
+  campaignId?: string | null
 }
 
 export type GiftCreateOrConnectWithoutSenderInput = {
@@ -813,6 +881,7 @@ export type GiftScalarWhereInput = {
   fundedAt?: Prisma.DateTimeNullableFilter<"Gift"> | Date | string | null
   senderId?: Prisma.StringNullableFilter<"Gift"> | string | null
   recipientId?: Prisma.StringFilter<"Gift"> | string
+  campaignId?: Prisma.StringNullableFilter<"Gift"> | string | null
 }
 
 export type GiftCreateWithoutRecipientInput = {
@@ -831,6 +900,7 @@ export type GiftCreateWithoutRecipientInput = {
   createdAt?: Date | string
   fundedAt?: Date | string | null
   sender?: Prisma.UserCreateNestedOneWithoutGiftsSentInput
+  campaign?: Prisma.CampaignCreateNestedOneWithoutGiftsInput
 }
 
 export type GiftUncheckedCreateWithoutRecipientInput = {
@@ -849,6 +919,7 @@ export type GiftUncheckedCreateWithoutRecipientInput = {
   createdAt?: Date | string
   fundedAt?: Date | string | null
   senderId?: string | null
+  campaignId?: string | null
 }
 
 export type GiftCreateOrConnectWithoutRecipientInput = {
@@ -877,6 +948,70 @@ export type GiftUpdateManyWithWhereWithoutRecipientInput = {
   data: Prisma.XOR<Prisma.GiftUpdateManyMutationInput, Prisma.GiftUncheckedUpdateManyWithoutRecipientInput>
 }
 
+export type GiftCreateWithoutCampaignInput = {
+  id?: string
+  tokens: number
+  amountKobo: number
+  message?: string | null
+  anonymous?: boolean
+  senderName?: string | null
+  senderEmail: string
+  status?: $Enums.GiftStatus
+  koraReference: string
+  paymentCurrency: string
+  paymentAmount?: number | null
+  fxRate?: number | null
+  createdAt?: Date | string
+  fundedAt?: Date | string | null
+  sender?: Prisma.UserCreateNestedOneWithoutGiftsSentInput
+  recipient: Prisma.SocialIdentityCreateNestedOneWithoutGiftsInput
+}
+
+export type GiftUncheckedCreateWithoutCampaignInput = {
+  id?: string
+  tokens: number
+  amountKobo: number
+  message?: string | null
+  anonymous?: boolean
+  senderName?: string | null
+  senderEmail: string
+  status?: $Enums.GiftStatus
+  koraReference: string
+  paymentCurrency: string
+  paymentAmount?: number | null
+  fxRate?: number | null
+  createdAt?: Date | string
+  fundedAt?: Date | string | null
+  senderId?: string | null
+  recipientId: string
+}
+
+export type GiftCreateOrConnectWithoutCampaignInput = {
+  where: Prisma.GiftWhereUniqueInput
+  create: Prisma.XOR<Prisma.GiftCreateWithoutCampaignInput, Prisma.GiftUncheckedCreateWithoutCampaignInput>
+}
+
+export type GiftCreateManyCampaignInputEnvelope = {
+  data: Prisma.GiftCreateManyCampaignInput | Prisma.GiftCreateManyCampaignInput[]
+  skipDuplicates?: boolean
+}
+
+export type GiftUpsertWithWhereUniqueWithoutCampaignInput = {
+  where: Prisma.GiftWhereUniqueInput
+  update: Prisma.XOR<Prisma.GiftUpdateWithoutCampaignInput, Prisma.GiftUncheckedUpdateWithoutCampaignInput>
+  create: Prisma.XOR<Prisma.GiftCreateWithoutCampaignInput, Prisma.GiftUncheckedCreateWithoutCampaignInput>
+}
+
+export type GiftUpdateWithWhereUniqueWithoutCampaignInput = {
+  where: Prisma.GiftWhereUniqueInput
+  data: Prisma.XOR<Prisma.GiftUpdateWithoutCampaignInput, Prisma.GiftUncheckedUpdateWithoutCampaignInput>
+}
+
+export type GiftUpdateManyWithWhereWithoutCampaignInput = {
+  where: Prisma.GiftScalarWhereInput
+  data: Prisma.XOR<Prisma.GiftUpdateManyMutationInput, Prisma.GiftUncheckedUpdateManyWithoutCampaignInput>
+}
+
 export type GiftCreateManySenderInput = {
   id?: string
   tokens: number
@@ -893,6 +1028,7 @@ export type GiftCreateManySenderInput = {
   createdAt?: Date | string
   fundedAt?: Date | string | null
   recipientId: string
+  campaignId?: string | null
 }
 
 export type GiftUpdateWithoutSenderInput = {
@@ -911,6 +1047,7 @@ export type GiftUpdateWithoutSenderInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recipient?: Prisma.SocialIdentityUpdateOneRequiredWithoutGiftsNestedInput
+  campaign?: Prisma.CampaignUpdateOneWithoutGiftsNestedInput
 }
 
 export type GiftUncheckedUpdateWithoutSenderInput = {
@@ -929,6 +1066,7 @@ export type GiftUncheckedUpdateWithoutSenderInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
+  campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GiftUncheckedUpdateManyWithoutSenderInput = {
@@ -947,6 +1085,7 @@ export type GiftUncheckedUpdateManyWithoutSenderInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
+  campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GiftCreateManyRecipientInput = {
@@ -965,6 +1104,7 @@ export type GiftCreateManyRecipientInput = {
   createdAt?: Date | string
   fundedAt?: Date | string | null
   senderId?: string | null
+  campaignId?: string | null
 }
 
 export type GiftUpdateWithoutRecipientInput = {
@@ -983,6 +1123,7 @@ export type GiftUpdateWithoutRecipientInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sender?: Prisma.UserUpdateOneWithoutGiftsSentNestedInput
+  campaign?: Prisma.CampaignUpdateOneWithoutGiftsNestedInput
 }
 
 export type GiftUncheckedUpdateWithoutRecipientInput = {
@@ -1001,6 +1142,7 @@ export type GiftUncheckedUpdateWithoutRecipientInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GiftUncheckedUpdateManyWithoutRecipientInput = {
@@ -1019,6 +1161,83 @@ export type GiftUncheckedUpdateManyWithoutRecipientInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type GiftCreateManyCampaignInput = {
+  id?: string
+  tokens: number
+  amountKobo: number
+  message?: string | null
+  anonymous?: boolean
+  senderName?: string | null
+  senderEmail: string
+  status?: $Enums.GiftStatus
+  koraReference: string
+  paymentCurrency: string
+  paymentAmount?: number | null
+  fxRate?: number | null
+  createdAt?: Date | string
+  fundedAt?: Date | string | null
+  senderId?: string | null
+  recipientId: string
+}
+
+export type GiftUpdateWithoutCampaignInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  amountKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  anonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  senderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumGiftStatusFieldUpdateOperationsInput | $Enums.GiftStatus
+  koraReference?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sender?: Prisma.UserUpdateOneWithoutGiftsSentNestedInput
+  recipient?: Prisma.SocialIdentityUpdateOneRequiredWithoutGiftsNestedInput
+}
+
+export type GiftUncheckedUpdateWithoutCampaignInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  amountKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  anonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  senderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumGiftStatusFieldUpdateOperationsInput | $Enums.GiftStatus
+  koraReference?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type GiftUncheckedUpdateManyWithoutCampaignInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  amountKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  anonymous?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  senderName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  senderEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumGiftStatusFieldUpdateOperationsInput | $Enums.GiftStatus
+  koraReference?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recipientId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -1040,8 +1259,10 @@ export type GiftSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   fundedAt?: boolean
   senderId?: boolean
   recipientId?: boolean
+  campaignId?: boolean
   sender?: boolean | Prisma.Gift$senderArgs<ExtArgs>
   recipient?: boolean | Prisma.SocialIdentityDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.Gift$campaignArgs<ExtArgs>
 }, ExtArgs["result"]["gift"]>
 
 export type GiftSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1061,8 +1282,10 @@ export type GiftSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   fundedAt?: boolean
   senderId?: boolean
   recipientId?: boolean
+  campaignId?: boolean
   sender?: boolean | Prisma.Gift$senderArgs<ExtArgs>
   recipient?: boolean | Prisma.SocialIdentityDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.Gift$campaignArgs<ExtArgs>
 }, ExtArgs["result"]["gift"]>
 
 export type GiftSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1082,8 +1305,10 @@ export type GiftSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   fundedAt?: boolean
   senderId?: boolean
   recipientId?: boolean
+  campaignId?: boolean
   sender?: boolean | Prisma.Gift$senderArgs<ExtArgs>
   recipient?: boolean | Prisma.SocialIdentityDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.Gift$campaignArgs<ExtArgs>
 }, ExtArgs["result"]["gift"]>
 
 export type GiftSelectScalar = {
@@ -1103,20 +1328,24 @@ export type GiftSelectScalar = {
   fundedAt?: boolean
   senderId?: boolean
   recipientId?: boolean
+  campaignId?: boolean
 }
 
-export type GiftOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tokens" | "amountKobo" | "message" | "anonymous" | "senderName" | "senderEmail" | "status" | "koraReference" | "paymentCurrency" | "paymentAmount" | "fxRate" | "createdAt" | "fundedAt" | "senderId" | "recipientId", ExtArgs["result"]["gift"]>
+export type GiftOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tokens" | "amountKobo" | "message" | "anonymous" | "senderName" | "senderEmail" | "status" | "koraReference" | "paymentCurrency" | "paymentAmount" | "fxRate" | "createdAt" | "fundedAt" | "senderId" | "recipientId" | "campaignId", ExtArgs["result"]["gift"]>
 export type GiftInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sender?: boolean | Prisma.Gift$senderArgs<ExtArgs>
   recipient?: boolean | Prisma.SocialIdentityDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.Gift$campaignArgs<ExtArgs>
 }
 export type GiftIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sender?: boolean | Prisma.Gift$senderArgs<ExtArgs>
   recipient?: boolean | Prisma.SocialIdentityDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.Gift$campaignArgs<ExtArgs>
 }
 export type GiftIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sender?: boolean | Prisma.Gift$senderArgs<ExtArgs>
   recipient?: boolean | Prisma.SocialIdentityDefaultArgs<ExtArgs>
+  campaign?: boolean | Prisma.Gift$campaignArgs<ExtArgs>
 }
 
 export type $GiftPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1124,6 +1353,7 @@ export type $GiftPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     sender: Prisma.$UserPayload<ExtArgs> | null
     recipient: Prisma.$SocialIdentityPayload<ExtArgs>
+    campaign: Prisma.$CampaignPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1142,6 +1372,7 @@ export type $GiftPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     fundedAt: Date | null
     senderId: string | null
     recipientId: string
+    campaignId: string | null
   }, ExtArgs["result"]["gift"]>
   composites: {}
 }
@@ -1538,6 +1769,7 @@ export interface Prisma__GiftClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   sender<T extends Prisma.Gift$senderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gift$senderArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   recipient<T extends Prisma.SocialIdentityDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SocialIdentityDefaultArgs<ExtArgs>>): Prisma.Prisma__SocialIdentityClient<runtime.Types.Result.GetResult<Prisma.$SocialIdentityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  campaign<T extends Prisma.Gift$campaignArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Gift$campaignArgs<ExtArgs>>): Prisma.Prisma__CampaignClient<runtime.Types.Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1583,6 +1815,7 @@ export interface GiftFieldRefs {
   readonly fundedAt: Prisma.FieldRef<"Gift", 'DateTime'>
   readonly senderId: Prisma.FieldRef<"Gift", 'String'>
   readonly recipientId: Prisma.FieldRef<"Gift", 'String'>
+  readonly campaignId: Prisma.FieldRef<"Gift", 'String'>
 }
     
 
@@ -2000,6 +2233,25 @@ export type Gift$senderArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * Gift.campaign
+ */
+export type Gift$campaignArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Campaign
+   */
+  select?: Prisma.CampaignSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Campaign
+   */
+  omit?: Prisma.CampaignOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CampaignInclude<ExtArgs> | null
+  where?: Prisma.CampaignWhereInput
 }
 
 /**

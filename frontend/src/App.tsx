@@ -14,6 +14,10 @@ import { ClaimError, ClaimSuccess } from "./pages/ClaimResult";
 import NotFound from "./pages/NotFound";
 import History from "./pages/History";
 import Share from "./pages/Share";
+import Campaign from "./pages/Campaign";
+import Fundraisers from "./pages/Fundraisers";
+import NewFundraiser from "./pages/NewFundraiser";
+import Pin from "./pages/Pin";
 
 export default function App() {
   return (
@@ -25,6 +29,7 @@ export default function App() {
                     <Route path="/to/:platform/:handle" element={<Send />} />
           <Route path="/share" element={<Share />} />
           <Route path="/share/:platform/:handle" element={<Share />} />
+                    <Route path="/c/:slug" element={<Campaign />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
                     <Route path="/claim" element={<Claim />} />
@@ -33,8 +38,11 @@ export default function App() {
           <Route path="/gift/complete" element={<GiftComplete />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
-                        <Route path="/verify" element={<Verify />} />
-                                    <Route path="/history" element={<History />} />
+            <Route path="/pin" element={<Pin />} />
+            <Route path="/verify" element={<Verify />} />
+            <Route path="/fundraisers" element={<Fundraisers />} />
+            <Route path="/fundraisers/new" element={<NewFundraiser />} />
+            <Route path="/history" element={<History />} />
             <Route path="/withdraw" element={<Withdraw />} />
           </Route>
           <Route path="*" element={<NotFound />} />

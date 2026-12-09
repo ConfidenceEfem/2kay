@@ -4,6 +4,8 @@ import { getUserId, requireAuth } from "../auth/authMiddleware.js";
 import type { TokenOptions } from "../auth/token.js";
 import type { Db } from "../db/client.js";
 import { sendError } from "../http/errors.js";
+import { PIN_ERRORS } from "../pin/pinRoutes.js";
+import { PinError, verifyPin } from "../pin/pinService.js";
 import { KoraApiError } from "../kora/koraClient.js";
 import type { KoraClient } from "../kora/koraClient.js";
 import { FOREIGN_PAYOUTS, MAX_FOREIGN_WITHDRAWAL_TOKENS } from "./foreignCurrencies.js";
@@ -16,6 +18,7 @@ export interface WithdrawalRouterDeps {
   kora: KoraClient;
   jwt: TokenOptions;
   notificationUrl: string;
+  requirePin?: boolean; // money only leaves with the right PIN (switched off only in older tests)
 }
 
 const ERRORS: Record<WithdrawalErrorCode, { status: number; message: string }> = {
@@ -42,7 +45,14 @@ const publicSelect = {
   createdAt: true,
 } as const;
 
+
+
 function sendFailure(error: unknown, res: Response, next: NextFunction) {
+    if (error instanceof PinError) {
+    const { status, message } = PIN_ERRORS[error.code]!;
+    sendError(res, status, error.code, message);
+    return;
+  }
   if (error instanceof WithdrawalError) {
     const { status, message } = ERRORS[error.code];
     sendError(res, status, error.code, message, error.issues);
@@ -64,7 +74,7 @@ function sendFailure(error: unknown, res: Response, next: NextFunction) {
   next(error);
 }
 
-export function createWithdrawalRouter({ db, kora, jwt, notificationUrl }: WithdrawalRouterDeps): Router {
+export function createWithdrawalRouter({ db, kora, jwt, notificationUrl, requirePin = false }: WithdrawalRouterDeps): Router {
   const router = Router();
   const foreignDeps = { kora, jwtSecret: jwt.secret, notificationUrl };
 
@@ -99,15 +109,18 @@ export function createWithdrawalRouter({ db, kora, jwt, notificationUrl }: Withd
   // With a quote token it is a foreign withdrawal; without one, a bank transfer in naira
   router.post("/", async (req, res, next) => {
     try {
-      const user = { id: getUserId(res) };
-      const isForeign = typeof req.body?.quoteToken === "string";
+        const user = { id: getUserId(res) };
+      const { pin, ...body } = (req.body ?? {}) as Record<string, unknown>;
+
+      // The PIN is checked before anything else happens
+      if (requirePin) await verifyPin(db, user.id, pin);
+
+      const isForeign = typeof body.quoteToken === "string";
 
       const withdrawal = isForeign
-        ? await confirmForeignWithdrawal(db, foreignDeps, user, req.body)
-        : await requestWithdrawal(db, { kora, notificationUrl }, user, req.body);
-
-      const { failureReason: _private, ...visible } = withdrawal;
-      res.status(201).json({ withdrawal: visible });
+        ? await confirmForeignWithdrawal(db, foreignDeps, user, body)
+        : await requestWithdrawal(db, { kora, notificationUrl }, user, body);
+      res.status(201).json({ withdrawal });
     } catch (error) {
       sendFailure(error, res, next);
     }

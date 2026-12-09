@@ -57,7 +57,8 @@ export const ModelName = {
   Withdrawal: 'Withdrawal',
   LedgerEntry: 'LedgerEntry',
   WebhookEvent: 'WebhookEvent',
-  PendingClaim: 'PendingClaim'
+  PendingClaim: 'PendingClaim',
+  Campaign: 'Campaign'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -82,7 +83,10 @@ export const UserScalarFieldEnum = {
   passwordHash: 'passwordHash',
   kycVerifiedAt: 'kycVerifiedAt',
   kycFullName: 'kycFullName',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  pinHash: 'pinHash',
+  pinFailures: 'pinFailures',
+  pinLockedUntil: 'pinLockedUntil'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -118,7 +122,8 @@ export const GiftScalarFieldEnum = {
   createdAt: 'createdAt',
   fundedAt: 'fundedAt',
   senderId: 'senderId',
-  recipientId: 'recipientId'
+  recipientId: 'recipientId',
+  campaignId: 'campaignId'
 } as const
 
 export type GiftScalarFieldEnum = (typeof GiftScalarFieldEnum)[keyof typeof GiftScalarFieldEnum]
@@ -183,6 +188,21 @@ export const PendingClaimScalarFieldEnum = {
 } as const
 
 export type PendingClaimScalarFieldEnum = (typeof PendingClaimScalarFieldEnum)[keyof typeof PendingClaimScalarFieldEnum]
+
+
+export const CampaignScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  story: 'story',
+  goalTokens: 'goalTokens',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt',
+  identityId: 'identityId',
+  ledgerEntryId: 'ledgerEntryId'
+} as const
+
+export type CampaignScalarFieldEnum = (typeof CampaignScalarFieldEnum)[keyof typeof CampaignScalarFieldEnum]
 
 
 export const SortOrder = {

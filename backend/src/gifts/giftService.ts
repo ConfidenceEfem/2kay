@@ -32,14 +32,27 @@ export async function createGift(db: Db, sender: Sender, input: unknown) {
     throw new GiftError("INVALID_INPUT", parsed.error.issues.map((issue) => issue.message));
   }
 
-  const { platform, username, tokens, message, anonymous, senderName, paymentCurrency } = parsed.data;
+    const { platform, username, tokens, message, anonymous, senderName, paymentCurrency, campaignSlug } = parsed.data;
 
   // The recipient does not need an account yet: a handle can hold a balance until they claim it
-  const recipient = await db.socialIdentity.upsert({
-    where: { platform_username: { platform, username } },
-    create: { platform, username },
-    update: {},
-  });
+  // A gift for a fundraiser always goes to that fundraiser's handle, whatever else was sent
+  const campaign = campaignSlug
+    ? await db.campaign.findUnique({ where: { slug: campaignSlug }, select: { id: true, identityId: true, closedAt: true } })
+    : null;
+  if (campaignSlug && (!campaign || campaign.closedAt)) {
+    throw new GiftError("INVALID_INPUT", ["This fundraiser has ended or doesn't exist"]);
+  }
+
+ 
+  const recipientId =
+    campaign?.identityId ??
+    (
+      await db.socialIdentity.upsert({
+        where: { platform_username: { platform, username } },
+        create: { platform, username },
+        update: {},
+      })
+    ).id;
 
   return db.gift.create({
     data: {
@@ -52,7 +65,8 @@ export async function createGift(db: Db, sender: Sender, input: unknown) {
       senderId: sender.id,
       paymentCurrency,
       koraReference: newReference(),
-      recipientId: recipient.id,
+         recipientId,
+      campaignId: campaign?.id,
     },
     select: {
       id: true,

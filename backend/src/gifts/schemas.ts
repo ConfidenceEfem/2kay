@@ -53,6 +53,7 @@ export const createGiftSchema = z
       .trim()
       .toUpperCase()
       .pipe(z.string().regex(/^[A-Z]{3}$/, "Use a 3-letter currency code like USD")),
+    campaignSlug: optionalText(100), // set when the gift is for a fundraiser
   })
   .superRefine((value, ctx) => {
     const { platform, username } = value;

@@ -244,6 +244,7 @@ export type SocialIdentityWhereInput = {
   gifts?: Prisma.GiftListRelationFilter
   withdrawals?: Prisma.WithdrawalListRelationFilter
   ledgerEntries?: Prisma.LedgerEntryListRelationFilter
+  campaigns?: Prisma.CampaignListRelationFilter
 }
 
 export type SocialIdentityOrderByWithRelationInput = {
@@ -259,6 +260,7 @@ export type SocialIdentityOrderByWithRelationInput = {
   gifts?: Prisma.GiftOrderByRelationAggregateInput
   withdrawals?: Prisma.WithdrawalOrderByRelationAggregateInput
   ledgerEntries?: Prisma.LedgerEntryOrderByRelationAggregateInput
+  campaigns?: Prisma.CampaignOrderByRelationAggregateInput
 }
 
 export type SocialIdentityWhereUniqueInput = Prisma.AtLeast<{
@@ -278,6 +280,7 @@ export type SocialIdentityWhereUniqueInput = Prisma.AtLeast<{
   gifts?: Prisma.GiftListRelationFilter
   withdrawals?: Prisma.WithdrawalListRelationFilter
   ledgerEntries?: Prisma.LedgerEntryListRelationFilter
+  campaigns?: Prisma.CampaignListRelationFilter
 }, "id" | "platform_username">
 
 export type SocialIdentityOrderByWithAggregationInput = {
@@ -322,6 +325,7 @@ export type SocialIdentityCreateInput = {
   gifts?: Prisma.GiftCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutIdentityInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutIdentityInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutIdentityInput
 }
 
 export type SocialIdentityUncheckedCreateInput = {
@@ -336,6 +340,7 @@ export type SocialIdentityUncheckedCreateInput = {
   gifts?: Prisma.GiftUncheckedCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutIdentityInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutIdentityInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutIdentityInput
 }
 
 export type SocialIdentityUpdateInput = {
@@ -350,6 +355,7 @@ export type SocialIdentityUpdateInput = {
   gifts?: Prisma.GiftUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutIdentityNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutIdentityNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutIdentityNestedInput
 }
 
 export type SocialIdentityUncheckedUpdateInput = {
@@ -364,6 +370,7 @@ export type SocialIdentityUncheckedUpdateInput = {
   gifts?: Prisma.GiftUncheckedUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutIdentityNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutIdentityNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutIdentityNestedInput
 }
 
 export type SocialIdentityCreateManyInput = {
@@ -505,14 +512,6 @@ export type EnumPlatformFieldUpdateOperationsInput = {
   set?: $Enums.Platform
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type SocialIdentityCreateNestedOneWithoutGiftsInput = {
   create?: Prisma.XOR<Prisma.SocialIdentityCreateWithoutGiftsInput, Prisma.SocialIdentityUncheckedCreateWithoutGiftsInput>
   connectOrCreate?: Prisma.SocialIdentityCreateOrConnectWithoutGiftsInput
@@ -555,6 +554,20 @@ export type SocialIdentityUpdateOneRequiredWithoutLedgerEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SocialIdentityUpdateToOneWithWhereWithoutLedgerEntriesInput, Prisma.SocialIdentityUpdateWithoutLedgerEntriesInput>, Prisma.SocialIdentityUncheckedUpdateWithoutLedgerEntriesInput>
 }
 
+export type SocialIdentityCreateNestedOneWithoutCampaignsInput = {
+  create?: Prisma.XOR<Prisma.SocialIdentityCreateWithoutCampaignsInput, Prisma.SocialIdentityUncheckedCreateWithoutCampaignsInput>
+  connectOrCreate?: Prisma.SocialIdentityCreateOrConnectWithoutCampaignsInput
+  connect?: Prisma.SocialIdentityWhereUniqueInput
+}
+
+export type SocialIdentityUpdateOneRequiredWithoutCampaignsNestedInput = {
+  create?: Prisma.XOR<Prisma.SocialIdentityCreateWithoutCampaignsInput, Prisma.SocialIdentityUncheckedCreateWithoutCampaignsInput>
+  connectOrCreate?: Prisma.SocialIdentityCreateOrConnectWithoutCampaignsInput
+  upsert?: Prisma.SocialIdentityUpsertWithoutCampaignsInput
+  connect?: Prisma.SocialIdentityWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SocialIdentityUpdateToOneWithWhereWithoutCampaignsInput, Prisma.SocialIdentityUpdateWithoutCampaignsInput>, Prisma.SocialIdentityUncheckedUpdateWithoutCampaignsInput>
+}
+
 export type SocialIdentityCreateWithoutUserInput = {
   id?: string
   platform: $Enums.Platform
@@ -566,6 +579,7 @@ export type SocialIdentityCreateWithoutUserInput = {
   gifts?: Prisma.GiftCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutIdentityInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutIdentityInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutIdentityInput
 }
 
 export type SocialIdentityUncheckedCreateWithoutUserInput = {
@@ -579,6 +593,7 @@ export type SocialIdentityUncheckedCreateWithoutUserInput = {
   gifts?: Prisma.GiftUncheckedCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutIdentityInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutIdentityInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutIdentityInput
 }
 
 export type SocialIdentityCreateOrConnectWithoutUserInput = {
@@ -632,6 +647,7 @@ export type SocialIdentityCreateWithoutGiftsInput = {
   user?: Prisma.UserCreateNestedOneWithoutIdentitiesInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutIdentityInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutIdentityInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutIdentityInput
 }
 
 export type SocialIdentityUncheckedCreateWithoutGiftsInput = {
@@ -645,6 +661,7 @@ export type SocialIdentityUncheckedCreateWithoutGiftsInput = {
   userId?: string | null
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutIdentityInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutIdentityInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutIdentityInput
 }
 
 export type SocialIdentityCreateOrConnectWithoutGiftsInput = {
@@ -674,6 +691,7 @@ export type SocialIdentityUpdateWithoutGiftsInput = {
   user?: Prisma.UserUpdateOneWithoutIdentitiesNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutIdentityNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutIdentityNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutIdentityNestedInput
 }
 
 export type SocialIdentityUncheckedUpdateWithoutGiftsInput = {
@@ -687,6 +705,7 @@ export type SocialIdentityUncheckedUpdateWithoutGiftsInput = {
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutIdentityNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutIdentityNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutIdentityNestedInput
 }
 
 export type SocialIdentityCreateWithoutWithdrawalsInput = {
@@ -700,6 +719,7 @@ export type SocialIdentityCreateWithoutWithdrawalsInput = {
   user?: Prisma.UserCreateNestedOneWithoutIdentitiesInput
   gifts?: Prisma.GiftCreateNestedManyWithoutRecipientInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutIdentityInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutIdentityInput
 }
 
 export type SocialIdentityUncheckedCreateWithoutWithdrawalsInput = {
@@ -713,6 +733,7 @@ export type SocialIdentityUncheckedCreateWithoutWithdrawalsInput = {
   userId?: string | null
   gifts?: Prisma.GiftUncheckedCreateNestedManyWithoutRecipientInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutIdentityInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutIdentityInput
 }
 
 export type SocialIdentityCreateOrConnectWithoutWithdrawalsInput = {
@@ -742,6 +763,7 @@ export type SocialIdentityUpdateWithoutWithdrawalsInput = {
   user?: Prisma.UserUpdateOneWithoutIdentitiesNestedInput
   gifts?: Prisma.GiftUpdateManyWithoutRecipientNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutIdentityNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutIdentityNestedInput
 }
 
 export type SocialIdentityUncheckedUpdateWithoutWithdrawalsInput = {
@@ -755,6 +777,7 @@ export type SocialIdentityUncheckedUpdateWithoutWithdrawalsInput = {
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gifts?: Prisma.GiftUncheckedUpdateManyWithoutRecipientNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutIdentityNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutIdentityNestedInput
 }
 
 export type SocialIdentityCreateWithoutLedgerEntriesInput = {
@@ -768,6 +791,7 @@ export type SocialIdentityCreateWithoutLedgerEntriesInput = {
   user?: Prisma.UserCreateNestedOneWithoutIdentitiesInput
   gifts?: Prisma.GiftCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutIdentityInput
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutIdentityInput
 }
 
 export type SocialIdentityUncheckedCreateWithoutLedgerEntriesInput = {
@@ -781,6 +805,7 @@ export type SocialIdentityUncheckedCreateWithoutLedgerEntriesInput = {
   userId?: string | null
   gifts?: Prisma.GiftUncheckedCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutIdentityInput
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutIdentityInput
 }
 
 export type SocialIdentityCreateOrConnectWithoutLedgerEntriesInput = {
@@ -810,6 +835,7 @@ export type SocialIdentityUpdateWithoutLedgerEntriesInput = {
   user?: Prisma.UserUpdateOneWithoutIdentitiesNestedInput
   gifts?: Prisma.GiftUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutIdentityNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutIdentityNestedInput
 }
 
 export type SocialIdentityUncheckedUpdateWithoutLedgerEntriesInput = {
@@ -823,6 +849,79 @@ export type SocialIdentityUncheckedUpdateWithoutLedgerEntriesInput = {
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gifts?: Prisma.GiftUncheckedUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutIdentityNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutIdentityNestedInput
+}
+
+export type SocialIdentityCreateWithoutCampaignsInput = {
+  id?: string
+  platform: $Enums.Platform
+  username: string
+  platformUserId?: string | null
+  verifiedAt?: Date | string | null
+  balanceKobo?: number
+  createdAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutIdentitiesInput
+  gifts?: Prisma.GiftCreateNestedManyWithoutRecipientInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutIdentityInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutIdentityInput
+}
+
+export type SocialIdentityUncheckedCreateWithoutCampaignsInput = {
+  id?: string
+  platform: $Enums.Platform
+  username: string
+  platformUserId?: string | null
+  verifiedAt?: Date | string | null
+  balanceKobo?: number
+  createdAt?: Date | string
+  userId?: string | null
+  gifts?: Prisma.GiftUncheckedCreateNestedManyWithoutRecipientInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutIdentityInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutIdentityInput
+}
+
+export type SocialIdentityCreateOrConnectWithoutCampaignsInput = {
+  where: Prisma.SocialIdentityWhereUniqueInput
+  create: Prisma.XOR<Prisma.SocialIdentityCreateWithoutCampaignsInput, Prisma.SocialIdentityUncheckedCreateWithoutCampaignsInput>
+}
+
+export type SocialIdentityUpsertWithoutCampaignsInput = {
+  update: Prisma.XOR<Prisma.SocialIdentityUpdateWithoutCampaignsInput, Prisma.SocialIdentityUncheckedUpdateWithoutCampaignsInput>
+  create: Prisma.XOR<Prisma.SocialIdentityCreateWithoutCampaignsInput, Prisma.SocialIdentityUncheckedCreateWithoutCampaignsInput>
+  where?: Prisma.SocialIdentityWhereInput
+}
+
+export type SocialIdentityUpdateToOneWithWhereWithoutCampaignsInput = {
+  where?: Prisma.SocialIdentityWhereInput
+  data: Prisma.XOR<Prisma.SocialIdentityUpdateWithoutCampaignsInput, Prisma.SocialIdentityUncheckedUpdateWithoutCampaignsInput>
+}
+
+export type SocialIdentityUpdateWithoutCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  platform?: Prisma.EnumPlatformFieldUpdateOperationsInput | $Enums.Platform
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  platformUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutIdentitiesNestedInput
+  gifts?: Prisma.GiftUpdateManyWithoutRecipientNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutIdentityNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutIdentityNestedInput
+}
+
+export type SocialIdentityUncheckedUpdateWithoutCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  platform?: Prisma.EnumPlatformFieldUpdateOperationsInput | $Enums.Platform
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  platformUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gifts?: Prisma.GiftUncheckedUpdateManyWithoutRecipientNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutIdentityNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutIdentityNestedInput
 }
 
 export type SocialIdentityCreateManyUserInput = {
@@ -846,6 +945,7 @@ export type SocialIdentityUpdateWithoutUserInput = {
   gifts?: Prisma.GiftUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutIdentityNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutIdentityNestedInput
+  campaigns?: Prisma.CampaignUpdateManyWithoutIdentityNestedInput
 }
 
 export type SocialIdentityUncheckedUpdateWithoutUserInput = {
@@ -859,6 +959,7 @@ export type SocialIdentityUncheckedUpdateWithoutUserInput = {
   gifts?: Prisma.GiftUncheckedUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutIdentityNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutIdentityNestedInput
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutIdentityNestedInput
 }
 
 export type SocialIdentityUncheckedUpdateManyWithoutUserInput = {
@@ -880,12 +981,14 @@ export type SocialIdentityCountOutputType = {
   gifts: number
   withdrawals: number
   ledgerEntries: number
+  campaigns: number
 }
 
 export type SocialIdentityCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   gifts?: boolean | SocialIdentityCountOutputTypeCountGiftsArgs
   withdrawals?: boolean | SocialIdentityCountOutputTypeCountWithdrawalsArgs
   ledgerEntries?: boolean | SocialIdentityCountOutputTypeCountLedgerEntriesArgs
+  campaigns?: boolean | SocialIdentityCountOutputTypeCountCampaignsArgs
 }
 
 /**
@@ -919,6 +1022,13 @@ export type SocialIdentityCountOutputTypeCountLedgerEntriesArgs<ExtArgs extends 
   where?: Prisma.LedgerEntryWhereInput
 }
 
+/**
+ * SocialIdentityCountOutputType without action
+ */
+export type SocialIdentityCountOutputTypeCountCampaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CampaignWhereInput
+}
+
 
 export type SocialIdentitySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -933,6 +1043,7 @@ export type SocialIdentitySelect<ExtArgs extends runtime.Types.Extensions.Intern
   gifts?: boolean | Prisma.SocialIdentity$giftsArgs<ExtArgs>
   withdrawals?: boolean | Prisma.SocialIdentity$withdrawalsArgs<ExtArgs>
   ledgerEntries?: boolean | Prisma.SocialIdentity$ledgerEntriesArgs<ExtArgs>
+  campaigns?: boolean | Prisma.SocialIdentity$campaignsArgs<ExtArgs>
   _count?: boolean | Prisma.SocialIdentityCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["socialIdentity"]>
 
@@ -977,6 +1088,7 @@ export type SocialIdentityInclude<ExtArgs extends runtime.Types.Extensions.Inter
   gifts?: boolean | Prisma.SocialIdentity$giftsArgs<ExtArgs>
   withdrawals?: boolean | Prisma.SocialIdentity$withdrawalsArgs<ExtArgs>
   ledgerEntries?: boolean | Prisma.SocialIdentity$ledgerEntriesArgs<ExtArgs>
+  campaigns?: boolean | Prisma.SocialIdentity$campaignsArgs<ExtArgs>
   _count?: boolean | Prisma.SocialIdentityCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SocialIdentityIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -993,6 +1105,7 @@ export type $SocialIdentityPayload<ExtArgs extends runtime.Types.Extensions.Inte
     gifts: Prisma.$GiftPayload<ExtArgs>[]
     withdrawals: Prisma.$WithdrawalPayload<ExtArgs>[]
     ledgerEntries: Prisma.$LedgerEntryPayload<ExtArgs>[]
+    campaigns: Prisma.$CampaignPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1401,6 +1514,7 @@ export interface Prisma__SocialIdentityClient<T, Null = never, ExtArgs extends r
   gifts<T extends Prisma.SocialIdentity$giftsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SocialIdentity$giftsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GiftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   withdrawals<T extends Prisma.SocialIdentity$withdrawalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SocialIdentity$withdrawalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WithdrawalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ledgerEntries<T extends Prisma.SocialIdentity$ledgerEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SocialIdentity$ledgerEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LedgerEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  campaigns<T extends Prisma.SocialIdentity$campaignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SocialIdentity$campaignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1927,6 +2041,30 @@ export type SocialIdentity$ledgerEntriesArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.LedgerEntryScalarFieldEnum | Prisma.LedgerEntryScalarFieldEnum[]
+}
+
+/**
+ * SocialIdentity.campaigns
+ */
+export type SocialIdentity$campaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Campaign
+   */
+  select?: Prisma.CampaignSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Campaign
+   */
+  omit?: Prisma.CampaignOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CampaignInclude<ExtArgs> | null
+  where?: Prisma.CampaignWhereInput
+  orderBy?: Prisma.CampaignOrderByWithRelationInput | Prisma.CampaignOrderByWithRelationInput[]
+  cursor?: Prisma.CampaignWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CampaignScalarFieldEnum | Prisma.CampaignScalarFieldEnum[]
 }
 
 /**

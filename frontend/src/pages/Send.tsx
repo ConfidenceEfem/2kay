@@ -1,21 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { useParams, useSearchParams } from "react-router-dom";
 import { apiFetch, ApiError } from "../lib/api";
 import { useAuth } from "../auth/useAuth";
 import { DEFAULT_CURRENCY, MAX_TOKENS, MIN_TOKENS, NAIRA_PER_TOKEN, PAY_CURRENCIES, QUICK_TOKENS, formatNaira } from "../lib/money";
 import Button from "../components/Button";
 import { FormError, SelectField, TextArea, TextField } from "../components/Field";
-import PlatformIcon, { PLATFORMS,platformFromSlug } from "../components/PlatformIcon";
+import PlatformIcon, { PLATFORMS, platformFromSlug } from "../components/PlatformIcon";
 import type { Platform } from "../components/PlatformIcon";
 import Ticket from "../components/Ticket";
-import { useParams } from "react-router-dom";
 
+interface CampaignInfo {
+  title: string;
+  closed: boolean;
+  handle: { platform: Platform; username: string };
+}
 
 export default function Send() {
-    const { token } = useAuth();
+  const { token } = useAuth();
   const params = useParams(); // a shared link like /to/x/ada_codes fills these in
   const [platform, setPlatform] = useState<Platform>(platformFromSlug(params.platform) ?? "TELEGRAM");
   const [username, setUsername] = useState(params.handle ?? "");
+  const campaignSlug = useSearchParams()[0].get("campaign"); // set when giving to a fundraiser
+  const [campaign, setCampaign] = useState<CampaignInfo | null>(null);
   const [tokens, setTokens] = useState(10);
   const [currency, setCurrency] = useState<string>(DEFAULT_CURRENCY);
   const [message, setMessage] = useState("");
@@ -24,6 +31,17 @@ export default function Send() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!campaignSlug) return;
+    apiFetch(`/campaigns/${encodeURIComponent(campaignSlug)}`)
+      .then((d) => {
+        setCampaign(d.campaign);
+        setPlatform(d.campaign.handle.platform);
+        setUsername(d.campaign.handle.username);
+      })
+      .catch((err) => setError(err instanceof ApiError ? err.message : "We couldn't load this fundraiser."));
+  }, [campaignSlug]);
 
   const handle = username.replace(/^@/, "").trim();
   const valid = Number.isInteger(tokens) && tokens >= MIN_TOKENS && tokens <= MAX_TOKENS;
@@ -40,6 +58,7 @@ export default function Send() {
         tokens,
         paymentCurrency: currency,
         anonymous,
+        ...(campaignSlug ? { campaignSlug } : {}),
         ...(message.trim() ? { message: message.trim() } : {}),
         ...(!anonymous && senderName.trim() ? { senderName: senderName.trim() } : {}),
         ...(!token ? { senderEmail: email.trim() } : {}),
@@ -58,26 +77,28 @@ export default function Send() {
     <section className="mx-auto grid max-w-6xl gap-10 px-6 pt-10 lg:grid-cols-[1fr_0.9fr] lg:pt-14">
       <form onSubmit={submit} className="space-y-6">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Send a gift</h1>
-          <p className="mt-2 text-bottle-soft">Pay in your own currency. The person gets naira.</p>
+          <h1 className="font-display text-3xl font-bold tracking-tight">{campaign ? `Give to ${campaign.title}` : "Send a gift"}</h1>
+          <p className="mt-2 text-bottle-soft">{campaign ? `Your gift goes to @${campaign.handle.username}. Pay in your own currency.` : "Pay in your own currency. The person gets naira."}</p>
         </div>
 
         {error && <FormError>{error}</FormError>}
 
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-semibold">Where is the person?</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {PLATFORMS.map((p) => (
-              <label key={p.value} className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-3 py-3 font-semibold transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bottle ${platform === p.value ? "border-pay bg-pay" : "border-bottle/12 bg-white hover:border-pay"}`}>
-                <input type="radio" name="platform" value={p.value} checked={platform === p.value} onChange={() => setPlatform(p.value)} className="sr-only" />
-                <PlatformIcon platform={p.value} size={17} />
-                {p.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {!campaignSlug && (
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-semibold">Where is the person?</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {PLATFORMS.map((p) => (
+                <label key={p.value} className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-3 py-3 font-semibold transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bottle ${platform === p.value ? "border-pay bg-pay" : "border-bottle/12 bg-white hover:border-pay"}`}>
+                  <input type="radio" name="platform" value={p.value} checked={platform === p.value} onChange={() => setPlatform(p.value)} className="sr-only" />
+                  <PlatformIcon platform={p.value} size={17} />
+                  {p.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
-        <TextField label="Their handle" placeholder="@username" required autoCapitalize="none" autoCorrect="off" value={username} onChange={(e) => setUsername(e.target.value)} />
+        {!campaignSlug && <TextField label="Their handle" placeholder="@username" required autoCapitalize="none" autoCorrect="off" value={username} onChange={(e) => setUsername(e.target.value)} />}
 
         <div>
           <TextField label="Tokens" type="number" inputMode="numeric" min={MIN_TOKENS} max={MAX_TOKENS} required value={Number.isNaN(tokens) ? "" : tokens} onChange={(e) => setTokens(e.target.valueAsNumber)} hint={valid ? `They get ${formatNaira(tokens * NAIRA_PER_TOKEN)}. One token is ${formatNaira(NAIRA_PER_TOKEN)}.` : `Choose between ${MIN_TOKENS} and ${MAX_TOKENS}.`} />

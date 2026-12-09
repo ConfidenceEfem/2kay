@@ -244,6 +244,7 @@ export type LedgerEntryWhereInput = {
   idempotencyKey?: Prisma.StringFilter<"LedgerEntry"> | string
   createdAt?: Prisma.DateTimeFilter<"LedgerEntry"> | Date | string
   identityId?: Prisma.StringFilter<"LedgerEntry"> | string
+  campaigns?: Prisma.CampaignListRelationFilter
   identity?: Prisma.XOR<Prisma.SocialIdentityScalarRelationFilter, Prisma.SocialIdentityWhereInput>
 }
 
@@ -256,6 +257,7 @@ export type LedgerEntryOrderByWithRelationInput = {
   idempotencyKey?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   identityId?: Prisma.SortOrder
+  campaigns?: Prisma.CampaignOrderByRelationAggregateInput
   identity?: Prisma.SocialIdentityOrderByWithRelationInput
 }
 
@@ -271,6 +273,7 @@ export type LedgerEntryWhereUniqueInput = Prisma.AtLeast<{
   refId?: Prisma.StringFilter<"LedgerEntry"> | string
   createdAt?: Prisma.DateTimeFilter<"LedgerEntry"> | Date | string
   identityId?: Prisma.StringFilter<"LedgerEntry"> | string
+  campaigns?: Prisma.CampaignListRelationFilter
   identity?: Prisma.XOR<Prisma.SocialIdentityScalarRelationFilter, Prisma.SocialIdentityWhereInput>
 }, "id" | "idempotencyKey">
 
@@ -312,6 +315,7 @@ export type LedgerEntryCreateInput = {
   refId: string
   idempotencyKey: string
   createdAt?: Date | string
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutLedgerEntryInput
   identity: Prisma.SocialIdentityCreateNestedOneWithoutLedgerEntriesInput
 }
 
@@ -324,6 +328,7 @@ export type LedgerEntryUncheckedCreateInput = {
   idempotencyKey: string
   createdAt?: Date | string
   identityId: string
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutLedgerEntryInput
 }
 
 export type LedgerEntryUpdateInput = {
@@ -334,6 +339,7 @@ export type LedgerEntryUpdateInput = {
   refId?: Prisma.StringFieldUpdateOperationsInput | string
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campaigns?: Prisma.CampaignUpdateManyWithoutLedgerEntryNestedInput
   identity?: Prisma.SocialIdentityUpdateOneRequiredWithoutLedgerEntriesNestedInput
 }
 
@@ -346,6 +352,7 @@ export type LedgerEntryUncheckedUpdateInput = {
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   identityId?: Prisma.StringFieldUpdateOperationsInput | string
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutLedgerEntryNestedInput
 }
 
 export type LedgerEntryCreateManyInput = {
@@ -433,6 +440,11 @@ export type LedgerEntrySumOrderByAggregateInput = {
   balanceAfterKobo?: Prisma.SortOrder
 }
 
+export type LedgerEntryNullableScalarRelationFilter = {
+  is?: Prisma.LedgerEntryWhereInput | null
+  isNot?: Prisma.LedgerEntryWhereInput | null
+}
+
 export type LedgerEntryCreateNestedManyWithoutIdentityInput = {
   create?: Prisma.XOR<Prisma.LedgerEntryCreateWithoutIdentityInput, Prisma.LedgerEntryUncheckedCreateWithoutIdentityInput> | Prisma.LedgerEntryCreateWithoutIdentityInput[] | Prisma.LedgerEntryUncheckedCreateWithoutIdentityInput[]
   connectOrCreate?: Prisma.LedgerEntryCreateOrConnectWithoutIdentityInput | Prisma.LedgerEntryCreateOrConnectWithoutIdentityInput[]
@@ -479,6 +491,22 @@ export type EnumLedgerEntryTypeFieldUpdateOperationsInput = {
   set?: $Enums.LedgerEntryType
 }
 
+export type LedgerEntryCreateNestedOneWithoutCampaignsInput = {
+  create?: Prisma.XOR<Prisma.LedgerEntryCreateWithoutCampaignsInput, Prisma.LedgerEntryUncheckedCreateWithoutCampaignsInput>
+  connectOrCreate?: Prisma.LedgerEntryCreateOrConnectWithoutCampaignsInput
+  connect?: Prisma.LedgerEntryWhereUniqueInput
+}
+
+export type LedgerEntryUpdateOneWithoutCampaignsNestedInput = {
+  create?: Prisma.XOR<Prisma.LedgerEntryCreateWithoutCampaignsInput, Prisma.LedgerEntryUncheckedCreateWithoutCampaignsInput>
+  connectOrCreate?: Prisma.LedgerEntryCreateOrConnectWithoutCampaignsInput
+  upsert?: Prisma.LedgerEntryUpsertWithoutCampaignsInput
+  disconnect?: Prisma.LedgerEntryWhereInput | boolean
+  delete?: Prisma.LedgerEntryWhereInput | boolean
+  connect?: Prisma.LedgerEntryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LedgerEntryUpdateToOneWithWhereWithoutCampaignsInput, Prisma.LedgerEntryUpdateWithoutCampaignsInput>, Prisma.LedgerEntryUncheckedUpdateWithoutCampaignsInput>
+}
+
 export type LedgerEntryCreateWithoutIdentityInput = {
   id?: string
   type: $Enums.LedgerEntryType
@@ -487,6 +515,7 @@ export type LedgerEntryCreateWithoutIdentityInput = {
   refId: string
   idempotencyKey: string
   createdAt?: Date | string
+  campaigns?: Prisma.CampaignCreateNestedManyWithoutLedgerEntryInput
 }
 
 export type LedgerEntryUncheckedCreateWithoutIdentityInput = {
@@ -497,6 +526,7 @@ export type LedgerEntryUncheckedCreateWithoutIdentityInput = {
   refId: string
   idempotencyKey: string
   createdAt?: Date | string
+  campaigns?: Prisma.CampaignUncheckedCreateNestedManyWithoutLedgerEntryInput
 }
 
 export type LedgerEntryCreateOrConnectWithoutIdentityInput = {
@@ -539,6 +569,66 @@ export type LedgerEntryScalarWhereInput = {
   identityId?: Prisma.StringFilter<"LedgerEntry"> | string
 }
 
+export type LedgerEntryCreateWithoutCampaignsInput = {
+  id?: string
+  type: $Enums.LedgerEntryType
+  amountKobo: number
+  balanceAfterKobo: number
+  refId: string
+  idempotencyKey: string
+  createdAt?: Date | string
+  identity: Prisma.SocialIdentityCreateNestedOneWithoutLedgerEntriesInput
+}
+
+export type LedgerEntryUncheckedCreateWithoutCampaignsInput = {
+  id?: string
+  type: $Enums.LedgerEntryType
+  amountKobo: number
+  balanceAfterKobo: number
+  refId: string
+  idempotencyKey: string
+  createdAt?: Date | string
+  identityId: string
+}
+
+export type LedgerEntryCreateOrConnectWithoutCampaignsInput = {
+  where: Prisma.LedgerEntryWhereUniqueInput
+  create: Prisma.XOR<Prisma.LedgerEntryCreateWithoutCampaignsInput, Prisma.LedgerEntryUncheckedCreateWithoutCampaignsInput>
+}
+
+export type LedgerEntryUpsertWithoutCampaignsInput = {
+  update: Prisma.XOR<Prisma.LedgerEntryUpdateWithoutCampaignsInput, Prisma.LedgerEntryUncheckedUpdateWithoutCampaignsInput>
+  create: Prisma.XOR<Prisma.LedgerEntryCreateWithoutCampaignsInput, Prisma.LedgerEntryUncheckedCreateWithoutCampaignsInput>
+  where?: Prisma.LedgerEntryWhereInput
+}
+
+export type LedgerEntryUpdateToOneWithWhereWithoutCampaignsInput = {
+  where?: Prisma.LedgerEntryWhereInput
+  data: Prisma.XOR<Prisma.LedgerEntryUpdateWithoutCampaignsInput, Prisma.LedgerEntryUncheckedUpdateWithoutCampaignsInput>
+}
+
+export type LedgerEntryUpdateWithoutCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumLedgerEntryTypeFieldUpdateOperationsInput | $Enums.LedgerEntryType
+  amountKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfterKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  refId?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  identity?: Prisma.SocialIdentityUpdateOneRequiredWithoutLedgerEntriesNestedInput
+}
+
+export type LedgerEntryUncheckedUpdateWithoutCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumLedgerEntryTypeFieldUpdateOperationsInput | $Enums.LedgerEntryType
+  amountKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  balanceAfterKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  refId?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  identityId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
 export type LedgerEntryCreateManyIdentityInput = {
   id?: string
   type: $Enums.LedgerEntryType
@@ -557,6 +647,7 @@ export type LedgerEntryUpdateWithoutIdentityInput = {
   refId?: Prisma.StringFieldUpdateOperationsInput | string
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campaigns?: Prisma.CampaignUpdateManyWithoutLedgerEntryNestedInput
 }
 
 export type LedgerEntryUncheckedUpdateWithoutIdentityInput = {
@@ -567,6 +658,7 @@ export type LedgerEntryUncheckedUpdateWithoutIdentityInput = {
   refId?: Prisma.StringFieldUpdateOperationsInput | string
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campaigns?: Prisma.CampaignUncheckedUpdateManyWithoutLedgerEntryNestedInput
 }
 
 export type LedgerEntryUncheckedUpdateManyWithoutIdentityInput = {
@@ -580,6 +672,35 @@ export type LedgerEntryUncheckedUpdateManyWithoutIdentityInput = {
 }
 
 
+/**
+ * Count Type LedgerEntryCountOutputType
+ */
+
+export type LedgerEntryCountOutputType = {
+  campaigns: number
+}
+
+export type LedgerEntryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  campaigns?: boolean | LedgerEntryCountOutputTypeCountCampaignsArgs
+}
+
+/**
+ * LedgerEntryCountOutputType without action
+ */
+export type LedgerEntryCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LedgerEntryCountOutputType
+   */
+  select?: Prisma.LedgerEntryCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * LedgerEntryCountOutputType without action
+ */
+export type LedgerEntryCountOutputTypeCountCampaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CampaignWhereInput
+}
+
 
 export type LedgerEntrySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -590,7 +711,9 @@ export type LedgerEntrySelect<ExtArgs extends runtime.Types.Extensions.InternalA
   idempotencyKey?: boolean
   createdAt?: boolean
   identityId?: boolean
+  campaigns?: boolean | Prisma.LedgerEntry$campaignsArgs<ExtArgs>
   identity?: boolean | Prisma.SocialIdentityDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.LedgerEntryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["ledgerEntry"]>
 
 export type LedgerEntrySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -630,7 +753,9 @@ export type LedgerEntrySelectScalar = {
 
 export type LedgerEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "amountKobo" | "balanceAfterKobo" | "refId" | "idempotencyKey" | "createdAt" | "identityId", ExtArgs["result"]["ledgerEntry"]>
 export type LedgerEntryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  campaigns?: boolean | Prisma.LedgerEntry$campaignsArgs<ExtArgs>
   identity?: boolean | Prisma.SocialIdentityDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.LedgerEntryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LedgerEntryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   identity?: boolean | Prisma.SocialIdentityDefaultArgs<ExtArgs>
@@ -642,6 +767,7 @@ export type LedgerEntryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.
 export type $LedgerEntryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "LedgerEntry"
   objects: {
+    campaigns: Prisma.$CampaignPayload<ExtArgs>[]
     identity: Prisma.$SocialIdentityPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1047,6 +1173,7 @@ readonly fields: LedgerEntryFieldRefs;
  */
 export interface Prisma__LedgerEntryClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  campaigns<T extends Prisma.LedgerEntry$campaignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LedgerEntry$campaignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   identity<T extends Prisma.SocialIdentityDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SocialIdentityDefaultArgs<ExtArgs>>): Prisma.Prisma__SocialIdentityClient<runtime.Types.Result.GetResult<Prisma.$SocialIdentityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1483,6 +1610,30 @@ export type LedgerEntryDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many LedgerEntries to delete.
    */
   limit?: number
+}
+
+/**
+ * LedgerEntry.campaigns
+ */
+export type LedgerEntry$campaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Campaign
+   */
+  select?: Prisma.CampaignSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Campaign
+   */
+  omit?: Prisma.CampaignOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CampaignInclude<ExtArgs> | null
+  where?: Prisma.CampaignWhereInput
+  orderBy?: Prisma.CampaignOrderByWithRelationInput | Prisma.CampaignOrderByWithRelationInput[]
+  cursor?: Prisma.CampaignWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CampaignScalarFieldEnum | Prisma.CampaignScalarFieldEnum[]
 }
 
 /**

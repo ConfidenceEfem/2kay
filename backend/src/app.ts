@@ -17,6 +17,8 @@ import { createKoraWebhookRouter } from "./webhooks/koraWebhookRoute.js";
 import { createWithdrawalRouter } from "./withdrawals/withdrawalRoutes.js";
 import { createGiftNotifier } from "./email/giftEmails.js";
 import type { Mailer } from "./email/mailer.js";
+import { createCampaignRouter } from "./campaigns/campaignRoutes.js";
+import { createPinRouter } from "./pin/pinRoutes.js";
 
 export interface AppOptions {
   frontendUrl?: string;
@@ -31,10 +33,11 @@ export interface AppOptions {
   rateLimits?: RateLimitConfig; // leave out to switch limiting off (tests)
   trustProxy?: number;
   mailer?: Mailer;
+  requirePin?: boolean;
 }
 
 export function createApp(options: AppOptions = {}) {
-  const { db, jwt, kora, koraSecretKey, frontendUrl, backendUrl, telegramBotToken, claimProviders, rateLimits, trustProxy, mailer } =
+  const { db, jwt, kora, koraSecretKey, frontendUrl, backendUrl, telegramBotToken, claimProviders, rateLimits, trustProxy,requirePin, mailer } =
     options;
 
       const onGiftFunded = db && mailer && frontendUrl ? createGiftNotifier({ db, mailer, frontendUrl }) : undefined;
@@ -56,6 +59,7 @@ export function createApp(options: AppOptions = {}) {
       app.post("/auth/login", limitByIp(rateLimits.login));
       app.post("/auth/register", limitByIp(rateLimits.register));
 
+      app.post("/pin", requireAuth(jwt.secret), limitByUser(rateLimits.withdrawal));
       app.post("/gifts", limitByIp(rateLimits.gift));
       app.post("/identities/claim/start", limitByIp(rateLimits.claim));
 
@@ -74,6 +78,8 @@ export function createApp(options: AppOptions = {}) {
   if (db && jwt) {
     app.use("/auth", createAuthRouter({ db, jwt, bcryptCost: options.bcryptCost }));
     app.use("/identities", createIdentityRouter({ db, jwt, telegramBotToken, frontendUrl, claimProviders }));
+    app.use("/campaigns", createCampaignRouter({ db, jwt }));
+    app.use("/pin", createPinRouter({ db, jwt, bcryptCost: options.bcryptCost }));
   }
 
   if (db && kora && koraSecretKey) {
@@ -103,7 +109,7 @@ export function createApp(options: AppOptions = {}) {
   }
 
   if (db && jwt && kora && backendUrl) {
-    app.use("/withdrawals", createWithdrawalRouter({ db, kora, jwt, notificationUrl: `${backendUrl}/webhooks/kora` }));
+    app.use("/withdrawals", createWithdrawalRouter({ db, kora, jwt, notificationUrl: `${backendUrl}/webhooks/kora`, requirePin }));
   }
 
   app.use((_req, res) => {

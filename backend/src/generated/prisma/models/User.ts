@@ -20,8 +20,18 @@ export type UserModel = runtime.Types.Result.DefaultSelection<Prisma.$UserPayloa
 
 export type AggregateUser = {
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
+}
+
+export type UserAvgAggregateOutputType = {
+  pinFailures: number | null
+}
+
+export type UserSumAggregateOutputType = {
+  pinFailures: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -31,6 +41,9 @@ export type UserMinAggregateOutputType = {
   kycVerifiedAt: Date | null
   kycFullName: string | null
   createdAt: Date | null
+  pinHash: string | null
+  pinFailures: number | null
+  pinLockedUntil: Date | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -40,6 +53,9 @@ export type UserMaxAggregateOutputType = {
   kycVerifiedAt: Date | null
   kycFullName: string | null
   createdAt: Date | null
+  pinHash: string | null
+  pinFailures: number | null
+  pinLockedUntil: Date | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -49,9 +65,20 @@ export type UserCountAggregateOutputType = {
   kycVerifiedAt: number
   kycFullName: number
   createdAt: number
+  pinHash: number
+  pinFailures: number
+  pinLockedUntil: number
   _all: number
 }
 
+
+export type UserAvgAggregateInputType = {
+  pinFailures?: true
+}
+
+export type UserSumAggregateInputType = {
+  pinFailures?: true
+}
 
 export type UserMinAggregateInputType = {
   id?: true
@@ -60,6 +87,9 @@ export type UserMinAggregateInputType = {
   kycVerifiedAt?: true
   kycFullName?: true
   createdAt?: true
+  pinHash?: true
+  pinFailures?: true
+  pinLockedUntil?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -69,6 +99,9 @@ export type UserMaxAggregateInputType = {
   kycVerifiedAt?: true
   kycFullName?: true
   createdAt?: true
+  pinHash?: true
+  pinFailures?: true
+  pinLockedUntil?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -78,6 +111,9 @@ export type UserCountAggregateInputType = {
   kycVerifiedAt?: true
   kycFullName?: true
   createdAt?: true
+  pinHash?: true
+  pinFailures?: true
+  pinLockedUntil?: true
   _all?: true
 }
 
@@ -119,6 +155,18 @@ export type UserAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: UserAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: UserSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: UserMinAggregateInputType
@@ -149,6 +197,8 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: UserCountAggregateInputType | true
+  _avg?: UserAvgAggregateInputType
+  _sum?: UserSumAggregateInputType
   _min?: UserMinAggregateInputType
   _max?: UserMaxAggregateInputType
 }
@@ -160,7 +210,12 @@ export type UserGroupByOutputType = {
   kycVerifiedAt: Date | null
   kycFullName: string | null
   createdAt: Date
+  pinHash: string | null
+  pinFailures: number
+  pinLockedUntil: Date | null
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
 }
@@ -190,6 +245,9 @@ export type UserWhereInput = {
   kycVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   kycFullName?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  pinHash?: Prisma.StringNullableFilter<"User"> | string | null
+  pinFailures?: Prisma.IntFilter<"User"> | number
+  pinLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   identities?: Prisma.SocialIdentityListRelationFilter
   giftsSent?: Prisma.GiftListRelationFilter
   withdrawals?: Prisma.WithdrawalListRelationFilter
@@ -202,6 +260,9 @@ export type UserOrderByWithRelationInput = {
   kycVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   kycFullName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  pinHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  pinFailures?: Prisma.SortOrder
+  pinLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   identities?: Prisma.SocialIdentityOrderByRelationAggregateInput
   giftsSent?: Prisma.GiftOrderByRelationAggregateInput
   withdrawals?: Prisma.WithdrawalOrderByRelationAggregateInput
@@ -217,6 +278,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   kycVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   kycFullName?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  pinHash?: Prisma.StringNullableFilter<"User"> | string | null
+  pinFailures?: Prisma.IntFilter<"User"> | number
+  pinLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   identities?: Prisma.SocialIdentityListRelationFilter
   giftsSent?: Prisma.GiftListRelationFilter
   withdrawals?: Prisma.WithdrawalListRelationFilter
@@ -229,9 +293,14 @@ export type UserOrderByWithAggregationInput = {
   kycVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   kycFullName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  pinHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  pinFailures?: Prisma.SortOrder
+  pinLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
+  _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
+  _sum?: Prisma.UserSumOrderByAggregateInput
 }
 
 export type UserScalarWhereWithAggregatesInput = {
@@ -244,6 +313,9 @@ export type UserScalarWhereWithAggregatesInput = {
   kycVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   kycFullName?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
+  pinHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  pinFailures?: Prisma.IntWithAggregatesFilter<"User"> | number
+  pinLockedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
 }
 
 export type UserCreateInput = {
@@ -253,6 +325,9 @@ export type UserCreateInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  pinHash?: string | null
+  pinFailures?: number
+  pinLockedUntil?: Date | string | null
   identities?: Prisma.SocialIdentityCreateNestedManyWithoutUserInput
   giftsSent?: Prisma.GiftCreateNestedManyWithoutSenderInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
@@ -265,6 +340,9 @@ export type UserUncheckedCreateInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  pinHash?: string | null
+  pinFailures?: number
+  pinLockedUntil?: Date | string | null
   identities?: Prisma.SocialIdentityUncheckedCreateNestedManyWithoutUserInput
   giftsSent?: Prisma.GiftUncheckedCreateNestedManyWithoutSenderInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
@@ -277,6 +355,9 @@ export type UserUpdateInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   identities?: Prisma.SocialIdentityUpdateManyWithoutUserNestedInput
   giftsSent?: Prisma.GiftUpdateManyWithoutSenderNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
@@ -289,6 +370,9 @@ export type UserUncheckedUpdateInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   identities?: Prisma.SocialIdentityUncheckedUpdateManyWithoutUserNestedInput
   giftsSent?: Prisma.GiftUncheckedUpdateManyWithoutSenderNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
@@ -301,6 +385,9 @@ export type UserCreateManyInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  pinHash?: string | null
+  pinFailures?: number
+  pinLockedUntil?: Date | string | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -310,6 +397,9 @@ export type UserUpdateManyMutationInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -319,6 +409,9 @@ export type UserUncheckedUpdateManyInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -328,6 +421,13 @@ export type UserCountOrderByAggregateInput = {
   kycVerifiedAt?: Prisma.SortOrder
   kycFullName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  pinHash?: Prisma.SortOrder
+  pinFailures?: Prisma.SortOrder
+  pinLockedUntil?: Prisma.SortOrder
+}
+
+export type UserAvgOrderByAggregateInput = {
+  pinFailures?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -337,6 +437,9 @@ export type UserMaxOrderByAggregateInput = {
   kycVerifiedAt?: Prisma.SortOrder
   kycFullName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  pinHash?: Prisma.SortOrder
+  pinFailures?: Prisma.SortOrder
+  pinLockedUntil?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -346,6 +449,13 @@ export type UserMinOrderByAggregateInput = {
   kycVerifiedAt?: Prisma.SortOrder
   kycFullName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  pinHash?: Prisma.SortOrder
+  pinFailures?: Prisma.SortOrder
+  pinLockedUntil?: Prisma.SortOrder
+}
+
+export type UserSumOrderByAggregateInput = {
+  pinFailures?: Prisma.SortOrder
 }
 
 export type UserNullableScalarRelationFilter = {
@@ -372,6 +482,14 @@ export type NullableStringFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type UserCreateNestedOneWithoutIdentitiesInput = {
@@ -427,6 +545,9 @@ export type UserCreateWithoutIdentitiesInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  pinHash?: string | null
+  pinFailures?: number
+  pinLockedUntil?: Date | string | null
   giftsSent?: Prisma.GiftCreateNestedManyWithoutSenderInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
 }
@@ -438,6 +559,9 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  pinHash?: string | null
+  pinFailures?: number
+  pinLockedUntil?: Date | string | null
   giftsSent?: Prisma.GiftUncheckedCreateNestedManyWithoutSenderInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
 }
@@ -465,6 +589,9 @@ export type UserUpdateWithoutIdentitiesInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   giftsSent?: Prisma.GiftUpdateManyWithoutSenderNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
 }
@@ -476,6 +603,9 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   giftsSent?: Prisma.GiftUncheckedUpdateManyWithoutSenderNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -487,6 +617,9 @@ export type UserCreateWithoutGiftsSentInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  pinHash?: string | null
+  pinFailures?: number
+  pinLockedUntil?: Date | string | null
   identities?: Prisma.SocialIdentityCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
 }
@@ -498,6 +631,9 @@ export type UserUncheckedCreateWithoutGiftsSentInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  pinHash?: string | null
+  pinFailures?: number
+  pinLockedUntil?: Date | string | null
   identities?: Prisma.SocialIdentityUncheckedCreateNestedManyWithoutUserInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
 }
@@ -525,6 +661,9 @@ export type UserUpdateWithoutGiftsSentInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   identities?: Prisma.SocialIdentityUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
 }
@@ -536,6 +675,9 @@ export type UserUncheckedUpdateWithoutGiftsSentInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   identities?: Prisma.SocialIdentityUncheckedUpdateManyWithoutUserNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -547,6 +689,9 @@ export type UserCreateWithoutWithdrawalsInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  pinHash?: string | null
+  pinFailures?: number
+  pinLockedUntil?: Date | string | null
   identities?: Prisma.SocialIdentityCreateNestedManyWithoutUserInput
   giftsSent?: Prisma.GiftCreateNestedManyWithoutSenderInput
 }
@@ -558,6 +703,9 @@ export type UserUncheckedCreateWithoutWithdrawalsInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  pinHash?: string | null
+  pinFailures?: number
+  pinLockedUntil?: Date | string | null
   identities?: Prisma.SocialIdentityUncheckedCreateNestedManyWithoutUserInput
   giftsSent?: Prisma.GiftUncheckedCreateNestedManyWithoutSenderInput
 }
@@ -585,6 +733,9 @@ export type UserUpdateWithoutWithdrawalsInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   identities?: Prisma.SocialIdentityUpdateManyWithoutUserNestedInput
   giftsSent?: Prisma.GiftUpdateManyWithoutSenderNestedInput
 }
@@ -596,6 +747,9 @@ export type UserUncheckedUpdateWithoutWithdrawalsInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   identities?: Prisma.SocialIdentityUncheckedUpdateManyWithoutUserNestedInput
   giftsSent?: Prisma.GiftUncheckedUpdateManyWithoutSenderNestedInput
 }
@@ -656,6 +810,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   kycVerifiedAt?: boolean
   kycFullName?: boolean
   createdAt?: boolean
+  pinHash?: boolean
+  pinFailures?: boolean
+  pinLockedUntil?: boolean
   identities?: boolean | Prisma.User$identitiesArgs<ExtArgs>
   giftsSent?: boolean | Prisma.User$giftsSentArgs<ExtArgs>
   withdrawals?: boolean | Prisma.User$withdrawalsArgs<ExtArgs>
@@ -669,6 +826,9 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   kycVerifiedAt?: boolean
   kycFullName?: boolean
   createdAt?: boolean
+  pinHash?: boolean
+  pinFailures?: boolean
+  pinLockedUntil?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -678,6 +838,9 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   kycVerifiedAt?: boolean
   kycFullName?: boolean
   createdAt?: boolean
+  pinHash?: boolean
+  pinFailures?: boolean
+  pinLockedUntil?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -687,9 +850,12 @@ export type UserSelectScalar = {
   kycVerifiedAt?: boolean
   kycFullName?: boolean
   createdAt?: boolean
+  pinHash?: boolean
+  pinFailures?: boolean
+  pinLockedUntil?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "kycVerifiedAt" | "kycFullName" | "createdAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "kycVerifiedAt" | "kycFullName" | "createdAt" | "pinHash" | "pinFailures" | "pinLockedUntil", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   identities?: boolean | Prisma.User$identitiesArgs<ExtArgs>
   giftsSent?: boolean | Prisma.User$giftsSentArgs<ExtArgs>
@@ -713,6 +879,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     kycVerifiedAt: Date | null
     kycFullName: string | null
     createdAt: Date
+    pinHash: string | null
+    pinFailures: number
+    pinLockedUntil: Date | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -1145,6 +1314,9 @@ export interface UserFieldRefs {
   readonly kycVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly kycFullName: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly pinHash: Prisma.FieldRef<"User", 'String'>
+  readonly pinFailures: Prisma.FieldRef<"User", 'Int'>
+  readonly pinLockedUntil: Prisma.FieldRef<"User", 'DateTime'>
 }
     
 

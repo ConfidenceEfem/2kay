@@ -41,6 +41,7 @@ const app = createApp({
   telegramBotToken: env.TELEGRAM_BOT_TOKEN,
   claimProviders,
   rateLimits: PRODUCTION_LIMITS,
+    requirePin: true,
   trustProxy: 1, 
   mailer
 });
