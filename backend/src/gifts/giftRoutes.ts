@@ -10,14 +10,17 @@ import { startGiftCheckout } from "./giftCheckout.js";
 import { GiftError } from "./giftService.js";
 import type { Sender } from "./giftService.js";
 import { guestEmailSchema } from "./schemas.js";
+import { startBulkCheckout } from "./bulkCheckout.js";
 
 export interface GiftRouterDeps {
   db: Db;
   kora: KoraClient;
   jwt: TokenOptions;
   redirectUrl: string;
-  notificationUrl: string; 
-  onGiftFunded?: (giftId: string) => void | Promise<void>
+  bulkRedirectUrl: string;
+  notificationUrl: string;
+  onGiftFunded?: (giftId: string) => void | Promise<void>;
+  onBatchFunded?: (batchId: string) => void | Promise<void>;
 }
 
 // What anyone holding the gift reference may see. Never the sender's email.
@@ -30,11 +33,31 @@ const publicGiftSelect = {
   recipient: { select: { platform: true, username: true } },
 } as const;
 
+const publicBatchSelect = {
+  id: true,
+  totalKobo: true,
+  status: true,
+  paymentCurrency: true,
+  gifts: {
+    orderBy: { createdAt: "asc" },
+    select: { tokens: true, amountKobo: true, recipient: { select: { platform: true, username: true } } },
+  },
+} as const;
+
 function unauthorized(res: Response) {
   res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Please log in to continue" } });
 }
 
-export function createGiftRouter({ db, kora, jwt, redirectUrl, notificationUrl, onGiftFunded }: GiftRouterDeps): Router {
+export function createGiftRouter({
+  db,
+  kora,
+  jwt,
+  redirectUrl,
+  bulkRedirectUrl,
+  notificationUrl,
+  onGiftFunded,
+  onBatchFunded,
+}: GiftRouterDeps): Router {
   const router = Router();
 
   // Anyone can send a gift. Logged in, the email comes from the account; as a guest, from the request.
@@ -123,7 +146,7 @@ export function createGiftRouter({ db, kora, jwt, redirectUrl, notificationUrl, 
     }
   });
 
-  // Paid gifts sent to handles this person has claimed. An anonymous sender's name is never shown.
+
   router.get("/received", requireAuth(jwt.secret), async (_req, res, next) => {
     try {
       const rows = await db.gift.findMany({
@@ -152,8 +175,71 @@ export function createGiftRouter({ db, kora, jwt, redirectUrl, notificationUrl, 
     }
   });
 
-  // Checking whether a gift was paid. The reference is random and only the payer learns it (from
-  // Kora's redirect), so it works as a private link and needs no login: guests can use it too.
+    // One payment for gifts to several handles. Needs an account, so every gift has a known sender.
+  router.post("/bulk", requireAuth(jwt.secret), async (req, res, next) => {
+    try {
+      const user = await db.user.findUnique({ where: { id: getUserId(res) }, select: { id: true, email: true } });
+      if (!user) {
+        unauthorized(res);
+        return;
+      }
+
+      const { batch, checkoutUrl } = await startBulkCheckout(db, kora, user, req.body, {
+        redirectUrl: bulkRedirectUrl,
+        notificationUrl,
+      });
+
+      res.status(201).json({
+        batch: { id: batch.id, totalKobo: batch.totalKobo, status: batch.status, paymentCurrency: batch.paymentCurrency, gifts: batch.gifts },
+        checkoutUrl,
+      });
+    } catch (error) {
+      if (error instanceof GiftError) {
+        res.status(400).json({
+          error: { code: error.code, message: "Please check the details you entered", issues: error.issues },
+        });
+        return;
+      }
+
+      if (error instanceof KoraApiError) {
+        console.error("[gifts] could not start bulk checkout:", error.message);
+        res.status(502).json({
+          error: { code: "PAYMENT_PROVIDER_ERROR", message: "We couldn't start the payment. Please try again." },
+        });
+        return;
+      }
+
+      next(error);
+    }
+  });
+
+  // Checking whether a bulk payment went through, the same way a single gift is checked
+  router.get("/bulk/:reference", async (req, res, next) => {
+    try {
+      const reference = String(req.params.reference);
+      const where = { koraReference: reference };
+
+      let batch = await db.giftBatch.findFirst({ where, select: publicBatchSelect });
+      if (!batch) {
+        res.status(404).json({ error: { code: "NOT_FOUND", message: "Payment not found" } });
+        return;
+      }
+
+      if (batch.status === "PENDING") {
+        try {
+          await handleKoraWebhook(db, kora, { event: "charge.success", data: { reference } }, onGiftFunded, onBatchFunded);
+          batch = (await db.giftBatch.findFirst({ where, select: publicBatchSelect })) ?? batch;
+        } catch {
+          // Kora can't confirm yet: the page asks again in a few seconds
+        }
+      }
+
+      res.json({ batch });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.get("/:reference", async (req, res, next) => {
     try {
       const reference = String(req.params.reference);

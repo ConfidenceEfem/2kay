@@ -250,6 +250,7 @@ export type UserWhereInput = {
   pinLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   identities?: Prisma.SocialIdentityListRelationFilter
   giftsSent?: Prisma.GiftListRelationFilter
+  giftBatches?: Prisma.GiftBatchListRelationFilter
   withdrawals?: Prisma.WithdrawalListRelationFilter
 }
 
@@ -265,6 +266,7 @@ export type UserOrderByWithRelationInput = {
   pinLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   identities?: Prisma.SocialIdentityOrderByRelationAggregateInput
   giftsSent?: Prisma.GiftOrderByRelationAggregateInput
+  giftBatches?: Prisma.GiftBatchOrderByRelationAggregateInput
   withdrawals?: Prisma.WithdrawalOrderByRelationAggregateInput
 }
 
@@ -283,6 +285,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   pinLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   identities?: Prisma.SocialIdentityListRelationFilter
   giftsSent?: Prisma.GiftListRelationFilter
+  giftBatches?: Prisma.GiftBatchListRelationFilter
   withdrawals?: Prisma.WithdrawalListRelationFilter
 }, "id" | "email">
 
@@ -330,6 +333,7 @@ export type UserCreateInput = {
   pinLockedUntil?: Date | string | null
   identities?: Prisma.SocialIdentityCreateNestedManyWithoutUserInput
   giftsSent?: Prisma.GiftCreateNestedManyWithoutSenderInput
+  giftBatches?: Prisma.GiftBatchCreateNestedManyWithoutSenderInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
 }
 
@@ -345,6 +349,7 @@ export type UserUncheckedCreateInput = {
   pinLockedUntil?: Date | string | null
   identities?: Prisma.SocialIdentityUncheckedCreateNestedManyWithoutUserInput
   giftsSent?: Prisma.GiftUncheckedCreateNestedManyWithoutSenderInput
+  giftBatches?: Prisma.GiftBatchUncheckedCreateNestedManyWithoutSenderInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -360,6 +365,7 @@ export type UserUpdateInput = {
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   identities?: Prisma.SocialIdentityUpdateManyWithoutUserNestedInput
   giftsSent?: Prisma.GiftUpdateManyWithoutSenderNestedInput
+  giftBatches?: Prisma.GiftBatchUpdateManyWithoutSenderNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
 }
 
@@ -375,6 +381,7 @@ export type UserUncheckedUpdateInput = {
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   identities?: Prisma.SocialIdentityUncheckedUpdateManyWithoutUserNestedInput
   giftsSent?: Prisma.GiftUncheckedUpdateManyWithoutSenderNestedInput
+  giftBatches?: Prisma.GiftBatchUncheckedUpdateManyWithoutSenderNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -538,6 +545,20 @@ export type UserUpdateOneRequiredWithoutWithdrawalsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWithdrawalsInput, Prisma.UserUpdateWithoutWithdrawalsInput>, Prisma.UserUncheckedUpdateWithoutWithdrawalsInput>
 }
 
+export type UserCreateNestedOneWithoutGiftBatchesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGiftBatchesInput, Prisma.UserUncheckedCreateWithoutGiftBatchesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGiftBatchesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGiftBatchesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGiftBatchesInput, Prisma.UserUncheckedCreateWithoutGiftBatchesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGiftBatchesInput
+  upsert?: Prisma.UserUpsertWithoutGiftBatchesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGiftBatchesInput, Prisma.UserUpdateWithoutGiftBatchesInput>, Prisma.UserUncheckedUpdateWithoutGiftBatchesInput>
+}
+
 export type UserCreateWithoutIdentitiesInput = {
   id?: string
   email: string
@@ -549,6 +570,7 @@ export type UserCreateWithoutIdentitiesInput = {
   pinFailures?: number
   pinLockedUntil?: Date | string | null
   giftsSent?: Prisma.GiftCreateNestedManyWithoutSenderInput
+  giftBatches?: Prisma.GiftBatchCreateNestedManyWithoutSenderInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
 }
 
@@ -563,6 +585,7 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   pinFailures?: number
   pinLockedUntil?: Date | string | null
   giftsSent?: Prisma.GiftUncheckedCreateNestedManyWithoutSenderInput
+  giftBatches?: Prisma.GiftBatchUncheckedCreateNestedManyWithoutSenderInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -593,6 +616,7 @@ export type UserUpdateWithoutIdentitiesInput = {
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   giftsSent?: Prisma.GiftUpdateManyWithoutSenderNestedInput
+  giftBatches?: Prisma.GiftBatchUpdateManyWithoutSenderNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
 }
 
@@ -607,6 +631,7 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   giftsSent?: Prisma.GiftUncheckedUpdateManyWithoutSenderNestedInput
+  giftBatches?: Prisma.GiftBatchUncheckedUpdateManyWithoutSenderNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -621,6 +646,7 @@ export type UserCreateWithoutGiftsSentInput = {
   pinFailures?: number
   pinLockedUntil?: Date | string | null
   identities?: Prisma.SocialIdentityCreateNestedManyWithoutUserInput
+  giftBatches?: Prisma.GiftBatchCreateNestedManyWithoutSenderInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
 }
 
@@ -635,6 +661,7 @@ export type UserUncheckedCreateWithoutGiftsSentInput = {
   pinFailures?: number
   pinLockedUntil?: Date | string | null
   identities?: Prisma.SocialIdentityUncheckedCreateNestedManyWithoutUserInput
+  giftBatches?: Prisma.GiftBatchUncheckedCreateNestedManyWithoutSenderInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -665,6 +692,7 @@ export type UserUpdateWithoutGiftsSentInput = {
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   identities?: Prisma.SocialIdentityUpdateManyWithoutUserNestedInput
+  giftBatches?: Prisma.GiftBatchUpdateManyWithoutSenderNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
 }
 
@@ -679,6 +707,7 @@ export type UserUncheckedUpdateWithoutGiftsSentInput = {
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   identities?: Prisma.SocialIdentityUncheckedUpdateManyWithoutUserNestedInput
+  giftBatches?: Prisma.GiftBatchUncheckedUpdateManyWithoutSenderNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -694,6 +723,7 @@ export type UserCreateWithoutWithdrawalsInput = {
   pinLockedUntil?: Date | string | null
   identities?: Prisma.SocialIdentityCreateNestedManyWithoutUserInput
   giftsSent?: Prisma.GiftCreateNestedManyWithoutSenderInput
+  giftBatches?: Prisma.GiftBatchCreateNestedManyWithoutSenderInput
 }
 
 export type UserUncheckedCreateWithoutWithdrawalsInput = {
@@ -708,6 +738,7 @@ export type UserUncheckedCreateWithoutWithdrawalsInput = {
   pinLockedUntil?: Date | string | null
   identities?: Prisma.SocialIdentityUncheckedCreateNestedManyWithoutUserInput
   giftsSent?: Prisma.GiftUncheckedCreateNestedManyWithoutSenderInput
+  giftBatches?: Prisma.GiftBatchUncheckedCreateNestedManyWithoutSenderInput
 }
 
 export type UserCreateOrConnectWithoutWithdrawalsInput = {
@@ -738,6 +769,7 @@ export type UserUpdateWithoutWithdrawalsInput = {
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   identities?: Prisma.SocialIdentityUpdateManyWithoutUserNestedInput
   giftsSent?: Prisma.GiftUpdateManyWithoutSenderNestedInput
+  giftBatches?: Prisma.GiftBatchUpdateManyWithoutSenderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWithdrawalsInput = {
@@ -752,6 +784,83 @@ export type UserUncheckedUpdateWithoutWithdrawalsInput = {
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   identities?: Prisma.SocialIdentityUncheckedUpdateManyWithoutUserNestedInput
   giftsSent?: Prisma.GiftUncheckedUpdateManyWithoutSenderNestedInput
+  giftBatches?: Prisma.GiftBatchUncheckedUpdateManyWithoutSenderNestedInput
+}
+
+export type UserCreateWithoutGiftBatchesInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  kycVerifiedAt?: Date | string | null
+  kycFullName?: string | null
+  createdAt?: Date | string
+  pinHash?: string | null
+  pinFailures?: number
+  pinLockedUntil?: Date | string | null
+  identities?: Prisma.SocialIdentityCreateNestedManyWithoutUserInput
+  giftsSent?: Prisma.GiftCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutGiftBatchesInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  kycVerifiedAt?: Date | string | null
+  kycFullName?: string | null
+  createdAt?: Date | string
+  pinHash?: string | null
+  pinFailures?: number
+  pinLockedUntil?: Date | string | null
+  identities?: Prisma.SocialIdentityUncheckedCreateNestedManyWithoutUserInput
+  giftsSent?: Prisma.GiftUncheckedCreateNestedManyWithoutSenderInput
+  withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutGiftBatchesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGiftBatchesInput, Prisma.UserUncheckedCreateWithoutGiftBatchesInput>
+}
+
+export type UserUpsertWithoutGiftBatchesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGiftBatchesInput, Prisma.UserUncheckedUpdateWithoutGiftBatchesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGiftBatchesInput, Prisma.UserUncheckedCreateWithoutGiftBatchesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGiftBatchesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGiftBatchesInput, Prisma.UserUncheckedUpdateWithoutGiftBatchesInput>
+}
+
+export type UserUpdateWithoutGiftBatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.SocialIdentityUpdateManyWithoutUserNestedInput
+  giftsSent?: Prisma.GiftUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGiftBatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
+  pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.SocialIdentityUncheckedUpdateManyWithoutUserNestedInput
+  giftsSent?: Prisma.GiftUncheckedUpdateManyWithoutSenderNestedInput
+  withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -762,12 +871,14 @@ export type UserUncheckedUpdateWithoutWithdrawalsInput = {
 export type UserCountOutputType = {
   identities: number
   giftsSent: number
+  giftBatches: number
   withdrawals: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   identities?: boolean | UserCountOutputTypeCountIdentitiesArgs
   giftsSent?: boolean | UserCountOutputTypeCountGiftsSentArgs
+  giftBatches?: boolean | UserCountOutputTypeCountGiftBatchesArgs
   withdrawals?: boolean | UserCountOutputTypeCountWithdrawalsArgs
 }
 
@@ -798,6 +909,13 @@ export type UserCountOutputTypeCountGiftsSentArgs<ExtArgs extends runtime.Types.
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountGiftBatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GiftBatchWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountWithdrawalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.WithdrawalWhereInput
 }
@@ -815,6 +933,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   pinLockedUntil?: boolean
   identities?: boolean | Prisma.User$identitiesArgs<ExtArgs>
   giftsSent?: boolean | Prisma.User$giftsSentArgs<ExtArgs>
+  giftBatches?: boolean | Prisma.User$giftBatchesArgs<ExtArgs>
   withdrawals?: boolean | Prisma.User$withdrawalsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -859,6 +978,7 @@ export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   identities?: boolean | Prisma.User$identitiesArgs<ExtArgs>
   giftsSent?: boolean | Prisma.User$giftsSentArgs<ExtArgs>
+  giftBatches?: boolean | Prisma.User$giftBatchesArgs<ExtArgs>
   withdrawals?: boolean | Prisma.User$withdrawalsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -870,6 +990,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     identities: Prisma.$SocialIdentityPayload<ExtArgs>[]
     giftsSent: Prisma.$GiftPayload<ExtArgs>[]
+    giftBatches: Prisma.$GiftBatchPayload<ExtArgs>[]
     withdrawals: Prisma.$WithdrawalPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1278,6 +1399,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   identities<T extends Prisma.User$identitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$identitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SocialIdentityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   giftsSent<T extends Prisma.User$giftsSentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$giftsSentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GiftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  giftBatches<T extends Prisma.User$giftBatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$giftBatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GiftBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   withdrawals<T extends Prisma.User$withdrawalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$withdrawalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WithdrawalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1755,6 +1877,30 @@ export type User$giftsSentArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.GiftScalarFieldEnum | Prisma.GiftScalarFieldEnum[]
+}
+
+/**
+ * User.giftBatches
+ */
+export type User$giftBatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GiftBatch
+   */
+  select?: Prisma.GiftBatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GiftBatch
+   */
+  omit?: Prisma.GiftBatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GiftBatchInclude<ExtArgs> | null
+  where?: Prisma.GiftBatchWhereInput
+  orderBy?: Prisma.GiftBatchOrderByWithRelationInput | Prisma.GiftBatchOrderByWithRelationInput[]
+  cursor?: Prisma.GiftBatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GiftBatchScalarFieldEnum | Prisma.GiftBatchScalarFieldEnum[]
 }
 
 /**

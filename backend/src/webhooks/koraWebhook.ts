@@ -4,6 +4,9 @@ import type { FundDetails } from "../gifts/giftService.js";
 import type { KoraClient } from "../kora/koraClient.js";
 import { verifyCharge } from "../kora/verifyCharge.js";
 import { settleWithdrawal } from "../withdrawals/withdrawalService.js";
+import { BULK_PREFIX, failBatch } from "../gifts/bulkService.js";
+import { handleBulkCharge } from "./bulkCharge.js";
+
 
 export type WebhookOutcome =
   | "funded"
@@ -22,12 +25,14 @@ export interface KoraWebhookPayload {
 }
 
 export async function handleKoraWebhook(db: Db, kora: KoraClient, payload: KoraWebhookPayload,
-  onGiftFunded?: (giftId: string) => void | Promise<void>
+  onGiftFunded?: (giftId: string) => void | Promise<void>,
+   onBatchFunded?: (batchId: string) => void | Promise<void>
 ): Promise<WebhookOutcome> {
   const reference = typeof payload.data.reference === "string" ? payload.data.reference : undefined;
   if (!reference) return "ignored";
 
   if (payload.event === "charge.failed") {
+        if (reference.startsWith(BULK_PREFIX)) return (await failBatch(db, reference)) ? "gift_failed" : "ignored";
     return (await failGift(db, reference)) ? "gift_failed" : "ignored";
   }
 
@@ -51,8 +56,13 @@ export async function handleKoraWebhook(db: Db, kora: KoraClient, payload: KoraW
 
   if (payload.event !== "charge.success") return "ignored";
 
+  
+  if (reference.startsWith(BULK_PREFIX)) return handleBulkCharge(db, kora, reference, onBatchFunded);
+
   const gift = await db.gift.findUnique({ where: { koraReference: reference } });
   if (!gift) return "ignored";
+
+    if (gift.batchId) return "ignored"; 
   if (gift.status === "FUNDED") return "already_funded";
 
   // Never trust the webhook alone: ask Kora whether this payment really succeeded

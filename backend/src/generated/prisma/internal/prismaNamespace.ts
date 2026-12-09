@@ -404,7 +404,8 @@ export const ModelName = {
   LedgerEntry: 'LedgerEntry',
   WebhookEvent: 'WebhookEvent',
   PendingClaim: 'PendingClaim',
-  Campaign: 'Campaign'
+  Campaign: 'Campaign',
+  GiftBatch: 'GiftBatch'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -420,7 +421,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "socialIdentity" | "gift" | "withdrawal" | "ledgerEntry" | "webhookEvent" | "pendingClaim" | "campaign"
+    modelProps: "user" | "socialIdentity" | "gift" | "withdrawal" | "ledgerEntry" | "webhookEvent" | "pendingClaim" | "campaign" | "giftBatch"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1016,6 +1017,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    GiftBatch: {
+      payload: Prisma.$GiftBatchPayload<ExtArgs>
+      fields: Prisma.GiftBatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GiftBatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftBatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GiftBatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftBatchPayload>
+        }
+        findFirst: {
+          args: Prisma.GiftBatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftBatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GiftBatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftBatchPayload>
+        }
+        findMany: {
+          args: Prisma.GiftBatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftBatchPayload>[]
+        }
+        create: {
+          args: Prisma.GiftBatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftBatchPayload>
+        }
+        createMany: {
+          args: Prisma.GiftBatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GiftBatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftBatchPayload>[]
+        }
+        delete: {
+          args: Prisma.GiftBatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftBatchPayload>
+        }
+        update: {
+          args: Prisma.GiftBatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftBatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.GiftBatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GiftBatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GiftBatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftBatchPayload>[]
+        }
+        upsert: {
+          args: Prisma.GiftBatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GiftBatchPayload>
+        }
+        aggregate: {
+          args: Prisma.GiftBatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGiftBatch>
+        }
+        groupBy: {
+          args: Prisma.GiftBatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GiftBatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GiftBatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GiftBatchCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1101,7 +1176,8 @@ export const GiftScalarFieldEnum = {
   fundedAt: 'fundedAt',
   senderId: 'senderId',
   recipientId: 'recipientId',
-  campaignId: 'campaignId'
+  campaignId: 'campaignId',
+  batchId: 'batchId'
 } as const
 
 export type GiftScalarFieldEnum = (typeof GiftScalarFieldEnum)[keyof typeof GiftScalarFieldEnum]
@@ -1181,6 +1257,22 @@ export const CampaignScalarFieldEnum = {
 } as const
 
 export type CampaignScalarFieldEnum = (typeof CampaignScalarFieldEnum)[keyof typeof CampaignScalarFieldEnum]
+
+
+export const GiftBatchScalarFieldEnum = {
+  id: 'id',
+  koraReference: 'koraReference',
+  totalKobo: 'totalKobo',
+  status: 'status',
+  senderEmail: 'senderEmail',
+  paymentCurrency: 'paymentCurrency',
+  paymentAmount: 'paymentAmount',
+  createdAt: 'createdAt',
+  fundedAt: 'fundedAt',
+  senderId: 'senderId'
+} as const
+
+export type GiftBatchScalarFieldEnum = (typeof GiftBatchScalarFieldEnum)[keyof typeof GiftBatchScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1490,6 +1582,7 @@ export type GlobalOmitConfig = {
   webhookEvent?: Prisma.WebhookEventOmit
   pendingClaim?: Prisma.PendingClaimOmit
   campaign?: Prisma.CampaignOmit
+  giftBatch?: Prisma.GiftBatchOmit
 }
 
 /* Types for Logging */

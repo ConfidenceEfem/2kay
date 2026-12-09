@@ -19,6 +19,7 @@ import { createGiftNotifier } from "./email/giftEmails.js";
 import type { Mailer } from "./email/mailer.js";
 import { createCampaignRouter } from "./campaigns/campaignRoutes.js";
 import { createPinRouter } from "./pin/pinRoutes.js";
+import { createBatchNotifier } from "./email/batchEmails.js"
 
 export interface AppOptions {
   frontendUrl?: string;
@@ -41,6 +42,8 @@ export function createApp(options: AppOptions = {}) {
     options;
 
       const onGiftFunded = db && mailer && frontendUrl ? createGiftNotifier({ db, mailer, frontendUrl }) : undefined;
+
+            const onBatchFunded = db && mailer && frontendUrl ? createBatchNotifier({ db, mailer, frontendUrl }) : undefined;
   const app = express();
 
   app.disable("x-powered-by");
@@ -61,6 +64,7 @@ export function createApp(options: AppOptions = {}) {
 
       app.post("/pin", requireAuth(jwt.secret), limitByUser(rateLimits.withdrawal));
       app.post("/gifts", limitByIp(rateLimits.gift));
+      app.post("/gifts/bulk", limitByIp(rateLimits.gift));
       app.post("/identities/claim/start", limitByIp(rateLimits.claim));
 
       if (kora) {
@@ -83,7 +87,7 @@ export function createApp(options: AppOptions = {}) {
   }
 
   if (db && kora && koraSecretKey) {
-     app.use("/webhooks", createKoraWebhookRouter({ db, kora, secretKey: koraSecretKey, onGiftFunded }));
+   app.use("/webhooks", createKoraWebhookRouter({ db, kora, secretKey: koraSecretKey, onGiftFunded, onBatchFunded }));
   }
 
   if (db && jwt && kora) {
@@ -102,8 +106,10 @@ export function createApp(options: AppOptions = {}) {
         kora,
         jwt,
         redirectUrl: `${frontendUrl}/gift/complete`,
+        bulkRedirectUrl: `${frontendUrl}/gift/bulk-complete`,
         notificationUrl: `${backendUrl}/webhooks/kora`,
-        onGiftFunded
+        onGiftFunded,
+        onBatchFunded
       })
     );
   }

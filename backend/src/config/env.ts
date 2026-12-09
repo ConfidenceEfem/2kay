@@ -7,6 +7,7 @@ const CREDENTIAL_PAIRS = [
   ["X_CLIENT_ID", "X_CLIENT_SECRET"],
   ["TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"],
   ["TELEGRAM_BOT_ID", "TELEGRAM_BOT_SECRET"],
+  ["BREVO_API_KEY", "EMAIL_FROM"],
 ] as const;
 
 const envSchema = z

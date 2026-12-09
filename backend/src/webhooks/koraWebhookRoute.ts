@@ -8,10 +8,11 @@ export interface KoraWebhookDeps {
   db: Db;
   kora: KoraClient;
   secretKey: string;
+  onBatchFunded?: (batchId: string) => void | Promise<void>;
   onGiftFunded?: (giftId: string) => void | Promise<void>;
 }
 
-export function createKoraWebhookRouter({ db, kora, secretKey,onGiftFunded }: KoraWebhookDeps): Router {
+export function createKoraWebhookRouter({ db, kora, secretKey,onGiftFunded,onBatchFunded }: KoraWebhookDeps): Router {
   const router = Router();
 
   router.post("/kora", async (req, res, next) => {
@@ -32,7 +33,8 @@ export function createKoraWebhookRouter({ db, kora, secretKey,onGiftFunded }: Ko
         db,
         kora,
         { event: body.event, data: body.data as Record<string, unknown> },
-        onGiftFunded
+        onGiftFunded,
+        onBatchFunded
       );
 
       // Kora retries on anything other than 200, so "not confirmed yet" asks for a retry

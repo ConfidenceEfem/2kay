@@ -60,7 +60,7 @@ describe.skipIf(!hasTestDb)("gift history", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.gifts).toHaveLength(2);
-    expect(response.body.gifts.map((g: { from: string | null }) => g.from).sort()).toEqual([null, "Tolu"]);
+    expect(response.body.gifts.map((g: { from: string | null }) => g.from)).toEqual(expect.arrayContaining([null, "Tolu"]));
     expect(JSON.stringify(response.body)).not.toContain("Hidden");
     expect(JSON.stringify(response.body)).not.toContain("@example.com");
 

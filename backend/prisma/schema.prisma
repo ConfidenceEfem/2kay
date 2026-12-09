@@ -48,6 +48,7 @@ model User {
 
   identities  SocialIdentity[]
   giftsSent   Gift[]
+  giftBatches GiftBatch[]
   withdrawals Withdrawal[]
 }
 
@@ -101,8 +102,14 @@ model Gift {
   campaignId String?
   campaign   Campaign? @relation(fields: [campaignId], references: [id])
 
+  
+  // Set when the gift was paid for together with others in one bulk payment
+  batchId String?
+  batch   GiftBatch? @relation(fields: [batchId], references: [id])
+
   @@index([recipientId])
   @@index([campaignId])
+  @@index([batchId])
 }
 
 model Withdrawal {
@@ -191,4 +198,25 @@ model Campaign {
   ledgerEntryId String?
 
   @@index([identityId])
+}
+
+
+// One payment that pays for gifts to several handles. Kora only ever sees this reference.
+model GiftBatch {
+  id              String     @id @default(cuid())
+  koraReference   String     @unique
+  totalKobo       Int // the naira value of all the gifts together
+  status          GiftStatus @default(PENDING)
+  senderEmail     String
+  paymentCurrency String
+  paymentAmount   Int? // minor units of paymentCurrency, if not naira
+  createdAt       DateTime   @default(now())
+  fundedAt        DateTime?
+
+  senderId String
+  sender   User   @relation(fields: [senderId], references: [id])
+
+  gifts Gift[]
+
+  @@index([senderId])
 }

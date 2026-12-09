@@ -12,9 +12,9 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-const naira = (kobo: number) => `₦${(kobo / 100).toLocaleString("en-NG")}`;
+export const naira = (kobo: number) => `₦${(kobo / 100).toLocaleString("en-NG")}`;
 
-function layout(heading: string, paragraphs: string[], button: { label: string; url: string }): string {
+export function layout(heading: string, paragraphs: string[], button: { label: string; url: string }): string {
   const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.5">${p}</p>`).join("");
   return `<!doctype html><html><body style="margin:0;background:#f4fbf8;font-family:Arial,Helvetica,sans-serif;color:#0b3d33">
 <div style="max-width:520px;margin:0 auto;padding:24px 16px">

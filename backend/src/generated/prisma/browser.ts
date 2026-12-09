@@ -57,3 +57,8 @@ export type PendingClaim = Prisma.PendingClaimModel
  * 
  */
 export type Campaign = Prisma.CampaignModel
+/**
+ * Model GiftBatch
+ * 
+ */
+export type GiftBatch = Prisma.GiftBatchModel

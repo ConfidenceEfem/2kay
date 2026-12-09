@@ -58,7 +58,8 @@ export const ModelName = {
   LedgerEntry: 'LedgerEntry',
   WebhookEvent: 'WebhookEvent',
   PendingClaim: 'PendingClaim',
-  Campaign: 'Campaign'
+  Campaign: 'Campaign',
+  GiftBatch: 'GiftBatch'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -123,7 +124,8 @@ export const GiftScalarFieldEnum = {
   fundedAt: 'fundedAt',
   senderId: 'senderId',
   recipientId: 'recipientId',
-  campaignId: 'campaignId'
+  campaignId: 'campaignId',
+  batchId: 'batchId'
 } as const
 
 export type GiftScalarFieldEnum = (typeof GiftScalarFieldEnum)[keyof typeof GiftScalarFieldEnum]
@@ -203,6 +205,22 @@ export const CampaignScalarFieldEnum = {
 } as const
 
 export type CampaignScalarFieldEnum = (typeof CampaignScalarFieldEnum)[keyof typeof CampaignScalarFieldEnum]
+
+
+export const GiftBatchScalarFieldEnum = {
+  id: 'id',
+  koraReference: 'koraReference',
+  totalKobo: 'totalKobo',
+  status: 'status',
+  senderEmail: 'senderEmail',
+  paymentCurrency: 'paymentCurrency',
+  paymentAmount: 'paymentAmount',
+  createdAt: 'createdAt',
+  fundedAt: 'fundedAt',
+  senderId: 'senderId'
+} as const
+
+export type GiftBatchScalarFieldEnum = (typeof GiftBatchScalarFieldEnum)[keyof typeof GiftBatchScalarFieldEnum]
 
 
 export const SortOrder = {

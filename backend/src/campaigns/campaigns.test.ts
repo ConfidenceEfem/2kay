@@ -81,7 +81,7 @@ describe.skipIf(!hasTestDb)("fundraisers", () => {
     expect(page.body.campaign.raisedTokens).toBe(20);
     expect(page.body.campaign.supporterCount).toBe(2);
     expect(page.body.campaign.handle).toEqual({ platform: "X", username: "ada" });
-    expect(page.body.supporters.map((s: { name: string | null }) => s.name).sort()).toEqual([null, "Tolu"]);
+    expect(page.body.supporters.map((s: { name: string | null }) => s.name)).toEqual(expect.arrayContaining([null, "Tolu"]));
     expect(JSON.stringify(page.body)).not.toContain("Hidden");
     expect(JSON.stringify(page.body)).not.toContain("@example.com");
 
