@@ -30,3 +30,7 @@ const foreignOn = import.meta.env.VITE_FOREIGN_PAYMENTS === "on";
 export const PAY_CURRENCIES: Currency[] = foreignOn ? ALL_CURRENCIES : ALL_CURRENCIES.filter((c) => c.code === "NGN");
 // Flip this to "USD" once foreign payments are switched on in Kora
 export const DEFAULT_CURRENCY = "NGN";
+
+
+export const MAX_BULK_RECIPIENTS = 25; // people in one bulk payment
+export const MAX_BULK_TOKENS = 2000; // ₦200,000 in one bulk payment

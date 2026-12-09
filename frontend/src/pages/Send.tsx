@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { apiFetch, ApiError } from "../lib/api";
 import { useAuth } from "../auth/useAuth";
 import { DEFAULT_CURRENCY, MAX_TOKENS, MIN_TOKENS, NAIRA_PER_TOKEN, PAY_CURRENCIES, QUICK_TOKENS, formatNaira } from "../lib/money";
@@ -79,6 +79,7 @@ export default function Send() {
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight">{campaign ? `Give to ${campaign.title}` : "Send a gift"}</h1>
           <p className="mt-2 text-bottle-soft">{campaign ? `Your gift goes to @${campaign.handle.username}. Pay in your own currency.` : "Pay in your own currency. The person gets naira."}</p>
+          {!campaign && <p className="mt-2 text-sm text-bottle-soft">Sending to several people? <Link to="/send/bulk" className="font-semibold underline decoration-pay decoration-2 underline-offset-4">Pay once for many gifts</Link>.</p>}
         </div>
 
         {error && <FormError>{error}</FormError>}

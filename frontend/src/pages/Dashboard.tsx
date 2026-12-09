@@ -35,11 +35,12 @@ export default function Dashboard() {
         <p className="font-semibold text-bottle/80">Your balance</p>
         <p className="mt-2 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">{data ? formatNaira(data.totalKobo / 100) : "₦-"}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-                   <ButtonLink to="/withdraw" variant="dark">Withdraw</ButtonLink>
+          <ButtonLink to="/withdraw" variant="dark">Withdraw</ButtonLink>
           <ButtonLink to="/claim" variant="outline">Claim a handle</ButtonLink>
           <ButtonLink to="/verify" variant="ghost">Verify identity</ButtonLink>
           <ButtonLink to="/pin" variant="ghost">Withdrawal PIN</ButtonLink>
           <ButtonLink to="/fundraisers" variant="ghost">Fundraisers</ButtonLink>
+          <ButtonLink to="/send/bulk" variant="ghost">Send to many</ButtonLink>
           <ButtonLink to="/history" variant="ghost">Gift history</ButtonLink>
         </div>
       </div>

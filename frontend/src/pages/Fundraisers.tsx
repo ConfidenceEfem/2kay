@@ -27,9 +27,9 @@ export default function Fundraisers() {
 
   return (
     <section className="mx-auto max-w-2xl px-6 pt-10">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-3xl font-bold tracking-tight">Your fundraisers</h1>
-        <ButtonLink to="/fundraisers/new">New</ButtonLink>
+      <div className="flex items-center justify-between gap-3">
+         <h1 className="min-w-0 font-display text-2xl font-bold tracking-tight sm:text-3xl">Your fundraisers</h1>
+        <ButtonLink to="/fundraisers/new" className="shrink-0">New</ButtonLink>
       </div>
 
       {error && <p className="mt-6 font-medium text-coral" role="alert">{error}</p>}

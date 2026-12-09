@@ -36,20 +36,20 @@ export default function Home() {
   return (
     <>
       <section className="px-3 pt-4 sm:px-6">
-        <div className="mx-auto grid max-w-6xl gap-12 rounded-[2.5rem] bg-pay px-6 py-14 sm:px-12 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:py-20">
-          <div>
+    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 rounded-[2.5rem] bg-pay px-5 py-12 sm:px-12 sm:py-14 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:py-20">
+          <div className="min-w-0">
             <h1 className="font-display text-[2.4rem] font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.4rem]">
               Gift anyone online. Pay in your currency.
             </h1>
             <p className="mt-6 max-w-md text-lg text-bottle/85">
               Send a gift to a Telegram, X or TikTok handle. They receive naira and can cash out to their bank or mobile money.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink to="/send" variant="dark" size="lg">Send a gift</ButtonLink>
-              <ButtonLink to="/claim" variant="outline" size="lg">Claim a gift</ButtonLink>
+                        <div className="mt-9 flex flex-col gap-4 sm:flex-row">
+              <ButtonLink to="/send" variant="dark" size="lg" className="w-full sm:w-auto">Send a gift</ButtonLink>
+              <ButtonLink to="/claim" variant="outline" size="lg" className="w-full sm:w-auto">Claim a gift</ButtonLink>
             </div>
           </div>
-          <div className="animate-ticket-in">
+          <div className="animate-ticket-in min-w-0">
             <div className="animate-float">
               <Ticket payCode={c.code} payAmount={c.amount} handle="ada_codes" platform="TELEGRAM" naira={5000} message="Thanks for the help!" from="Tolu" />
             </div>

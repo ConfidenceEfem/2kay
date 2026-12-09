@@ -18,6 +18,8 @@ import Campaign from "./pages/Campaign";
 import Fundraisers from "./pages/Fundraisers";
 import NewFundraiser from "./pages/NewFundraiser";
 import Pin from "./pages/Pin";
+import BulkComplete from "./pages/BulkComplete";
+import BulkSend from "./pages/BulkSend";
 
 export default function App() {
   return (
@@ -36,7 +38,9 @@ export default function App() {
           <Route path="/claim/success" element={<ClaimSuccess />} />
           <Route path="/claim/error" element={<ClaimError />} />
           <Route path="/gift/complete" element={<GiftComplete />} />
+          <Route path="/gift/bulk-complete" element={<BulkComplete />} />
           <Route element={<ProtectedRoute />}>
+          <Route path="/send/bulk" element={<BulkSend />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/pin" element={<Pin />} />
             <Route path="/verify" element={<Verify />} />
