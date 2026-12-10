@@ -19,14 +19,20 @@ describe("Brevo mailer", () => {
     expect(body.subject).toBe("Hi");
   });
 
-  it("fails with the status only, never the key or the reply", async () => {
-    const fetchImpl = vi.fn(async () => new Response('{"message":"secret detail"}', { status: 401 }));
+   it("fails with the status and Brevo's reason, but never the key", async () => {
+    const fetchImpl = vi.fn(async () => new Response('{"code":"invalid_parameter","message":"Sender not valid"}', { status: 400 }));
     const mailer = createBrevoMailer({ apiKey: "key_123", fromEmail: "hello@2kay.app", fromName: "2kay", fetchImpl });
 
-    await expect(mailer.send(email)).rejects.toThrow("Brevo answered 401");
+    await expect(mailer.send(email)).rejects.toThrow("Brevo answered 400: Sender not valid");
     await mailer.send(email).catch((error: Error) => {
       expect(error.message).not.toContain("key_123");
-      expect(error.message).not.toContain("secret detail");
     });
+  });
+
+  it("still fails clearly when Brevo's reply is not JSON", async () => {
+    const fetchImpl = vi.fn(async () => new Response("Bad gateway", { status: 502 }));
+    const mailer = createBrevoMailer({ apiKey: "key_123", fromEmail: "hello@2kay.app", fromName: "2kay", fetchImpl });
+
+    await expect(mailer.send(email)).rejects.toThrow("Brevo answered 502");
   });
 });

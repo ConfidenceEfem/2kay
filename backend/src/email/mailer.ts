@@ -19,6 +19,17 @@ export interface BrevoOptions {
 
 const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
 
+// Brevo explains what is wrong in a short "message" field, for example "Sender not valid".
+// It never contains our key, so it is safe to show in the logs.
+async function brevoReason(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { message?: unknown };
+    return typeof body.message === "string" ? body.message.slice(0, 200) : "";
+  } catch {
+    return "";
+  }
+}
+
 export function createBrevoMailer({ apiKey, fromEmail, fromName, fetchImpl = fetch, timeoutMs = 10_000 }: BrevoOptions): Mailer {
   return {
     async send(email) {
@@ -35,8 +46,10 @@ export function createBrevoMailer({ apiKey, fromEmail, fromName, fetchImpl = fet
         signal: AbortSignal.timeout(timeoutMs),
       });
 
-      // Only the status goes into the error, so the key and the reply body can't leak into logs
-      if (!response.ok) throw new Error(`Brevo answered ${response.status}`);
+      if (!response.ok) {
+        const reason = await brevoReason(response);
+        throw new Error(`Brevo answered ${response.status}${reason ? `: ${reason}` : ""}`);
+      }
     },
   };
 }
