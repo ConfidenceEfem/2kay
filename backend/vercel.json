@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "installCommand": "npm install",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.js": { "maxDuration": 30 },
+    "api/reconcile.js": { "maxDuration": 30 }
+  },
+  "rewrites": [{ "source": "/((?!api/reconcile).*)", "destination": "/api/index" }],
+  "crons": [{ "path": "/api/reconcile", "schedule": "0 3 * * *" }]
+}
