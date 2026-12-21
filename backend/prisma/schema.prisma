@@ -40,6 +40,12 @@ model User {
   kycVerifiedAt DateTime?
   kycFullName   String?
   createdAt     DateTime  @default(now())
+
+  // Verification levels above BVN. The tier is worked out from these (see src/limits/limits.ts).
+  ninVerifiedAt  DateTime? // NIN + selfie checked
+  manualReviewAt DateTime? // a person at 2kay reviewed the account
+  // A one-way hash of the verified BVN or NIN. Unique, so one real person cannot hold two accounts.
+  identityHash   String?   @unique
   
   // Withdrawal PIN: stored hashed, locked for 15 minutes after 5 wrong tries
   pinHash        String?

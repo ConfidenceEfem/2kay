@@ -2,27 +2,34 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { LinkProps } from "react-router-dom";
 
-type Variant = "primary" | "dark" | "outline" | "ghost";
-type Size = "md" | "lg";
+// primary: the main action on a page (dark pill). accent: the main action on a dark panel (green pill).
+// outline: the second action. ghost: a quiet link. danger: something that cannot be undone.
+// "dark" is kept as another name for "primary" so older pages still build.
+type Variant = "primary" | "dark" | "accent" | "outline" | "ghost" | "danger";
+type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-pay text-bottle shadow-[0_10px_24px_-10px_rgb(21_206_165/0.9)] hover:bg-pay-deep hover:-translate-y-0.5",
-  dark: "bg-bottle text-white hover:bg-[#08302a] hover:-translate-y-0.5",
+  primary: "bg-bottle text-white hover:bg-night",
+  dark: "bg-bottle text-white hover:bg-night",
+  accent: "bg-pay text-bottle hover:bg-pay-deep",
   outline: "border-2 border-bottle text-bottle hover:bg-bottle hover:text-white",
-  ghost: "text-bottle hover:bg-bottle/8",
+  ghost: "rounded-none px-0 text-bottle underline decoration-pay decoration-[3px] underline-offset-[6px] hover:decoration-bottle",
+  danger: "border-2 border-coral text-coral hover:bg-coral hover:text-white",
 };
 
 const SIZES: Record<Size, string> = {
-  md: "h-11 px-5 text-[0.95rem]",
-  lg: "h-14 px-8 text-base",
+  sm: "h-11 px-5 text-[0.95rem]",
+  md: "h-[3.25rem] px-7 text-base",
+  lg: "h-14 px-8 text-[1.05rem]",
 };
 
 export function buttonClass({ variant = "primary", size = "md", full = false }: { variant?: Variant; size?: Size; full?: boolean } = {}) {
+  const isGhost = variant === "ghost";
   return [
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition duration-200",
-    "disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex items-center justify-center gap-2 rounded-full font-bold transition-colors duration-200",
+    "disabled:pointer-events-none disabled:opacity-45",
     VARIANTS[variant],
-    SIZES[size],
+    isGhost ? "h-auto" : SIZES[size],
     full ? "w-full" : "",
   ].join(" ");
 }

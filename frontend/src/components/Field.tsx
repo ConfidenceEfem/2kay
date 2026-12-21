@@ -2,7 +2,7 @@ import { useId } from "react";
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 export const controlClass =
-  "w-full rounded-2xl border-2 border-bottle/12 bg-white px-4 py-3.5 text-base text-bottle placeholder:text-bottle/35 transition focus:border-pay focus:outline-none focus:ring-4 focus:ring-pay/25 disabled:opacity-60";
+  "w-full rounded-2xl border-2 border-line bg-white px-[1.125rem] py-3.5 text-[1.0625rem] text-bottle placeholder:text-bottle/35 transition focus:border-pay focus:outline-none focus:ring-4 focus:ring-pay/25 disabled:opacity-60";
 
 interface FieldShellProps {
   label: string;
@@ -15,16 +15,16 @@ interface FieldShellProps {
 function FieldShell({ label, hint, error, htmlFor, children }: FieldShellProps) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold">
+      <label htmlFor={htmlFor} className="mb-2.5 block text-sm font-bold">
         {label}
       </label>
       {children}
       {error ? (
-        <p className="mt-1.5 text-sm font-medium text-coral" role="alert">
+        <p className="mt-2 text-sm font-semibold text-coral" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="mt-1.5 text-sm text-bottle-soft">{hint}</p>
+        <p className="mt-2 text-sm text-bottle-soft">{hint}</p>
       ) : null}
     </div>
   );
@@ -66,7 +66,7 @@ export function SelectField({ label, hint, error, className = "", children, ...r
 // A message shown above a form when something went wrong
 export function FormError({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-2xl border-2 border-coral/30 bg-coral/8 px-4 py-3 text-sm font-medium text-coral" role="alert">
+    <p className="rounded-2xl border-2 border-coral/40 bg-coral/8 px-4 py-3 text-sm font-semibold text-coral" role="alert">
       {children}
     </p>
   );

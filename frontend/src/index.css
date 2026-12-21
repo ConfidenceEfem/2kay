@@ -2,7 +2,7 @@
 
 @theme {
   --font-display: "Unbounded Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-pay: #15cea5;
   --color-pay-deep: #0fb08c;
@@ -13,6 +13,9 @@
   --color-mist: #f4fbf8;
   --color-marigold: #ffc93c;
   --color-coral: #d9402b;
+  --color-night: #072a23;
+  --color-rule: #1d6454;
+  --color-line: #ddf3ea;
 
   --animate-ticket-in: ticket-in 1000ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
   --animate-float: float 7s ease-in-out infinite;
@@ -64,7 +67,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-bottle);
+    outline: 3px solid var(--color-pay);
     outline-offset: 3px;
     border-radius: 6px;
   }

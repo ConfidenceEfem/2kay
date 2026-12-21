@@ -50,20 +50,20 @@ export default function GiftComplete() {
     }
   }
 
-  let icon = <Clock size={44} />;
+  let icon = <Clock size={40} aria-hidden="true" />;
   let title = "Confirming your payment";
   let body = "This usually takes a few seconds.";
 
   if (!reference) {
-    icon = <XCircle size={44} className="text-coral" />;
+    icon = <XCircle size={40} className="text-bottle" aria-hidden="true" />;
     title = "We can't find this payment";
     body = "Open the link from your payment receipt, or start a new gift.";
   } else if (status === "FUNDED" || status === "CLAIMED") {
-    icon = <CheckCircle2 size={44} className="text-pay-deep" />;
+    icon = <CheckCircle2 size={40} className="text-bottle" aria-hidden="true" />;
     title = "Your gift is on its way";
     body = gift ? `@${gift.recipient.username} has ${formatNaira(gift.amountKobo / 100)} waiting. Let them know so they can claim it.` : "";
   } else if (status === "FAILED") {
-    icon = <XCircle size={44} className="text-coral" />;
+    icon = <XCircle size={40} className="text-bottle" aria-hidden="true" />;
     title = "The payment didn't go through";
     body = "You haven't been charged for this gift. Try again to send it.";
   } else if (tries >= MAX_TRIES || failed) {
@@ -74,18 +74,28 @@ export default function GiftComplete() {
   const funded = status === "FUNDED" || status === "CLAIMED";
 
   return (
-    <section className="mx-auto max-w-lg px-6 py-20 text-center">
-      <div className="mx-auto grid size-20 place-items-center rounded-full bg-pay-soft">{icon}</div>
-      <h1 className="mt-6 font-display text-3xl font-bold tracking-tight">{title}</h1>
-      <p className="mt-3 text-bottle-soft">{body}</p>
+    <section className="mx-auto max-w-xl px-5 pb-10 pt-6 text-center sm:px-6 sm:pt-12">
+      <div className="mx-auto grid size-20 place-items-center rounded-full bg-pay">{icon}</div>
+      <h1 className="mt-6 text-[2.2rem] font-extrabold leading-[1.05] tracking-tight sm:text-5xl">{title}</h1>
+      <p className="mt-4 text-lg text-bottle-soft">{body}</p>
+
+      {funded && gift && (
+        <dl className="mt-8 space-y-3 rounded-[1.75rem] bg-white p-6 text-left">
+          <div className="flex justify-between gap-4"><dt className="text-bottle-soft">To</dt><dd className="font-bold">@{gift.recipient.username}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-bottle-soft">Amount</dt><dd className="font-display font-extrabold tracking-tight">{formatNaira(gift.amountKobo / 100)}</dd></div>
+          <div className="flex justify-between gap-4 border-t-2 border-dotted border-line pt-3"><dt className="text-bottle-soft">Status</dt><dd className="inline-flex items-center gap-2 font-bold"><span className="size-2 rounded-full bg-marigold" />Waiting to be claimed</dd></div>
+        </dl>
+      )}
+
       <div className="mt-8 flex flex-col gap-3">
         {funded && (
-          <Button variant="dark" size="lg" full onClick={copy}>
-            <Copy size={18} />
+          <Button size="lg" full onClick={copy}>
+            <Copy size={18} aria-hidden="true" />
             {copied ? "Copied" : "Copy a note to send them"}
           </Button>
         )}
         <ButtonLink to="/send" variant={funded ? "outline" : "primary"} size="lg" full>Send another gift</ButtonLink>
+        {funded && <ButtonLink to="/login" variant="ghost" className="mx-auto mt-3">Log in to see your gifts</ButtonLink>}
       </div>
     </section>
   );

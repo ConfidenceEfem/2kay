@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ButtonLink } from "../components/Button";
+import PageHeading from "../components/PageHeading";
 import PlatformIcon from "../components/PlatformIcon";
 import type { Platform } from "../components/PlatformIcon";
 import { apiFetch, ApiError } from "../lib/api";
@@ -10,9 +11,9 @@ interface SentGift { id: string; tokens: number; amountKobo: number; status: str
 interface ReceivedGift { id: string; tokens: number; amountKobo: number; message: string | null; from: string | null; fundedAt: string | null; recipient: Recipient }
 
 const STATUS: Record<string, { label: string; tone: string }> = {
-  FUNDED: { label: "Delivered", tone: "bg-pay-soft text-bottle" },
-  PENDING: { label: "Awaiting payment", tone: "bg-marigold/40 text-bottle" },
-  FAILED: { label: "Failed", tone: "bg-coral/10 text-coral" },
+  FUNDED: { label: "Delivered", tone: "bg-mint text-bottle" },
+  PENDING: { label: "Awaiting payment", tone: "bg-[#fff1c2] text-[#6b4e00]" },
+  FAILED: { label: "Failed", tone: "bg-[#fbd9d3] text-[#8a1f10]" },
 };
 
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : "");
@@ -30,57 +31,72 @@ export default function History() {
   }, []);
 
   const list = tab === "received" ? received : sent;
+  const receivedTotal = received?.reduce((n, g) => n + g.amountKobo, 0) ?? 0;
+  const sentTotal = sent?.filter((g) => g.status === "FUNDED").reduce((n, g) => n + g.amountKobo, 0) ?? 0;
+  const row = "flex items-center gap-4 rounded-[1.25rem] bg-mist px-4 py-3.5 sm:px-5 sm:py-4";
 
   return (
-    <section className="mx-auto max-w-2xl px-6 pt-10">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Gift history</h1>
+    <section className="mx-auto max-w-[70rem] px-5 pb-6 pt-4 sm:px-10">
+      <PageHeading title="Gift history">Every gift you have received or sent, in one place.</PageHeading>
 
-      <div className="mt-6 inline-flex rounded-full bg-mint p-1" role="tablist">
-        {(["received", "sent"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded-full px-5 py-2 text-sm font-semibold transition ${tab === t ? "bg-pay" : "hover:bg-pay/30"}`}>
-            {t === "received" ? "Received" : "Sent"}
-          </button>
-        ))}
+      <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-5">
+        <div className="rounded-[1.5rem] bg-white p-5 sm:p-6"><p className="text-[0.95rem] text-bottle-soft">Received</p><p className="mt-1 font-display text-xl font-extrabold tracking-tight sm:text-3xl">{received ? formatNaira(receivedTotal / 100) : "₦-"}</p></div>
+        <div className="rounded-[1.5rem] bg-white p-5 sm:p-6"><p className="text-[0.95rem] text-bottle-soft">Sent</p><p className="mt-1 font-display text-xl font-extrabold tracking-tight sm:text-3xl">{sent ? formatNaira(sentTotal / 100) : "₦-"}</p></div>
       </div>
 
-      {error && <p className="mt-6 font-medium text-coral" role="alert">{error}</p>}
-      {!error && !list && <div className="mt-6 h-24 animate-pulse rounded-3xl bg-mint" aria-label="Loading" />}
-
-      {list && list.length === 0 && (
-        <div className="mt-6 rounded-3xl bg-mint p-8 text-center">
-          <p className="font-semibold">{tab === "received" ? "No gifts received yet" : "You haven't sent a gift yet"}</p>
-          <p className="mt-1 text-bottle-soft">{tab === "received" ? "Gifts sent to a handle you've claimed show up here." : "Gifts you send while logged in show up here."}</p>
-          <ButtonLink to={tab === "received" ? "/claim" : "/send"} className="mt-6">{tab === "received" ? "Claim a handle" : "Send a gift"}</ButtonLink>
+      <div className="mt-5 rounded-[1.75rem] bg-white p-4 sm:p-7">
+        <div className="inline-flex gap-1 rounded-full border-2 border-line p-1" role="tablist">
+          {(["received", "sent"] as const).map((t) => (
+            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-11 rounded-full px-6 text-base font-bold transition-colors ${tab === t ? "bg-bottle text-white" : "hover:bg-mint"}`}>
+              {t === "received" ? "Received" : "Sent"}
+            </button>
+          ))}
         </div>
-      )}
 
-      {list && list.length > 0 && (
-        <ul className="mt-6 space-y-3">
-          {tab === "received"
-            ? (received ?? []).map((g) => (
-                <li key={g.id} className="rounded-3xl border-2 border-bottle/10 bg-white px-5 py-4">
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="flex items-center gap-2 font-semibold"><PlatformIcon platform={g.recipient.platform} size={16} />@{g.recipient.username}</span>
-                    <span className="font-display text-lg font-bold">{formatNaira(g.amountKobo / 100)}</span>
-                  </div>
-                  <p className="mt-1 text-sm text-bottle-soft">From {g.from ?? "someone anonymous"} on {date(g.fundedAt)}</p>
-                  {g.message && <p className="mt-3 border-t-2 border-dotted border-bottle/15 pt-3 italic text-bottle-soft">“{g.message}”</p>}
-                </li>
-              ))
-            : (sent ?? []).map((g) => {
-                const s = STATUS[g.status] ?? { label: g.status, tone: "bg-mint text-bottle" };
-                return (
-                  <li key={g.id} className="flex items-center justify-between gap-4 rounded-3xl border-2 border-bottle/10 bg-white px-5 py-4">
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-2 font-semibold"><PlatformIcon platform={g.recipient.platform} size={16} /><span className="truncate">@{g.recipient.username}</span></span>
-                      <span className="mt-1 block text-sm text-bottle-soft">{formatNaira(g.amountKobo / 100)} on {date(g.createdAt)}</span>
+        {error && <p className="mt-6 font-semibold text-coral" role="alert">{error}</p>}
+        {!error && !list && <div className="mt-6 h-24 animate-pulse rounded-2xl bg-mist" aria-label="Loading" />}
+
+        {list && list.length === 0 && (
+          <div className="mt-6 rounded-2xl bg-mist p-8 text-center">
+            <p className="text-lg font-bold">{tab === "received" ? "No gifts received yet" : "You haven't sent a gift yet"}</p>
+            <p className="mt-1 text-bottle-soft">{tab === "received" ? "Gifts sent to a handle you've claimed show up here." : "Gifts you send while logged in show up here."}</p>
+            <ButtonLink to={tab === "received" ? "/claim" : "/send"} className="mt-6">{tab === "received" ? "Claim a handle" : "Send a gift"}</ButtonLink>
+          </div>
+        )}
+
+        {list && list.length > 0 && (
+          <ul className="mt-6 space-y-3">
+            {tab === "received"
+              ? (received ?? []).map((g) => (
+                  <li key={g.id} className={row}>
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mint font-extrabold">{(g.from ?? "A").charAt(0).toUpperCase()}</span>
+                    <span className="min-w-0 flex-1 leading-tight">
+                      <strong className="block truncate">{g.from ?? "Anonymous"}</strong>
+                      <span className="text-sm text-bottle-soft">To @{g.recipient.username} · {date(g.fundedAt)}</span>
+                      {g.message && <span className="mt-1 block truncate text-sm italic text-bottle-soft">“{g.message}”</span>}
                     </span>
-                    <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${s.tone}`}>{s.label}</span>
+                    <strong className="font-display tracking-tight">{formatNaira(g.amountKobo / 100)}</strong>
                   </li>
-                );
-              })}
-        </ul>
-      )}
+                ))
+              : (sent ?? []).map((g) => {
+                  const s = STATUS[g.status] ?? { label: g.status, tone: "bg-mint text-bottle" };
+                  return (
+                    <li key={g.id} className={row}>
+                      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mint"><PlatformIcon platform={g.recipient.platform} size={18} /></span>
+                      <span className="min-w-0 flex-1 leading-tight">
+                        <strong className="block truncate">@{g.recipient.username}</strong>
+                        <span className="text-sm text-bottle-soft">{date(g.createdAt)}</span>
+                      </span>
+                      <span className="text-right">
+                        <strong className="block font-display tracking-tight">{formatNaira(g.amountKobo / 100)}</strong>
+                        <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${s.tone}`}>{s.label}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }

@@ -4,14 +4,16 @@ import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
 import { Copy, Download, Maximize2, X } from "lucide-react";
 import Button from "../components/Button";
 import { TextField } from "../components/Field";
-import PlatformIcon, { PLATFORMS, platformFromSlug, slugOf } from "../components/PlatformIcon";
+import { platformFromSlug, slugOf } from "../components/PlatformIcon";
+import PageHeading from "../components/PageHeading";
+import PlatformPicker from "../components/PlatformPicker";
 import type { Platform } from "../components/PlatformIcon";
 
 const INK = "#0b3d33";
 
 export default function Share() {
   const params = useParams();
-  const [platform, setPlatform] = useState<Platform>(platformFromSlug(params.platform) ?? "TELEGRAM");
+  const [platform, setPlatform] = useState<Platform>(platformFromSlug(params.platform) ?? "TIKTOK");
   const [username, setUsername] = useState(params.handle ?? "");
   const [full, setFull] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -48,50 +50,37 @@ export default function Share() {
   }
 
   return (
-    <section className="mx-auto grid max-w-5xl gap-10 px-6 pt-10 lg:grid-cols-2 lg:pt-14">
-      <div className="space-y-6">
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">Get a gift link</h1>
-          <p className="mt-2 text-bottle-soft">Share it in your bio, a post or a live stream. Anyone who opens it can send you a gift in their own currency.</p>
-        </div>
+    <section className="mx-auto max-w-[70rem] px-5 pb-6 pt-4 sm:px-10">
+      <PageHeading title="Get a gift link">Put it in your bio, or show the QR code on a live. Anyone who opens it can send you a gift in their own currency.</PageHeading>
 
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-semibold">Your platform</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {PLATFORMS.map((p) => (
-              <label key={p.value} className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-3 py-3 font-semibold transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bottle ${platform === p.value ? "border-pay bg-pay" : "border-bottle/12 bg-white hover:border-pay"}`}>
-                <input type="radio" name="platform" value={p.value} checked={platform === p.value} onChange={() => setPlatform(p.value)} className="sr-only" />
-                <PlatformIcon platform={p.value} size={17} />
-                {p.label}
-              </label>
-            ))}
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[1.2fr_1fr]">
+        <div className="space-y-6 rounded-[2rem] bg-white p-5 sm:p-9">
+          <PlatformPicker legend="Your platform" value={platform} onChange={setPlatform} />
+          <TextField label="Your handle" placeholder="@username" autoCapitalize="none" autoCorrect="off" value={username} onChange={(e) => setUsername(e.target.value)} />
+
+          <div>
+            <p className="mb-2.5 text-sm font-bold">Your gift link</p>
+            <div className="flex items-center gap-2 rounded-2xl border-2 border-line bg-white py-2 pl-4 pr-2">
+              <span className="min-w-0 flex-1 truncate text-[0.95rem]">{valid ? url : "Enter your handle to get your link"}</span>
+              <Button size="sm" onClick={copy} disabled={!valid} className="shrink-0"><Copy size={16} aria-hidden="true" />{copied ? "Copied" : "Copy link"}</Button>
+            </div>
           </div>
-        </fieldset>
+        </div>
 
-        <TextField label="Your handle" placeholder="@username" autoCapitalize="none" autoCorrect="off" value={username} onChange={(e) => setUsername(e.target.value)} />
-
-        {valid && (
-          <div className="rounded-2xl bg-mint px-4 py-3">
-            <p className="break-all font-semibold">{url}</p>
+        <div className="rounded-[2rem] bg-pay p-5 text-center sm:p-9">
+          <div className="mx-auto grid max-w-[20rem] place-items-center rounded-3xl bg-white p-5">
+            {valid ? (
+              <QRCodeSVG value={url} size={240} level="M" fgColor={INK} bgColor="#ffffff" marginSize={0} className="h-auto w-full" />
+            ) : (
+              <div className="grid aspect-square w-full place-items-center text-center text-bottle-soft">Enter your handle to see your QR code</div>
+            )}
           </div>
-        )}
-
-        <div className="flex flex-wrap gap-3">
-          <Button onClick={copy} disabled={!valid}><Copy size={17} />{copied ? "Copied" : "Copy link"}</Button>
-          <Button variant="outline" onClick={() => setFull(true)} disabled={!valid}><Maximize2 size={17} />Show on screen</Button>
-          <Button variant="ghost" onClick={download} disabled={!valid}><Download size={17} />Save QR</Button>
+          <p className="mt-5 text-lg font-bold">{valid ? `Scan to send @${handle} a gift` : "Your QR code appears here"}</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <Button onClick={() => setFull(true)} disabled={!valid}><Maximize2 size={17} aria-hidden="true" />Show on screen</Button>
+            <Button variant="outline" onClick={download} disabled={!valid}><Download size={17} aria-hidden="true" />Save QR</Button>
+          </div>
         </div>
-      </div>
-
-      <div className="grid place-items-center rounded-[2.5rem] bg-pay p-8 sm:p-12">
-        <div className="rounded-3xl bg-white p-6 shadow-[0_28px_26px_-20px_rgb(11_61_51/0.5)]">
-          {valid ? (
-            <QRCodeSVG value={url} size={220} level="M" fgColor={INK} bgColor="#ffffff" marginSize={0} />
-          ) : (
-            <div className="grid size-[220px] place-items-center text-center text-bottle-soft">Enter your handle to see your QR code</div>
-          )}
-        </div>
-        <p className="mt-6 text-center font-semibold">{valid ? `Scan to send @${handle} a gift` : "Your QR code appears here"}</p>
       </div>
 
       {/* Hidden full-size canvas, used only for the PNG download */}
@@ -108,7 +97,7 @@ export default function Share() {
             <div className="mx-auto inline-block rounded-[2rem] bg-white p-6 sm:p-8">
               <QRCodeSVG value={url} size={Math.min(520, Math.floor(window.innerWidth * 0.75))} level="M" fgColor={INK} bgColor="#ffffff" marginSize={0} />
             </div>
-            <p className="mt-8 font-display text-2xl font-bold sm:text-4xl">Send @{handle} a gift</p>
+            <p className="mt-8 text-3xl font-extrabold tracking-tight sm:text-5xl">Send @{handle} a gift</p>
             <p className="mt-2 text-lg font-semibold text-bottle/80">Scan with your phone camera. Pay in your own currency.</p>
           </div>
         </div>

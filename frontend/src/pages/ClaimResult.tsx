@@ -18,12 +18,12 @@ export function ClaimSuccess() {
   const [params] = useSearchParams();
   const username = params.get("username");
   return (
-    <section className="mx-auto max-w-lg px-6 py-20 text-center">
-      <div className="mx-auto grid size-20 place-items-center rounded-full bg-pay-soft">
-        <CheckCircle2 size={44} className="text-pay-deep" />
+    <section className="mx-auto max-w-lg px-5 pb-10 pt-8 text-center sm:px-6 sm:pt-14">
+      <div className="mx-auto grid size-20 place-items-center rounded-full bg-pay">
+        <CheckCircle2 size={40} className="text-bottle" aria-hidden="true" />
       </div>
-      <h1 className="mt-6 font-display text-3xl font-bold tracking-tight">{username ? `@${username} is yours` : "Handle claimed"}</h1>
-      <p className="mt-3 text-bottle-soft">Gifts sent to this handle now show in your balance.</p>
+      <h1 className="mt-6 text-[2.2rem] font-extrabold leading-[1.05] tracking-tight sm:text-5xl">{username ? `@${username} is yours` : "Handle claimed"}</h1>
+      <p className="mt-4 text-lg text-bottle-soft">Gifts sent to this handle now show in your balance.</p>
       <ButtonLink to="/dashboard" size="lg" full className="mt-8">See my gifts</ButtonLink>
     </section>
   );
@@ -33,12 +33,12 @@ export function ClaimError() {
   const [params] = useSearchParams();
   const reason = params.get("reason") ?? "";
   return (
-    <section className="mx-auto max-w-lg px-6 py-20 text-center">
-      <div className="mx-auto grid size-20 place-items-center rounded-full bg-coral/10">
-        <XCircle size={44} className="text-coral" />
+    <section className="mx-auto max-w-lg px-5 pb-10 pt-8 text-center sm:px-6 sm:pt-14">
+      <div className="mx-auto grid size-20 place-items-center rounded-full bg-coral">
+        <XCircle size={40} className="text-white" aria-hidden="true" />
       </div>
-      <h1 className="mt-6 font-display text-3xl font-bold tracking-tight">We couldn't claim that handle</h1>
-      <p className="mt-3 text-bottle-soft">{REASONS[reason] ?? "Something went wrong while claiming. Try again."}</p>
+      <h1 className="mt-6 text-[2.2rem] font-extrabold leading-[1.05] tracking-tight sm:text-5xl">We couldn't claim that handle</h1>
+      <p className="mt-4 text-lg text-bottle-soft">{REASONS[reason] ?? "Something went wrong while claiming. Try again."}</p>
       <ButtonLink to="/claim" size="lg" full className="mt-8">Try again</ButtonLink>
     </section>
   );

@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import RouteEffects from "./components/RouteEffects";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -24,17 +25,18 @@ import BulkSend from "./pages/BulkSend";
 export default function App() {
   return (
     <BrowserRouter>
+      <RouteEffects />
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/send" element={<Send />} />
-                    <Route path="/to/:platform/:handle" element={<Send />} />
+          <Route path="/to/:platform/:handle" element={<Send />} />
           <Route path="/share" element={<Share />} />
           <Route path="/share/:platform/:handle" element={<Share />} />
-                    <Route path="/c/:slug" element={<Campaign />} />
+          <Route path="/c/:slug" element={<Campaign />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-                    <Route path="/claim" element={<Claim />} />
+          <Route path="/claim" element={<Claim />} />
           <Route path="/claim/success" element={<ClaimSuccess />} />
           <Route path="/claim/error" element={<ClaimError />} />
           <Route path="/gift/complete" element={<GiftComplete />} />

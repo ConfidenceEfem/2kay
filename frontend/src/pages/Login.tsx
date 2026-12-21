@@ -36,15 +36,15 @@ export default function Login() {
   }
 
   return (
-    <AuthShell title="Welcome back" subtitle="Log in to see your gifts and cash out.">
-      <form onSubmit={submit} className="space-y-5">
+    <AuthShell mode="login" title="Welcome back" subtitle="Log in to see your gifts and cash out.">
+      <form onSubmit={submit} className="space-y-6">
         {error && <FormError>{error}</FormError>}
         <TextField label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <TextField label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         <Button type="submit" full size="lg" loading={loading}>Log in</Button>
       </form>
       <p className="mt-6 text-center text-bottle-soft">
-        New to 2kay? <Link to="/signup" className="font-semibold text-bottle underline decoration-pay decoration-2 underline-offset-4">Create an account</Link>
+        New to 2kay? <Link to="/signup" state={location.state} className="font-bold text-bottle underline decoration-pay decoration-[3px] underline-offset-[6px]">Create an account</Link>
       </p>
     </AuthShell>
   );

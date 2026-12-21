@@ -1,76 +1,121 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Gift } from "lucide-react";
 import { apiFetch, ApiError } from "../lib/api";
 import { formatNaira } from "../lib/money";
 import { ButtonLink } from "../components/Button";
-import PlatformIcon,  { slugOf }  from "../components/PlatformIcon";
+import PageHeading from "../components/PageHeading";
+import PlatformIcon, { slugOf } from "../components/PlatformIcon";
 import type { Platform } from "../components/PlatformIcon";
-import { Link } from "react-router-dom"
 
-interface Identity {
-  id: string;
-  platform: Platform;
-  username: string;
-  balanceKobo: number;
-}
+interface Identity { id: string; platform: Platform; username: string; balanceKobo: number }
+interface Overview { identities: Identity[]; totalKobo: number }
+interface ReceivedGift { id: string; amountKobo: number; from: string | null; fundedAt: string | null; recipient: { platform: Platform; username: string } }
 
-interface Overview {
-  identities: Identity[];
-  totalKobo: number;
-}
+const greeting = () => {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+};
+const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short" }) : "");
+const quiet = "text-[0.95rem] font-bold underline decoration-pay decoration-[3px] underline-offset-[6px] hover:decoration-bottle";
 
 export default function Dashboard() {
   const [data, setData] = useState<Overview | null>(null);
+  const [gifts, setGifts] = useState<ReceivedGift[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     apiFetch("/identities")
       .then((d) => setData(d))
       .catch((err) => setError(err instanceof ApiError ? err.message : "Something went wrong. Try again."));
+    apiFetch("/gifts/received").then((d) => setGifts(d.gifts)).catch(() => setGifts([]));
   }, []);
 
+  const received = gifts?.reduce((sum, g) => sum + g.amountKobo, 0) ?? 0;
+
   return (
-    <section className="mx-auto max-w-4xl px-6 pt-10">
-      <div className="rounded-[2.5rem] bg-pay p-8 sm:p-12">
-        <p className="font-semibold text-bottle/80">Your balance</p>
-        <p className="mt-2 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">{data ? formatNaira(data.totalKobo / 100) : "₦-"}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-                  <ButtonLink to="/withdraw" variant="dark">Withdraw</ButtonLink>
-          <ButtonLink to="/claim" variant="outline">Claim a handle</ButtonLink>
+    <section className="mx-auto max-w-[70rem] px-5 pb-6 pt-4 sm:px-10">
+      <PageHeading title={greeting()}>Here is what is waiting on your handles.</PageHeading>
+
+      <div className="mt-8 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+        <div className="rounded-[2rem] bg-night p-6 text-white sm:p-9">
+          <p className="text-[0.95rem] text-white/70">Available to withdraw</p>
+          <p className="mt-2 font-display text-[2.6rem] font-extrabold leading-tight tracking-tight sm:text-6xl">{data ? formatNaira(data.totalKobo / 100) : "₦-"}</p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <ButtonLink to="/withdraw" variant="accent" size="lg">Withdraw</ButtonLink>
+            <ButtonLink to="/share" size="lg" className="border-2 border-white/80 bg-transparent hover:bg-white hover:text-bottle">Get a gift link</ButtonLink>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-5 lg:grid-cols-1">
+          <div className="rounded-[1.75rem] bg-white p-5 sm:p-6">
+            <p className="text-[0.95rem] text-bottle-soft">Received</p>
+            <p className="mt-1 font-display text-xl font-extrabold tracking-tight sm:text-3xl">{gifts ? formatNaira(received / 100) : "₦-"}</p>
+          </div>
+          <div className="rounded-[1.75rem] bg-white p-5 sm:p-6">
+            <p className="text-[0.95rem] text-bottle-soft">Gifts received</p>
+            <p className="mt-1 font-display text-xl font-extrabold tracking-tight sm:text-3xl">{gifts ? gifts.length : "-"}</p>
+          </div>
         </div>
       </div>
 
-      <h2 className="mt-14 font-display text-2xl font-bold">Your handles</h2>
+      {error && <p className="mt-8 font-semibold text-coral" role="alert">{error}</p>}
 
-      {error && <p className="mt-4 font-medium text-coral" role="alert">{error}</p>}
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-2">
+        <section className="rounded-[1.75rem] bg-white p-5 sm:p-7">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-2xl font-extrabold">Your handles</h2>
+            <Link to="/claim" className={quiet}>Claim another</Link>
+          </div>
+          {!error && !data && <div className="mt-5 h-20 animate-pulse rounded-2xl bg-mist" aria-label="Loading" />}
+          {data && data.identities.length === 0 && (
+            <div className="mt-5 rounded-2xl bg-mist p-7 text-center">
+              <Gift className="mx-auto text-bottle" size={30} aria-hidden="true" />
+              <p className="mt-3 text-lg font-bold">No handles claimed yet</p>
+              <p className="mt-1 text-bottle-soft">Claim a handle to collect gifts sent to it.</p>
+              <ButtonLink to="/claim" className="mt-5">Claim a handle</ButtonLink>
+            </div>
+          )}
+          {data && data.identities.length > 0 && (
+            <ul className="mt-5 space-y-3">
+              {data.identities.map((i) => (
+                <li key={i.id} className="flex items-center gap-3 rounded-2xl bg-mist px-4 py-3.5">
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <strong className="block truncate">@{i.username}</strong>
+                    <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-mint px-2.5 py-0.5 text-xs font-bold"><PlatformIcon platform={i.platform} size={12} />{i.platform === "X" ? "X" : i.platform.charAt(0) + i.platform.slice(1).toLowerCase()}</span>
+                  </span>
+                  <span className="text-right">
+                    <strong className="block font-display tracking-tight">{formatNaira(i.balanceKobo / 100)}</strong>
+                    <Link to={`/share/${slugOf(i.platform)}/${i.username}`} className="mt-1 inline-block text-sm font-bold underline decoration-pay decoration-[3px] underline-offset-4">Share link</Link>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-      {!error && !data && <div className="mt-6 h-24 animate-pulse rounded-3xl bg-mint" aria-label="Loading" />}
-
-      {data && data.identities.length === 0 && (
-        <div className="mt-6 rounded-3xl bg-mint p-8 text-center">
-          <Gift className="mx-auto text-pay-deep" size={32} aria-hidden="true" />
-          <p className="mt-3 font-semibold">No handles claimed yet</p>
-          <p className="mt-1 text-bottle-soft">Claim a handle to collect gifts sent to it.</p>
-          <ButtonLink to="/claim" className="mt-6">Claim a handle</ButtonLink>
-        </div>
-      )}
-
-      {data && data.identities.length > 0 && (
-        <ul className="mt-6 space-y-3">
-          {data.identities.map((i) => (
-            <li key={i.id} className="flex items-center justify-between gap-4 rounded-3xl border-2 border-bottle/10 bg-white px-5 py-4">
-              <span className="flex min-w-0 items-center gap-3 font-semibold">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-pay-soft"><PlatformIcon platform={i.platform} size={18} /></span>
-                <span className="truncate">@{i.username}</span>
-              </span>
-                           <span className="flex shrink-0 items-center gap-4">
-                <Link to={`/share/${slugOf(i.platform)}/${i.username}`} className="text-sm font-semibold underline decoration-pay decoration-2 underline-offset-4">Share link</Link>
-                <span className="font-display text-lg font-bold">{formatNaira(i.balanceKobo / 100)}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+        <section className="rounded-[1.75rem] bg-white p-5 sm:p-7">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-2xl font-extrabold">Recent gifts</h2>
+            <Link to="/history" className={quiet}>See all</Link>
+          </div>
+          {!gifts && <div className="mt-5 h-20 animate-pulse rounded-2xl bg-mist" aria-label="Loading" />}
+          {gifts && gifts.length === 0 && <p className="mt-5 rounded-2xl bg-mist p-6 text-bottle-soft">Gifts sent to your handles will show up here.</p>}
+          {gifts && gifts.length > 0 && (
+            <ul className="mt-5 space-y-3">
+              {gifts.slice(0, 3).map((g) => (
+                <li key={g.id} className="flex items-center gap-3 rounded-2xl bg-mist px-4 py-3">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-bottle font-extrabold text-white">{(g.from ?? "A").charAt(0).toUpperCase()}</span>
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <strong className="block truncate">{g.from ?? "Anonymous"}</strong>
+                    <span className="text-sm text-bottle-soft">To @{g.recipient.username} · {date(g.fundedAt)}</span>
+                  </span>
+                  <strong className="font-display tracking-tight">{formatNaira(g.amountKobo / 100)}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </section>
   );
 }

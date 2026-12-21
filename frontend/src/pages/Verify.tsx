@@ -4,6 +4,8 @@ import { BadgeCheck } from "lucide-react";
 import { apiFetch, ApiError } from "../lib/api";
 import Button, { ButtonLink } from "../components/Button";
 import { FormError, TextField } from "../components/Field";
+import PageHeading from "../components/PageHeading";
+import StatusPanel from "../components/StatusPanel";
 
 export default function Verify() {
   const [status, setStatus] = useState<"loading" | "verified" | "unverified">("loading");
@@ -47,33 +49,36 @@ export default function Verify() {
     }
   }
 
-  if (status === "loading") return <section className="mx-auto max-w-xl px-6 pt-12"><div className="h-40 animate-pulse rounded-3xl bg-mint" aria-label="Loading" /></section>;
+  if (status === "loading") return <section className="mx-auto max-w-[70rem] px-5 pt-4 sm:px-10"><div className="h-60 animate-pulse rounded-[2rem] bg-white" aria-label="Loading" /></section>;
 
   if (status === "verified") {
     return (
-      <section className="mx-auto max-w-lg px-6 py-20 text-center">
-        <div className="mx-auto grid size-20 place-items-center rounded-full bg-pay-soft"><BadgeCheck size={44} className="text-pay-deep" /></div>
-        <h1 className="mt-6 font-display text-3xl font-bold tracking-tight">You're verified</h1>
-        <p className="mt-3 text-bottle-soft">Verified as {fullName}. Withdrawals can only go to accounts in this name.</p>
-        <ButtonLink to="/withdraw" size="lg" full className="mt-8">Withdraw money</ButtonLink>
-      </section>
+      <StatusPanel icon={<BadgeCheck size={40} />} title="You're verified" actions={<ButtonLink to="/withdraw" size="lg" full>Withdraw money</ButtonLink>}>
+        Verified as {fullName}. Withdrawals can only go to accounts in this name.
+      </StatusPanel>
     );
   }
 
   return (
-    <section className="mx-auto max-w-xl px-6 pt-12">
-      <h1 className="font-display text-3xl font-bold tracking-tight">Verify your identity</h1>
-      <p className="mt-3 text-bottle-soft">We check your BVN once, so money only goes to you. We never store your BVN. Only your verified name is kept.</p>
-      <form onSubmit={submit} className="mt-8 space-y-5">
-        {error && <FormError>{error}</FormError>}
-        <TextField label="BVN" inputMode="numeric" maxLength={11} pattern="\d{11}" required autoComplete="off" hint="11 digits. Dial *565*0# on your phone to see yours." value={bvn} onChange={(e) => setBvn(e.target.value.replace(/\D/g, ""))} />
-        <div className="grid gap-5 sm:grid-cols-2">
-          <TextField label="First name" required autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-          <TextField label="Last name" required autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
-        </div>
-        <TextField label="Date of birth" type="date" required autoComplete="bday" value={dob} onChange={(e) => setDob(e.target.value)} />
-        <Button type="submit" size="lg" full loading={loading}>Verify my identity</Button>
-      </form>
+    <section className="mx-auto max-w-[70rem] px-5 pb-6 pt-4 sm:px-10">
+      <PageHeading title="Verify your identity">We check your BVN once, so money only goes to you.</PageHeading>
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[1.3fr_1fr]">
+        <form onSubmit={submit} className="space-y-6 rounded-[2rem] bg-white p-5 sm:p-9">
+          <h2 className="text-2xl font-extrabold">Your BVN</h2>
+          {error && <FormError>{error}</FormError>}
+          <TextField label="BVN" inputMode="numeric" maxLength={11} pattern="\d{11}" required autoComplete="off" hint="11 digits. Dial *565*0# on your phone to see yours." value={bvn} onChange={(e) => setBvn(e.target.value.replace(/\D/g, ""))} />
+          <div className="grid gap-6 sm:grid-cols-2">
+            <TextField label="First name" required autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+            <TextField label="Last name" required autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+          </div>
+          <TextField label="Date of birth" type="date" required autoComplete="bday" value={dob} onChange={(e) => setDob(e.target.value)} />
+          <Button type="submit" size="lg" full loading={loading}>Verify my identity</Button>
+        </form>
+        <aside className="rounded-[1.75rem] bg-night p-6 text-white sm:p-7">
+          <h2 className="text-xl font-extrabold">Why we ask</h2>
+          <p className="mt-2 text-white/75">Gifts turn into real money, so we confirm that the person withdrawing is who they say they are. We never store your BVN. Only your verified name is kept.</p>
+        </aside>
+      </div>
     </section>
   );
 }

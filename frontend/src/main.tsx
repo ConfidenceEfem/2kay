@@ -1,5 +1,5 @@
 import "@fontsource-variable/unbounded/wght.css";
-import "@fontsource-variable/figtree/wght.css";
+import "@fontsource-variable/schibsted-grotesk/wght.css";
 import "./index.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
