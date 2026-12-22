@@ -26,11 +26,18 @@ describe("checkSend", () => {
   });
   it("blocks one gift above N20,000 and points to the next tier", () => {
     const r = checkSend({ tier: "NONE", amountKobo: k(20_100), sentLast30dKobo: 0 });
-    expect(r).toMatchObject({ ok: false, code: "PER_ITEM_LIMIT", limitKobo: k(20_000), upgradeTo: "BVN" });
+    expect(r).toMatchObject({ ok: false, code: "PER_ITEM_LIMIT", limitKobo: k(20_000), upgradeTo: "NIN" });
   });
   it("blocks many small gifts that add up past the 30-day cap", () => {
     const r = checkSend({ tier: "NONE", amountKobo: k(10_000), sentLast30dKobo: k(95_000) });
     expect(r).toMatchObject({ ok: false, code: "WINDOW_LIMIT", remainingKobo: k(5_000) });
+  });
+  it("applies the per-gift cap to each gift of a bulk payment, not to the total", () => {
+    // 25 gifts of N1,000 is N25,000 in all: fine, since no single gift passes N20,000
+    expect(checkSend({ tier: "NONE", amountKobo: k(25_000), largestGiftKobo: k(1_000), sentLast30dKobo: 0 }).ok).toBe(true);
+    expect(checkSend({ tier: "NONE", amountKobo: k(25_000), largestGiftKobo: k(21_000), sentLast30dKobo: 0 })).toMatchObject({ ok: false, code: "PER_ITEM_LIMIT" });
+    // ...but the whole payment still counts toward the 30-day cap
+    expect(checkSend({ tier: "NONE", amountKobo: k(25_000), largestGiftKobo: k(1_000), sentLast30dKobo: k(80_000) })).toMatchObject({ ok: false, code: "WINDOW_LIMIT" });
   });
   it("raises the cap after the NIN check", () => {
     expect(checkSend({ tier: "NIN", amountKobo: k(300_000), sentLast30dKobo: 0 }).ok).toBe(true);

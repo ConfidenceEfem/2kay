@@ -102,6 +102,12 @@ export function createGiftRouter({
         checkoutUrl,
       });
     } catch (error) {
+      if (error instanceof GiftError && error.code === "LIMIT_EXCEEDED") {
+        // The message already says what the limit is and how to raise it
+        res.status(403).json({ error: { code: error.code, message: error.issues[0] ?? "This is above your sending limit" } });
+        return;
+      }
+
       if (error instanceof GiftError) {
         res.status(400).json({
           error: { code: error.code, message: "Please check the details you entered", issues: error.issues },
@@ -194,6 +200,12 @@ export function createGiftRouter({
         checkoutUrl,
       });
     } catch (error) {
+      if (error instanceof GiftError && error.code === "LIMIT_EXCEEDED") {
+        // The message already says what the limit is and how to raise it
+        res.status(403).json({ error: { code: error.code, message: error.issues[0] ?? "This is above your sending limit" } });
+        return;
+      }
+
       if (error instanceof GiftError) {
         res.status(400).json({
           error: { code: error.code, message: "Please check the details you entered", issues: error.issues },

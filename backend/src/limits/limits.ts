@@ -44,7 +44,29 @@ export const WITHDRAW_CAPS: Record<Tier, Cap> = {
   REVIEWED: { perItemKobo: naira(2_000_000), windowKobo: naira(20_000_000), dailyKobo: naira(2_000_000) },
 };
 
-const NEXT: Record<Tier, Tier | null> = { NONE: "BVN", BVN: "NIN", NIN: "REVIEWED", REVIEWED: null };
+// The next tier that actually raises a cap. For withdrawing, BVN is the first step. For sending, BVN changes
+// nothing: the NIN check is what lifts the cap.
+export interface TierLimits {
+  sendPerGiftKobo: number;
+  sendWindowKobo: number;
+  withdrawDailyKobo: number;
+  withdrawWindowKobo: number;
+}
+
+// What one tier allows, in one place, so the app can show people their limits without copying the numbers
+export function limitsFor(tier: Tier): TierLimits {
+  const send = SEND_CAPS[tier];
+  const withdraw = WITHDRAW_CAPS[tier];
+  return {
+    sendPerGiftKobo: send.perItemKobo,
+    sendWindowKobo: send.windowKobo,
+    withdrawDailyKobo: withdraw.dailyKobo ?? withdraw.perItemKobo,
+    withdrawWindowKobo: withdraw.windowKobo,
+  };
+}
+
+const NEXT_WITHDRAW: Record<Tier, Tier | null> = { NONE: "BVN", BVN: "NIN", NIN: "REVIEWED", REVIEWED: null };
+const NEXT_SEND: Record<Tier, Tier | null> = { NONE: "NIN", BVN: "NIN", NIN: "REVIEWED", REVIEWED: null };
 
 export type LimitCheck =
   | { ok: true }
@@ -56,18 +78,20 @@ export type LimitCheck =
       upgradeTo: Tier | null; // the tier that raises this cap, if there is one
     };
 
-const blocked = (code: "PER_ITEM_LIMIT" | "DAILY_LIMIT" | "WINDOW_LIMIT", tier: Tier, limitKobo: number, usedKobo: number): LimitCheck => ({
+const blocked = (code: "PER_ITEM_LIMIT" | "DAILY_LIMIT" | "WINDOW_LIMIT", tier: Tier, limitKobo: number, usedKobo: number, next: Record<Tier, Tier | null>): LimitCheck => ({
   ok: false,
   code,
   limitKobo,
   remainingKobo: Math.max(0, limitKobo - usedKobo),
-  upgradeTo: NEXT[tier],
+  upgradeTo: next[tier],
 });
 
-export function checkSend(input: { tier: Tier; amountKobo: number; sentLast30dKobo: number }): LimitCheck {
+// amountKobo is everything in this payment. For a bulk payment, largestGiftKobo is the biggest single gift in it:
+// the per-gift cap applies to each gift, the 30-day cap to the whole payment.
+export function checkSend(input: { tier: Tier; amountKobo: number; sentLast30dKobo: number; largestGiftKobo?: number }): LimitCheck {
   const cap = SEND_CAPS[input.tier];
-  if (input.amountKobo > cap.perItemKobo) return blocked("PER_ITEM_LIMIT", input.tier, cap.perItemKobo, 0);
-  if (input.sentLast30dKobo + input.amountKobo > cap.windowKobo) return blocked("WINDOW_LIMIT", input.tier, cap.windowKobo, input.sentLast30dKobo);
+  if ((input.largestGiftKobo ?? input.amountKobo) > cap.perItemKobo) return blocked("PER_ITEM_LIMIT", input.tier, cap.perItemKobo, 0, NEXT_SEND);
+  if (input.sentLast30dKobo + input.amountKobo > cap.windowKobo) return blocked("WINDOW_LIMIT", input.tier, cap.windowKobo, input.sentLast30dKobo, NEXT_SEND);
   return { ok: true };
 }
 
@@ -76,9 +100,9 @@ export function checkWithdraw(input: { tier: Tier; amountKobo: number; withdrawn
     return { ok: false, code: "VERIFICATION_REQUIRED", limitKobo: 0, remainingKobo: 0, upgradeTo: "BVN" };
   }
   const cap = WITHDRAW_CAPS[input.tier];
-  if (input.amountKobo > cap.perItemKobo) return blocked("PER_ITEM_LIMIT", input.tier, cap.perItemKobo, 0);
+  if (input.amountKobo > cap.perItemKobo) return blocked("PER_ITEM_LIMIT", input.tier, cap.perItemKobo, 0, NEXT_WITHDRAW);
   const daily = cap.dailyKobo ?? cap.perItemKobo;
-  if (input.withdrawnLast24hKobo + input.amountKobo > daily) return blocked("DAILY_LIMIT", input.tier, daily, input.withdrawnLast24hKobo);
-  if (input.withdrawnLast30dKobo + input.amountKobo > cap.windowKobo) return blocked("WINDOW_LIMIT", input.tier, cap.windowKobo, input.withdrawnLast30dKobo);
+  if (input.withdrawnLast24hKobo + input.amountKobo > daily) return blocked("DAILY_LIMIT", input.tier, daily, input.withdrawnLast24hKobo, NEXT_WITHDRAW);
+  if (input.withdrawnLast30dKobo + input.amountKobo > cap.windowKobo) return blocked("WINDOW_LIMIT", input.tier, cap.windowKobo, input.withdrawnLast30dKobo, NEXT_WITHDRAW);
   return { ok: true };
 }

@@ -24,6 +24,7 @@ export interface WithdrawalRouterDeps {
 const ERRORS: Record<WithdrawalErrorCode, { status: number; message: string }> = {
   INVALID_INPUT: { status: 400, message: "Please check the details you entered" },
   KYC_REQUIRED: { status: 403, message: "Please verify your identity before withdrawing" },
+  LIMIT_EXCEEDED: { status: 403, message: "This is above your withdrawal limit" },
   IDENTITY_NOT_FOUND: { status: 404, message: "That account was not found" },
   ACCOUNT_NOT_FOUND: { status: 422, message: "We couldn't find that bank account" },
   NAME_MISMATCH: { status: 422, message: "The bank account name must match your verified name" },
@@ -120,7 +121,9 @@ export function createWithdrawalRouter({ db, kora, jwt, notificationUrl, require
       const withdrawal = isForeign
         ? await confirmForeignWithdrawal(db, foreignDeps, user, body)
         : await requestWithdrawal(db, { kora, notificationUrl }, user, body);
-      res.status(201).json({ withdrawal });
+      // failureReason can hold Kora's raw error text: it stays on the server
+      const { failureReason: _hidden, ...visible } = withdrawal;
+      res.status(201).json({ withdrawal: visible });
     } catch (error) {
       sendFailure(error, res, next);
     }

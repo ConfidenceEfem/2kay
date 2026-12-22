@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Gift } from "lucide-react";
+import { Gift, ShieldCheck } from "lucide-react";
 import { apiFetch, ApiError } from "../lib/api";
 import { formatNaira } from "../lib/money";
 import { ButtonLink } from "../components/Button";
@@ -10,6 +10,8 @@ import type { Platform } from "../components/PlatformIcon";
 
 interface Identity { id: string; platform: Platform; username: string; balanceKobo: number }
 interface Overview { identities: Identity[]; totalKobo: number }
+interface Limits { sendPerGiftKobo: number; withdrawDailyKobo: number }
+interface Kyc { verified: boolean; ninVerified: boolean; tier: string; limits: Limits; nextLimits: Limits | null }
 interface ReceivedGift { id: string; amountKobo: number; from: string | null; fundedAt: string | null; recipient: { platform: Platform; username: string } }
 
 const greeting = () => {
@@ -23,11 +25,13 @@ export default function Dashboard() {
   const [data, setData] = useState<Overview | null>(null);
   const [gifts, setGifts] = useState<ReceivedGift[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [kyc, setKyc] = useState<Kyc | null>(null);
 
   useEffect(() => {
     apiFetch("/identities")
       .then((d) => setData(d))
       .catch((err) => setError(err instanceof ApiError ? err.message : "Something went wrong. Try again."));
+    apiFetch("/kyc").then(setKyc).catch(() => setKyc(null)); // the card simply stays away if this fails
     apiFetch("/gifts/received").then((d) => setGifts(d.gifts)).catch(() => setGifts([]));
   }, []);
 
@@ -57,6 +61,27 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {kyc && (
+        <div className="mt-5 flex flex-col gap-4 rounded-[1.75rem] bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex items-start gap-4">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-mint text-bottle" aria-hidden="true"><ShieldCheck size={24} /></span>
+            <div>
+              <p className="text-lg font-extrabold">
+                {!kyc.verified ? "Verify your BVN to withdraw" : kyc.ninVerified ? "Fully verified" : "BVN verified"}
+              </p>
+              <p className="mt-1 text-bottle-soft">
+                {!kyc.verified
+                  ? `Once verified you can withdraw up to ${formatNaira((kyc.nextLimits?.withdrawDailyKobo ?? 0) / 100)} a day.`
+                  : kyc.ninVerified
+                    ? `You can withdraw up to ${formatNaira(kyc.limits.withdrawDailyKobo / 100)} a day.`
+                    : `You can withdraw up to ${formatNaira(kyc.limits.withdrawDailyKobo / 100)} a day. Add your NIN to raise it to ${formatNaira((kyc.nextLimits?.withdrawDailyKobo ?? 0) / 100)}.`}
+              </p>
+            </div>
+          </div>
+          {!kyc.ninVerified && <ButtonLink to="/verify" variant="outline" className="shrink-0">{kyc.verified ? "Raise my limits" : "Verify now"}</ButtonLink>}
+        </div>
+      )}
 
       {error && <p className="mt-8 font-semibold text-coral" role="alert">{error}</p>}
 

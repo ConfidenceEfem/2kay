@@ -4,6 +4,7 @@ import { loadEnv } from "./env.js";
 const base = {
   DATABASE_URL: "postgresql://user:pass@localhost:5432/db",
   JWT_SECRET: "x".repeat(32),
+  IDENTITY_HASH_SECRET: "h".repeat(32),
   KORA_SECRET_KEY: "sk_test_abc",
 };
 

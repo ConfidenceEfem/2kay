@@ -18,6 +18,8 @@ const envSchema = z
     BACKEND_URL: z.url().default("http://localhost:4000").transform(withoutTrailingSlash),
     DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, "must be a postgres connection string"),
     JWT_SECRET: z.string().min(32, "must be at least 32 characters"),
+    // Key for the one-way hashes of BVN and NIN. Never change it once users are verified: every hash would stop matching.
+    IDENTITY_HASH_SECRET: z.string().min(32, "must be at least 32 characters"),
     JWT_EXPIRES_IN_SECONDS: z.coerce.number().int().positive().default(60 * 60 * 24 * 7),
     KORA_SECRET_KEY: z.string().min(1),
     KORA_PUBLIC_KEY: z.string().min(1).optional(),

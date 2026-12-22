@@ -1,10 +1,11 @@
 import { randomBytes } from "node:crypto";
 import type { Db } from "../db/client.js";
 import { postCredit } from "../ledger/ledgerService.js";
+import { enforceSendLimit } from "../limits/sendLimits.js";
 import { tokensToKobo } from "./money.js";
 import { createGiftSchema } from "./schemas.js";
 
-export type GiftErrorCode = "INVALID_INPUT" | "GIFT_NOT_FOUND";
+export type GiftErrorCode = "INVALID_INPUT" | "GIFT_NOT_FOUND" | "LIMIT_EXCEEDED";
 
 export class GiftError extends Error {
   constructor(
@@ -33,6 +34,8 @@ export async function createGift(db: Db, sender: Sender, input: unknown) {
   }
 
     const { platform, username, tokens, message, anonymous, senderName, paymentCurrency, campaignSlug } = parsed.data;
+
+  await enforceSendLimit(db, sender, tokensToKobo(tokens));
 
   // The recipient does not need an account yet: a handle can hold a balance until they claim it
   // A gift for a fundraiser always goes to that fundraiser's handle, whatever else was sent

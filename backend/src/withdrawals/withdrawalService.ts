@@ -9,12 +9,14 @@ import type { KoraClient } from "../kora/koraClient.js";
 import { submitPayout, verifyPayout } from "../kora/payout.js";
 import type { PayoutSubmission } from "../kora/payout.js";
 import { InsufficientBalanceError, postCredit, postDebit } from "../ledger/ledgerService.js";
+import { enforceWithdrawalLimit, enforceWithdrawalLimitLocked } from "../limits/withdrawalLimits.js";
 
 export const MIN_WITHDRAWAL_TOKENS = 5; // ₦500
 
 export type WithdrawalErrorCode =
   | "INVALID_INPUT"
   | "KYC_REQUIRED"
+  | "LIMIT_EXCEEDED"
   | "IDENTITY_NOT_FOUND"
   | "ACCOUNT_NOT_FOUND"
   | "NAME_MISMATCH"
@@ -89,6 +91,7 @@ export async function requestWithdrawal(db: Db, deps: WithdrawalDeps, user: { id
   const amountKobo = tokensToKobo(tokens);
   // A quick early check so we don't call Kora for nothing. The debit below is the real guard.
   if (identity.balanceKobo < amountKobo) throw new WithdrawalError("INSUFFICIENT_BALANCE");
+  await enforceWithdrawalLimit(db, user.id, amountKobo);
 
   const accountName = await lookUpAccountName(deps.kora, bankCode, accountNumber);
   if (!namesMatch(account.kycFullName, accountName)) throw new WithdrawalError("NAME_MISMATCH");
@@ -97,6 +100,7 @@ export async function requestWithdrawal(db: Db, deps: WithdrawalDeps, user: { id
 
   // Record the withdrawal and take the money in ONE step. If the balance is too low, neither happens.
   const withdrawal = await db.$transaction(async (tx) => {
+    await enforceWithdrawalLimitLocked(tx, user.id, amountKobo);
     const created = await tx.withdrawal.create({
       data: {
         amountKobo,

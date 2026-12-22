@@ -76,6 +76,44 @@ describe.skipIf(!hasTestDb)("gift service", () => {
       expect(first.koraReference).not.toBe(second.koraReference);
     });
 
+    describe("sending limits", () => {
+      const guest = { id: null, email: "guest@example.com" };
+
+      it("lets a guest send N20,000 in one gift but not more, and saves nothing when refused", async () => {
+        await expect(createGift(db, guest, { ...input, tokens: 200 })).resolves.toMatchObject({ amountKobo: 2_000_000 });
+
+        const error = await createGift(db, guest, { ...input, tokens: 201 }).catch((e) => e);
+        expect(error).toMatchObject({ code: "LIMIT_EXCEEDED" });
+        expect(error.issues[0]).toContain("Log in or create an account and verify with your NIN");
+        expect(await db.gift.count()).toBe(1);
+      });
+
+      it("adds up paid gifts from the same email in 30 days, whatever the letter case", async () => {
+        for (let i = 0; i < 5; i++) {
+          const gift = await createGift(db, guest, { ...input, tokens: 200 });
+          await fundGift(db, gift.koraReference);
+        } // N100,000 sent
+
+        await expect(createGift(db, { id: null, email: "GUEST@example.com" }, { ...input, tokens: 5 })).rejects.toMatchObject({ code: "LIMIT_EXCEEDED" });
+      });
+
+      it("counts a recent unpaid gift, but not one abandoned long ago", async () => {
+        for (let i = 0; i < 5; i++) await createGift(db, guest, { ...input, tokens: 200 }); // 5 unpaid, just now
+        await expect(createGift(db, guest, { ...input, tokens: 5 })).rejects.toMatchObject({ code: "LIMIT_EXCEEDED" });
+
+        await db.gift.updateMany({ data: { createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000) } }); // now 3 hours old
+        await expect(createGift(db, guest, { ...input, tokens: 5 })).resolves.toBeDefined();
+      });
+
+      it("tells a logged-in sender to verify with their NIN, and raises the cap once they have", async () => {
+        const error = await createGift(db, sender, { ...input, tokens: 300 }).catch((e) => e);
+        expect(error.issues[0]).toContain("Verify with your NIN and a selfie");
+
+        await db.user.update({ where: { id: sender.id }, data: { kycVerifiedAt: new Date(), ninVerifiedAt: new Date() } });
+        await expect(createGift(db, sender, { ...input, tokens: 300 })).resolves.toMatchObject({ amountKobo: 3_000_000 });
+      });
+    });
+
     it("rejects invalid input and saves nothing", async () => {
       const error = await createGift(db, sender, { ...input, tokens: 0, username: "x" }).catch((e) => e);
 

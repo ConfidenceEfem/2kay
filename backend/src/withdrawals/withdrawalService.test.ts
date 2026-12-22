@@ -159,6 +159,55 @@ describe.skipIf(!hasTestDb)("withdrawal service", () => {
       expect(await balance()).toBe(100_000);
     });
 
+    describe("withdrawal limits", () => {
+      // Top up the balance so the limit, not the balance, is what stops the withdrawal
+      const fund = (kobo: number) =>
+        db.$transaction((tx) => postCredit(tx, { identityId, amountKobo: kobo, type: "GIFT_CREDIT", refId: `big${kobo}`, idempotencyKey: `gift:big${kobo}:credit` }));
+
+      it("refuses more than N50,000 a day at BVN level, before touching Kora or the balance", async () => {
+        await fund(10_000_000);
+        const fake = kora();
+
+        await expect(withdraw(fake, { tokens: 501 })).rejects.toMatchObject({ code: "LIMIT_EXCEEDED" });
+
+        expect(fake.fetchMock).not.toHaveBeenCalled();
+        expect(await balance()).toBe(10_100_000);
+      });
+
+      it("counts what was already withdrawn today", async () => {
+        await fund(10_000_000);
+        await withdraw(kora(), { tokens: 400 }); // N40,000
+
+        const error = await withdraw(kora(), { tokens: 200 }).catch((e) => e); // N20,000 more: N60,000 in a day
+        expect(error).toMatchObject({ code: "LIMIT_EXCEEDED" });
+        expect(error.issues[0]).toContain("₦10,000 is left");
+      });
+
+      it("does not count a withdrawal that failed and was refunded", async () => {
+        await fund(10_000_000);
+        const refused: Reply = { status: 400, body: { status: false, message: "Rejected" } };
+        await withdraw(kora(() => refused), { tokens: 500 }); // N50,000, refused by Kora and given back
+
+        await expect(withdraw(kora(), { tokens: 500 })).resolves.toMatchObject({ status: "PROCESSING" });
+      });
+
+      it("raises the limit after the NIN check", async () => {
+        await fund(30_000_000);
+        await db.user.update({ where: { id: userId }, data: { ninVerifiedAt: new Date() } });
+
+        await expect(withdraw(kora(), { tokens: 2_000 })).resolves.toMatchObject({ status: "PROCESSING" }); // N200,000
+      });
+
+      it("lets only one of two simultaneous withdrawals through when together they pass the day limit", async () => {
+        await fund(10_000_000);
+
+        const results = await Promise.allSettled([withdraw(kora(), { tokens: 300 }), withdraw(kora(), { tokens: 300 })]);
+
+        expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+        expect(results.find((r) => r.status === "rejected")).toMatchObject({ reason: { code: "LIMIT_EXCEEDED" } });
+      });
+    });
+
     it("refuses a handle that belongs to someone else, or does not exist", async () => {
       const other = await db.socialIdentity.create({ data: { platform: "TELEGRAM", username: "someone_else" } });
 

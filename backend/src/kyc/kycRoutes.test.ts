@@ -68,7 +68,8 @@ describe.skipIf(!hasTestDb)("kyc routes", () => {
 
     const response = await request(app).get("/kyc").set("Authorization", `Bearer ${token}`);
 
-    expect(response.body).toEqual({ verified: false });
+    expect(response.body).toMatchObject({ verified: false, tier: "NONE", ninVerified: false });
+    expect(response.body.nextLimits).toMatchObject({ withdrawDailyKobo: 5_000_000 }); // what the BVN check would unlock
   });
 
   it("verifies the person, remembers it, and never echoes the BVN", async () => {
@@ -81,7 +82,9 @@ describe.skipIf(!hasTestDb)("kyc routes", () => {
     expect(JSON.stringify(response.body)).not.toContain("22212345678");
 
     const status = await request(app).get("/kyc").set("Authorization", `Bearer ${token}`);
-    expect(status.body).toEqual({ verified: true, fullName: "ADA LOVELACE" });
+    expect(status.body).toMatchObject({ verified: true, fullName: "ADA LOVELACE", tier: "BVN", ninVerified: false });
+    expect(status.body.limits).toMatchObject({ sendPerGiftKobo: 2_000_000, withdrawDailyKobo: 5_000_000 });
+    expect(status.body.nextLimits).toMatchObject({ sendPerGiftKobo: 50_000_000, withdrawDailyKobo: 50_000_000 }); // after NIN
   });
 
   it("answers not verified, without an error, when the details do not match", async () => {

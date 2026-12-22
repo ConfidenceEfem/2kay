@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { Db } from "../db/client.js";
 import { postCredit } from "../ledger/ledgerService.js";
+import { enforceSendLimit } from "../limits/sendLimits.js";
 import { GiftError } from "./giftService.js";
 import type { FundDetails, Sender } from "./giftService.js";
 import { MAX_BULK_RECIPIENTS, MAX_BULK_TOKENS, tokensToKobo } from "./money.js";
@@ -90,6 +91,9 @@ const newReference = (prefix: string) => `${prefix}${randomBytes(12).toString("h
 
 export async function createBulkGift(db: Db, sender: Sender & { id: string }, input: unknown) {
   const bulk = parseBulkGift(input);
+
+  // The cap applies to the whole payment, and to each gift inside it
+  await enforceSendLimit(db, sender, bulk.recipients.map((r) => tokensToKobo(r.tokens)));
 
   // Recipients don't need an account yet: a handle can hold a balance until its owner claims it
   const identities = await Promise.all(

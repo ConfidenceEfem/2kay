@@ -7,6 +7,7 @@ import { KoraApiError } from "../kora/koraClient.js";
 import type { KoraClient } from "../kora/koraClient.js";
 import { isDefiniteRejection, submitPayout } from "../kora/payout.js";
 import { InsufficientBalanceError, isUniqueViolation, postDebit } from "../ledger/ledgerService.js";
+import { enforceWithdrawalLimit, enforceWithdrawalLimitLocked } from "../limits/withdrawalLimits.js";
 import { FOREIGN_PAYOUTS, MAX_FOREIGN_WITHDRAWAL_TOKENS, isForeignCurrency } from "./foreignCurrencies.js";
 import { signQuote, verifyQuote } from "./quoteToken.js";
 import {
@@ -71,6 +72,7 @@ export async function quoteForeignWithdrawal(db: Db, deps: ForeignDeps, user: { 
 
   const amountKobo = tokensToKobo(tokens);
   if (identity.balanceKobo < amountKobo) throw new WithdrawalError("INSUFFICIENT_BALANCE");
+  await enforceWithdrawalLimit(db, user.id, amountKobo); // no point quoting a withdrawal that would be refused
 
   const quote = await getConversionQuote(
     deps.kora,
@@ -136,6 +138,7 @@ export async function confirmForeignWithdrawal(db: Db, deps: ForeignDeps, user: 
   const payoutReference = `2kay_wd_${claims.quoteId}`;
 
   const withdrawal = await db.$transaction(async (tx) => {
+    await enforceWithdrawalLimitLocked(tx, user.id, amountKobo);
     let created;
     try {
       created = await tx.withdrawal.create({
