@@ -1,9 +1,3 @@
-
-
-
-
-
-
 import { useEffect, useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
@@ -65,22 +59,22 @@ const SAFETY = [
   ["A person reviews the unusual", "Large, rapid or odd activity is held and checked. Records are kept for five years."],
 ];
 
-function TicketCard({ handle, platform, amount, note, from }: { handle: string; platform: string; amount: string; note?: string; from: string }) {
-  return (
-    <div className="rounded-3xl bg-white p-6 shadow-[0_28px_36px_-24px_rgb(7_42_35/0.55)]">
-      <div className="flex items-center justify-between gap-3">
-        <span className="font-bold">{handle}</span>
-        <span className="rounded-full bg-mint px-3 py-0.5 text-xs font-bold">{platform}</span>
-      </div>
-      <p className="mt-4 font-display text-4xl font-extrabold tracking-tight">{amount}</p>
-      {note && <p className="mt-3 border-t-2 border-dotted border-line pt-3 italic text-bottle-soft">“{note}”</p>}
-      <div className="mt-4 flex items-center justify-between gap-3 text-sm">
-        <span className="text-bottle-soft">From {from}</span>
-        <span className="inline-flex items-center gap-1.5 font-semibold"><span className="size-2 rounded-full bg-marigold" />Waiting to be claimed</span>
-      </div>
-    </div>
-  );
-}
+// function TicketCard({ handle, platform, amount, note, from }: { handle: string; platform: string; amount: string; note?: string; from: string }) {
+//   return (
+//     <div className="rounded-3xl bg-white p-6 shadow-[0_28px_36px_-24px_rgb(7_42_35/0.55)]">
+//       <div className="flex items-center justify-between gap-3">
+//         <span className="font-bold">{handle}</span>
+//         <span className="rounded-full bg-mint px-3 py-0.5 text-xs font-bold">{platform}</span>
+//       </div>
+//       <p className="mt-4 font-display text-4xl font-extrabold tracking-tight">{amount}</p>
+//       {note && <p className="mt-3 border-t-2 border-dotted border-line pt-3 italic text-bottle-soft">“{note}”</p>}
+//       <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+//         <span className="text-bottle-soft">From {from}</span>
+//         <span className="inline-flex items-center gap-1.5 font-semibold"><span className="size-2 rounded-full bg-marigold" />Waiting to be claimed</span>
+//       </div>
+//     </div>
+//   );
+// }
 
 function Hero() {
 
