@@ -41,6 +41,11 @@ export type UserMinAggregateOutputType = {
   kycVerifiedAt: Date | null
   kycFullName: string | null
   createdAt: Date | null
+  isStaff: boolean | null
+  ninVerifiedAt: Date | null
+  manualReviewAt: Date | null
+  bvnHash: string | null
+  ninHash: string | null
   pinHash: string | null
   pinFailures: number | null
   pinLockedUntil: Date | null
@@ -53,6 +58,11 @@ export type UserMaxAggregateOutputType = {
   kycVerifiedAt: Date | null
   kycFullName: string | null
   createdAt: Date | null
+  isStaff: boolean | null
+  ninVerifiedAt: Date | null
+  manualReviewAt: Date | null
+  bvnHash: string | null
+  ninHash: string | null
   pinHash: string | null
   pinFailures: number | null
   pinLockedUntil: Date | null
@@ -65,6 +75,11 @@ export type UserCountAggregateOutputType = {
   kycVerifiedAt: number
   kycFullName: number
   createdAt: number
+  isStaff: number
+  ninVerifiedAt: number
+  manualReviewAt: number
+  bvnHash: number
+  ninHash: number
   pinHash: number
   pinFailures: number
   pinLockedUntil: number
@@ -87,6 +102,11 @@ export type UserMinAggregateInputType = {
   kycVerifiedAt?: true
   kycFullName?: true
   createdAt?: true
+  isStaff?: true
+  ninVerifiedAt?: true
+  manualReviewAt?: true
+  bvnHash?: true
+  ninHash?: true
   pinHash?: true
   pinFailures?: true
   pinLockedUntil?: true
@@ -99,6 +119,11 @@ export type UserMaxAggregateInputType = {
   kycVerifiedAt?: true
   kycFullName?: true
   createdAt?: true
+  isStaff?: true
+  ninVerifiedAt?: true
+  manualReviewAt?: true
+  bvnHash?: true
+  ninHash?: true
   pinHash?: true
   pinFailures?: true
   pinLockedUntil?: true
@@ -111,6 +136,11 @@ export type UserCountAggregateInputType = {
   kycVerifiedAt?: true
   kycFullName?: true
   createdAt?: true
+  isStaff?: true
+  ninVerifiedAt?: true
+  manualReviewAt?: true
+  bvnHash?: true
+  ninHash?: true
   pinHash?: true
   pinFailures?: true
   pinLockedUntil?: true
@@ -210,6 +240,11 @@ export type UserGroupByOutputType = {
   kycVerifiedAt: Date | null
   kycFullName: string | null
   createdAt: Date
+  isStaff: boolean
+  ninVerifiedAt: Date | null
+  manualReviewAt: Date | null
+  bvnHash: string | null
+  ninHash: string | null
   pinHash: string | null
   pinFailures: number
   pinLockedUntil: Date | null
@@ -245,6 +280,11 @@ export type UserWhereInput = {
   kycVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   kycFullName?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  isStaff?: Prisma.BoolFilter<"User"> | boolean
+  ninVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  manualReviewAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  bvnHash?: Prisma.StringNullableFilter<"User"> | string | null
+  ninHash?: Prisma.StringNullableFilter<"User"> | string | null
   pinHash?: Prisma.StringNullableFilter<"User"> | string | null
   pinFailures?: Prisma.IntFilter<"User"> | number
   pinLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -261,6 +301,11 @@ export type UserOrderByWithRelationInput = {
   kycVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   kycFullName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  isStaff?: Prisma.SortOrder
+  ninVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  manualReviewAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  bvnHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  ninHash?: Prisma.SortOrderInput | Prisma.SortOrder
   pinHash?: Prisma.SortOrderInput | Prisma.SortOrder
   pinFailures?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -273,6 +318,8 @@ export type UserOrderByWithRelationInput = {
 export type UserWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   email?: string
+  bvnHash?: string
+  ninHash?: string
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
@@ -280,6 +327,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   kycVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   kycFullName?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  isStaff?: Prisma.BoolFilter<"User"> | boolean
+  ninVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  manualReviewAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   pinHash?: Prisma.StringNullableFilter<"User"> | string | null
   pinFailures?: Prisma.IntFilter<"User"> | number
   pinLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -287,7 +337,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   giftsSent?: Prisma.GiftListRelationFilter
   giftBatches?: Prisma.GiftBatchListRelationFilter
   withdrawals?: Prisma.WithdrawalListRelationFilter
-}, "id" | "email">
+}, "id" | "email" | "bvnHash" | "ninHash">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -296,6 +346,11 @@ export type UserOrderByWithAggregationInput = {
   kycVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   kycFullName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  isStaff?: Prisma.SortOrder
+  ninVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  manualReviewAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  bvnHash?: Prisma.SortOrderInput | Prisma.SortOrder
+  ninHash?: Prisma.SortOrderInput | Prisma.SortOrder
   pinHash?: Prisma.SortOrderInput | Prisma.SortOrder
   pinFailures?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -316,6 +371,11 @@ export type UserScalarWhereWithAggregatesInput = {
   kycVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   kycFullName?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
+  isStaff?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  ninVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  manualReviewAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  bvnHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  ninHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   pinHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   pinFailures?: Prisma.IntWithAggregatesFilter<"User"> | number
   pinLockedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
@@ -328,6 +388,11 @@ export type UserCreateInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  isStaff?: boolean
+  ninVerifiedAt?: Date | string | null
+  manualReviewAt?: Date | string | null
+  bvnHash?: string | null
+  ninHash?: string | null
   pinHash?: string | null
   pinFailures?: number
   pinLockedUntil?: Date | string | null
@@ -344,6 +409,11 @@ export type UserUncheckedCreateInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  isStaff?: boolean
+  ninVerifiedAt?: Date | string | null
+  manualReviewAt?: Date | string | null
+  bvnHash?: string | null
+  ninHash?: string | null
   pinHash?: string | null
   pinFailures?: number
   pinLockedUntil?: Date | string | null
@@ -360,6 +430,11 @@ export type UserUpdateInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ninVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manualReviewAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bvnHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ninHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -376,6 +451,11 @@ export type UserUncheckedUpdateInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ninVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manualReviewAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bvnHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ninHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -392,6 +472,11 @@ export type UserCreateManyInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  isStaff?: boolean
+  ninVerifiedAt?: Date | string | null
+  manualReviewAt?: Date | string | null
+  bvnHash?: string | null
+  ninHash?: string | null
   pinHash?: string | null
   pinFailures?: number
   pinLockedUntil?: Date | string | null
@@ -404,6 +489,11 @@ export type UserUpdateManyMutationInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ninVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manualReviewAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bvnHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ninHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -416,6 +506,11 @@ export type UserUncheckedUpdateManyInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ninVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manualReviewAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bvnHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ninHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -428,6 +523,11 @@ export type UserCountOrderByAggregateInput = {
   kycVerifiedAt?: Prisma.SortOrder
   kycFullName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  isStaff?: Prisma.SortOrder
+  ninVerifiedAt?: Prisma.SortOrder
+  manualReviewAt?: Prisma.SortOrder
+  bvnHash?: Prisma.SortOrder
+  ninHash?: Prisma.SortOrder
   pinHash?: Prisma.SortOrder
   pinFailures?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrder
@@ -444,6 +544,11 @@ export type UserMaxOrderByAggregateInput = {
   kycVerifiedAt?: Prisma.SortOrder
   kycFullName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  isStaff?: Prisma.SortOrder
+  ninVerifiedAt?: Prisma.SortOrder
+  manualReviewAt?: Prisma.SortOrder
+  bvnHash?: Prisma.SortOrder
+  ninHash?: Prisma.SortOrder
   pinHash?: Prisma.SortOrder
   pinFailures?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrder
@@ -456,6 +561,11 @@ export type UserMinOrderByAggregateInput = {
   kycVerifiedAt?: Prisma.SortOrder
   kycFullName?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  isStaff?: Prisma.SortOrder
+  ninVerifiedAt?: Prisma.SortOrder
+  manualReviewAt?: Prisma.SortOrder
+  bvnHash?: Prisma.SortOrder
+  ninHash?: Prisma.SortOrder
   pinHash?: Prisma.SortOrder
   pinFailures?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrder
@@ -489,6 +599,10 @@ export type NullableStringFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -566,6 +680,11 @@ export type UserCreateWithoutIdentitiesInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  isStaff?: boolean
+  ninVerifiedAt?: Date | string | null
+  manualReviewAt?: Date | string | null
+  bvnHash?: string | null
+  ninHash?: string | null
   pinHash?: string | null
   pinFailures?: number
   pinLockedUntil?: Date | string | null
@@ -581,6 +700,11 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  isStaff?: boolean
+  ninVerifiedAt?: Date | string | null
+  manualReviewAt?: Date | string | null
+  bvnHash?: string | null
+  ninHash?: string | null
   pinHash?: string | null
   pinFailures?: number
   pinLockedUntil?: Date | string | null
@@ -612,6 +736,11 @@ export type UserUpdateWithoutIdentitiesInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ninVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manualReviewAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bvnHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ninHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -627,6 +756,11 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ninVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manualReviewAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bvnHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ninHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -642,6 +776,11 @@ export type UserCreateWithoutGiftsSentInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  isStaff?: boolean
+  ninVerifiedAt?: Date | string | null
+  manualReviewAt?: Date | string | null
+  bvnHash?: string | null
+  ninHash?: string | null
   pinHash?: string | null
   pinFailures?: number
   pinLockedUntil?: Date | string | null
@@ -657,6 +796,11 @@ export type UserUncheckedCreateWithoutGiftsSentInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  isStaff?: boolean
+  ninVerifiedAt?: Date | string | null
+  manualReviewAt?: Date | string | null
+  bvnHash?: string | null
+  ninHash?: string | null
   pinHash?: string | null
   pinFailures?: number
   pinLockedUntil?: Date | string | null
@@ -688,6 +832,11 @@ export type UserUpdateWithoutGiftsSentInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ninVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manualReviewAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bvnHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ninHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -703,6 +852,11 @@ export type UserUncheckedUpdateWithoutGiftsSentInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ninVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manualReviewAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bvnHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ninHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -718,6 +872,11 @@ export type UserCreateWithoutWithdrawalsInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  isStaff?: boolean
+  ninVerifiedAt?: Date | string | null
+  manualReviewAt?: Date | string | null
+  bvnHash?: string | null
+  ninHash?: string | null
   pinHash?: string | null
   pinFailures?: number
   pinLockedUntil?: Date | string | null
@@ -733,6 +892,11 @@ export type UserUncheckedCreateWithoutWithdrawalsInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  isStaff?: boolean
+  ninVerifiedAt?: Date | string | null
+  manualReviewAt?: Date | string | null
+  bvnHash?: string | null
+  ninHash?: string | null
   pinHash?: string | null
   pinFailures?: number
   pinLockedUntil?: Date | string | null
@@ -764,6 +928,11 @@ export type UserUpdateWithoutWithdrawalsInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ninVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manualReviewAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bvnHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ninHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -779,6 +948,11 @@ export type UserUncheckedUpdateWithoutWithdrawalsInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ninVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manualReviewAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bvnHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ninHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -794,6 +968,11 @@ export type UserCreateWithoutGiftBatchesInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  isStaff?: boolean
+  ninVerifiedAt?: Date | string | null
+  manualReviewAt?: Date | string | null
+  bvnHash?: string | null
+  ninHash?: string | null
   pinHash?: string | null
   pinFailures?: number
   pinLockedUntil?: Date | string | null
@@ -809,6 +988,11 @@ export type UserUncheckedCreateWithoutGiftBatchesInput = {
   kycVerifiedAt?: Date | string | null
   kycFullName?: string | null
   createdAt?: Date | string
+  isStaff?: boolean
+  ninVerifiedAt?: Date | string | null
+  manualReviewAt?: Date | string | null
+  bvnHash?: string | null
+  ninHash?: string | null
   pinHash?: string | null
   pinFailures?: number
   pinLockedUntil?: Date | string | null
@@ -840,6 +1024,11 @@ export type UserUpdateWithoutGiftBatchesInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ninVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manualReviewAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bvnHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ninHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -855,6 +1044,11 @@ export type UserUncheckedUpdateWithoutGiftBatchesInput = {
   kycVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   kycFullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isStaff?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ninVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manualReviewAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bvnHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ninHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinFailures?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -928,6 +1122,11 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   kycVerifiedAt?: boolean
   kycFullName?: boolean
   createdAt?: boolean
+  isStaff?: boolean
+  ninVerifiedAt?: boolean
+  manualReviewAt?: boolean
+  bvnHash?: boolean
+  ninHash?: boolean
   pinHash?: boolean
   pinFailures?: boolean
   pinLockedUntil?: boolean
@@ -945,6 +1144,11 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   kycVerifiedAt?: boolean
   kycFullName?: boolean
   createdAt?: boolean
+  isStaff?: boolean
+  ninVerifiedAt?: boolean
+  manualReviewAt?: boolean
+  bvnHash?: boolean
+  ninHash?: boolean
   pinHash?: boolean
   pinFailures?: boolean
   pinLockedUntil?: boolean
@@ -957,6 +1161,11 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   kycVerifiedAt?: boolean
   kycFullName?: boolean
   createdAt?: boolean
+  isStaff?: boolean
+  ninVerifiedAt?: boolean
+  manualReviewAt?: boolean
+  bvnHash?: boolean
+  ninHash?: boolean
   pinHash?: boolean
   pinFailures?: boolean
   pinLockedUntil?: boolean
@@ -969,12 +1178,17 @@ export type UserSelectScalar = {
   kycVerifiedAt?: boolean
   kycFullName?: boolean
   createdAt?: boolean
+  isStaff?: boolean
+  ninVerifiedAt?: boolean
+  manualReviewAt?: boolean
+  bvnHash?: boolean
+  ninHash?: boolean
   pinHash?: boolean
   pinFailures?: boolean
   pinLockedUntil?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "kycVerifiedAt" | "kycFullName" | "createdAt" | "pinHash" | "pinFailures" | "pinLockedUntil", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "kycVerifiedAt" | "kycFullName" | "createdAt" | "isStaff" | "ninVerifiedAt" | "manualReviewAt" | "bvnHash" | "ninHash" | "pinHash" | "pinFailures" | "pinLockedUntil", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   identities?: boolean | Prisma.User$identitiesArgs<ExtArgs>
   giftsSent?: boolean | Prisma.User$giftsSentArgs<ExtArgs>
@@ -1000,6 +1214,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     kycVerifiedAt: Date | null
     kycFullName: string | null
     createdAt: Date
+    isStaff: boolean
+    ninVerifiedAt: Date | null
+    manualReviewAt: Date | null
+    bvnHash: string | null
+    ninHash: string | null
     pinHash: string | null
     pinFailures: number
     pinLockedUntil: Date | null
@@ -1436,6 +1655,11 @@ export interface UserFieldRefs {
   readonly kycVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly kycFullName: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly isStaff: Prisma.FieldRef<"User", 'Boolean'>
+  readonly ninVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly manualReviewAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly bvnHash: Prisma.FieldRef<"User", 'String'>
+  readonly ninHash: Prisma.FieldRef<"User", 'String'>
   readonly pinHash: Prisma.FieldRef<"User", 'String'>
   readonly pinFailures: Prisma.FieldRef<"User", 'Int'>
   readonly pinLockedUntil: Prisma.FieldRef<"User", 'DateTime'>

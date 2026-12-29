@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { Db } from "../db/client.js";
 import { postCredit } from "../ledger/ledgerService.js";
 import { enforceSendLimit } from "../limits/sendLimits.js";
+import { recordGiftFlags } from "../review/recordFlags.js";
 import { GiftError } from "./giftService.js";
 import type { FundDetails, Sender } from "./giftService.js";
 import { MAX_BULK_RECIPIENTS, MAX_BULK_TOKENS, tokensToKobo } from "./money.js";
@@ -149,6 +150,12 @@ export type FundBatchResult = { applied: true; batchId: string; giftIds: string[
 // Called when the payment is confirmed. Safe to call any number of times, even at the same moment:
 // only the first call changes anything, and then every gift is credited in that one step.
 export async function fundBatch(db: Db, koraReference: string, details: FundDetails = {}): Promise<FundBatchResult> {
+  const result = await fundBatchOnce(db, koraReference, details);
+  if (result.applied) await recordGiftFlags(db, [...result.giftIds]);
+  return result;
+}
+
+async function fundBatchOnce(db: Db, koraReference: string, details: FundDetails): Promise<FundBatchResult> {
   return db.$transaction(
     async (tx) => {
       const batch = await tx.giftBatch.findUnique({

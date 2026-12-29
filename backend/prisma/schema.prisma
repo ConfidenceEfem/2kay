@@ -17,6 +17,8 @@ enum GiftStatus {
   PENDING
   FUNDED
   FAILED
+  REFUND_DUE // nobody claimed the handle in time: the money is taken off the handle and owed back to the sender
+  REFUNDED // staff sent it back
 }
 
 enum WithdrawalStatus {
@@ -31,6 +33,7 @@ enum LedgerEntryType {
   GIFT_CREDIT
   WITHDRAWAL_DEBIT
   WITHDRAWAL_REFUND
+  GIFT_REFUND
 }
 
 model User {
@@ -40,6 +43,9 @@ model User {
   kycVerifiedAt DateTime?
   kycFullName   String?
   createdAt     DateTime  @default(now())
+
+  // Staff can open the review screen. Set by hand in the database, never through the app.
+  isStaff Boolean @default(false)
 
   // Verification levels above BVN. The tier is worked out from these (see src/limits/limits.ts).
   ninVerifiedAt  DateTime? // NIN + selfie checked
@@ -68,6 +74,11 @@ model SocialIdentity {
   verifiedAt     DateTime?
   balanceKobo    Int       @default(0) // NGN, in kobo. Only the ledger service changes this.
   createdAt      DateTime  @default(now())
+
+  // A frozen handle keeps its balance but cannot withdraw. Only staff freeze and unfreeze.
+  frozenAt     DateTime?
+  frozenReason String?
+  frozenById   String?
 
   userId String?
   user   User?   @relation(fields: [userId], references: [id])
@@ -98,6 +109,8 @@ model Gift {
 
   createdAt DateTime  @default(now())
   fundedAt  DateTime?
+  refundedAt DateTime?
+  refundNote String?
 
   senderId String?
   sender   User?   @relation(fields: [senderId], references: [id])
@@ -194,6 +207,8 @@ model Campaign {
   title      String
   story      String    @default("")
   goalTokens Int?
+  // The money raised is held until this moment. Null only on fundraisers made before this rule existed.
+  endsAt     DateTime?
   closedAt   DateTime?
   createdAt  DateTime  @default(now())
 
@@ -226,4 +241,23 @@ model GiftBatch {
   gifts Gift[]
 
   @@index([senderId])
+}
+
+// Something a person at 2kay should look at. Raised by simple rules; the rules only ever flag, they never block.
+model ReviewFlag {
+  id          String    @id @default(cuid())
+  kind        String // LARGE_GIFT | RAPID_REPEAT | SELF_GIFT | LARGE_WITHDRAWAL
+  subjectType String // GIFT | WITHDRAWAL
+  subjectId   String
+  identityId  String? // the handle involved
+  detail      String // why it was flagged, in plain words
+  status      String    @default("OPEN") // OPEN | CLEARED | ACTIONED
+  note        String? // what the reviewer decided, and why
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+  resolvedById String?
+
+  // A rule flags the same thing only once, however many times we look
+  @@unique([kind, subjectType, subjectId])
+  @@index([status, createdAt])
 }

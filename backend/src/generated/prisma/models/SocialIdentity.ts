@@ -42,6 +42,9 @@ export type SocialIdentityMinAggregateOutputType = {
   verifiedAt: Date | null
   balanceKobo: number | null
   createdAt: Date | null
+  frozenAt: Date | null
+  frozenReason: string | null
+  frozenById: string | null
   userId: string | null
 }
 
@@ -53,6 +56,9 @@ export type SocialIdentityMaxAggregateOutputType = {
   verifiedAt: Date | null
   balanceKobo: number | null
   createdAt: Date | null
+  frozenAt: Date | null
+  frozenReason: string | null
+  frozenById: string | null
   userId: string | null
 }
 
@@ -64,6 +70,9 @@ export type SocialIdentityCountAggregateOutputType = {
   verifiedAt: number
   balanceKobo: number
   createdAt: number
+  frozenAt: number
+  frozenReason: number
+  frozenById: number
   userId: number
   _all: number
 }
@@ -85,6 +94,9 @@ export type SocialIdentityMinAggregateInputType = {
   verifiedAt?: true
   balanceKobo?: true
   createdAt?: true
+  frozenAt?: true
+  frozenReason?: true
+  frozenById?: true
   userId?: true
 }
 
@@ -96,6 +108,9 @@ export type SocialIdentityMaxAggregateInputType = {
   verifiedAt?: true
   balanceKobo?: true
   createdAt?: true
+  frozenAt?: true
+  frozenReason?: true
+  frozenById?: true
   userId?: true
 }
 
@@ -107,6 +122,9 @@ export type SocialIdentityCountAggregateInputType = {
   verifiedAt?: true
   balanceKobo?: true
   createdAt?: true
+  frozenAt?: true
+  frozenReason?: true
+  frozenById?: true
   userId?: true
   _all?: true
 }
@@ -205,6 +223,9 @@ export type SocialIdentityGroupByOutputType = {
   verifiedAt: Date | null
   balanceKobo: number
   createdAt: Date
+  frozenAt: Date | null
+  frozenReason: string | null
+  frozenById: string | null
   userId: string | null
   _count: SocialIdentityCountAggregateOutputType | null
   _avg: SocialIdentityAvgAggregateOutputType | null
@@ -239,6 +260,9 @@ export type SocialIdentityWhereInput = {
   verifiedAt?: Prisma.DateTimeNullableFilter<"SocialIdentity"> | Date | string | null
   balanceKobo?: Prisma.IntFilter<"SocialIdentity"> | number
   createdAt?: Prisma.DateTimeFilter<"SocialIdentity"> | Date | string
+  frozenAt?: Prisma.DateTimeNullableFilter<"SocialIdentity"> | Date | string | null
+  frozenReason?: Prisma.StringNullableFilter<"SocialIdentity"> | string | null
+  frozenById?: Prisma.StringNullableFilter<"SocialIdentity"> | string | null
   userId?: Prisma.StringNullableFilter<"SocialIdentity"> | string | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   gifts?: Prisma.GiftListRelationFilter
@@ -255,6 +279,9 @@ export type SocialIdentityOrderByWithRelationInput = {
   verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   balanceKobo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  frozenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  frozenReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  frozenById?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   gifts?: Prisma.GiftOrderByRelationAggregateInput
@@ -275,6 +302,9 @@ export type SocialIdentityWhereUniqueInput = Prisma.AtLeast<{
   verifiedAt?: Prisma.DateTimeNullableFilter<"SocialIdentity"> | Date | string | null
   balanceKobo?: Prisma.IntFilter<"SocialIdentity"> | number
   createdAt?: Prisma.DateTimeFilter<"SocialIdentity"> | Date | string
+  frozenAt?: Prisma.DateTimeNullableFilter<"SocialIdentity"> | Date | string | null
+  frozenReason?: Prisma.StringNullableFilter<"SocialIdentity"> | string | null
+  frozenById?: Prisma.StringNullableFilter<"SocialIdentity"> | string | null
   userId?: Prisma.StringNullableFilter<"SocialIdentity"> | string | null
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   gifts?: Prisma.GiftListRelationFilter
@@ -291,6 +321,9 @@ export type SocialIdentityOrderByWithAggregationInput = {
   verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   balanceKobo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  frozenAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  frozenReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  frozenById?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SocialIdentityCountOrderByAggregateInput
   _avg?: Prisma.SocialIdentityAvgOrderByAggregateInput
@@ -310,6 +343,9 @@ export type SocialIdentityScalarWhereWithAggregatesInput = {
   verifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SocialIdentity"> | Date | string | null
   balanceKobo?: Prisma.IntWithAggregatesFilter<"SocialIdentity"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SocialIdentity"> | Date | string
+  frozenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SocialIdentity"> | Date | string | null
+  frozenReason?: Prisma.StringNullableWithAggregatesFilter<"SocialIdentity"> | string | null
+  frozenById?: Prisma.StringNullableWithAggregatesFilter<"SocialIdentity"> | string | null
   userId?: Prisma.StringNullableWithAggregatesFilter<"SocialIdentity"> | string | null
 }
 
@@ -321,6 +357,9 @@ export type SocialIdentityCreateInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   user?: Prisma.UserCreateNestedOneWithoutIdentitiesInput
   gifts?: Prisma.GiftCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutIdentityInput
@@ -336,6 +375,9 @@ export type SocialIdentityUncheckedCreateInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   userId?: string | null
   gifts?: Prisma.GiftUncheckedCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutIdentityInput
@@ -351,6 +393,9 @@ export type SocialIdentityUpdateInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneWithoutIdentitiesNestedInput
   gifts?: Prisma.GiftUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutIdentityNestedInput
@@ -366,6 +411,9 @@ export type SocialIdentityUncheckedUpdateInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gifts?: Prisma.GiftUncheckedUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutIdentityNestedInput
@@ -381,6 +429,9 @@ export type SocialIdentityCreateManyInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   userId?: string | null
 }
 
@@ -392,6 +443,9 @@ export type SocialIdentityUpdateManyMutationInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SocialIdentityUncheckedUpdateManyInput = {
@@ -402,6 +456,9 @@ export type SocialIdentityUncheckedUpdateManyInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -428,6 +485,9 @@ export type SocialIdentityCountOrderByAggregateInput = {
   verifiedAt?: Prisma.SortOrder
   balanceKobo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  frozenAt?: Prisma.SortOrder
+  frozenReason?: Prisma.SortOrder
+  frozenById?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
 
@@ -443,6 +503,9 @@ export type SocialIdentityMaxOrderByAggregateInput = {
   verifiedAt?: Prisma.SortOrder
   balanceKobo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  frozenAt?: Prisma.SortOrder
+  frozenReason?: Prisma.SortOrder
+  frozenById?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
 
@@ -454,6 +517,9 @@ export type SocialIdentityMinOrderByAggregateInput = {
   verifiedAt?: Prisma.SortOrder
   balanceKobo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  frozenAt?: Prisma.SortOrder
+  frozenReason?: Prisma.SortOrder
+  frozenById?: Prisma.SortOrder
   userId?: Prisma.SortOrder
 }
 
@@ -576,6 +642,9 @@ export type SocialIdentityCreateWithoutUserInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   gifts?: Prisma.GiftCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutIdentityInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutIdentityInput
@@ -590,6 +659,9 @@ export type SocialIdentityUncheckedCreateWithoutUserInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   gifts?: Prisma.GiftUncheckedCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutIdentityInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutIdentityInput
@@ -633,6 +705,9 @@ export type SocialIdentityScalarWhereInput = {
   verifiedAt?: Prisma.DateTimeNullableFilter<"SocialIdentity"> | Date | string | null
   balanceKobo?: Prisma.IntFilter<"SocialIdentity"> | number
   createdAt?: Prisma.DateTimeFilter<"SocialIdentity"> | Date | string
+  frozenAt?: Prisma.DateTimeNullableFilter<"SocialIdentity"> | Date | string | null
+  frozenReason?: Prisma.StringNullableFilter<"SocialIdentity"> | string | null
+  frozenById?: Prisma.StringNullableFilter<"SocialIdentity"> | string | null
   userId?: Prisma.StringNullableFilter<"SocialIdentity"> | string | null
 }
 
@@ -644,6 +719,9 @@ export type SocialIdentityCreateWithoutGiftsInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   user?: Prisma.UserCreateNestedOneWithoutIdentitiesInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutIdentityInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutIdentityInput
@@ -658,6 +736,9 @@ export type SocialIdentityUncheckedCreateWithoutGiftsInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   userId?: string | null
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutIdentityInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutIdentityInput
@@ -688,6 +769,9 @@ export type SocialIdentityUpdateWithoutGiftsInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneWithoutIdentitiesNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutIdentityNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutIdentityNestedInput
@@ -702,6 +786,9 @@ export type SocialIdentityUncheckedUpdateWithoutGiftsInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutIdentityNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutIdentityNestedInput
@@ -716,6 +803,9 @@ export type SocialIdentityCreateWithoutWithdrawalsInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   user?: Prisma.UserCreateNestedOneWithoutIdentitiesInput
   gifts?: Prisma.GiftCreateNestedManyWithoutRecipientInput
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutIdentityInput
@@ -730,6 +820,9 @@ export type SocialIdentityUncheckedCreateWithoutWithdrawalsInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   userId?: string | null
   gifts?: Prisma.GiftUncheckedCreateNestedManyWithoutRecipientInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutIdentityInput
@@ -760,6 +853,9 @@ export type SocialIdentityUpdateWithoutWithdrawalsInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneWithoutIdentitiesNestedInput
   gifts?: Prisma.GiftUpdateManyWithoutRecipientNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutIdentityNestedInput
@@ -774,6 +870,9 @@ export type SocialIdentityUncheckedUpdateWithoutWithdrawalsInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gifts?: Prisma.GiftUncheckedUpdateManyWithoutRecipientNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutIdentityNestedInput
@@ -788,6 +887,9 @@ export type SocialIdentityCreateWithoutLedgerEntriesInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   user?: Prisma.UserCreateNestedOneWithoutIdentitiesInput
   gifts?: Prisma.GiftCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutIdentityInput
@@ -802,6 +904,9 @@ export type SocialIdentityUncheckedCreateWithoutLedgerEntriesInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   userId?: string | null
   gifts?: Prisma.GiftUncheckedCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutIdentityInput
@@ -832,6 +937,9 @@ export type SocialIdentityUpdateWithoutLedgerEntriesInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneWithoutIdentitiesNestedInput
   gifts?: Prisma.GiftUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutIdentityNestedInput
@@ -846,6 +954,9 @@ export type SocialIdentityUncheckedUpdateWithoutLedgerEntriesInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gifts?: Prisma.GiftUncheckedUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutIdentityNestedInput
@@ -860,6 +971,9 @@ export type SocialIdentityCreateWithoutCampaignsInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   user?: Prisma.UserCreateNestedOneWithoutIdentitiesInput
   gifts?: Prisma.GiftCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalCreateNestedManyWithoutIdentityInput
@@ -874,6 +988,9 @@ export type SocialIdentityUncheckedCreateWithoutCampaignsInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
   userId?: string | null
   gifts?: Prisma.GiftUncheckedCreateNestedManyWithoutRecipientInput
   withdrawals?: Prisma.WithdrawalUncheckedCreateNestedManyWithoutIdentityInput
@@ -904,6 +1021,9 @@ export type SocialIdentityUpdateWithoutCampaignsInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneWithoutIdentitiesNestedInput
   gifts?: Prisma.GiftUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutIdentityNestedInput
@@ -918,6 +1038,9 @@ export type SocialIdentityUncheckedUpdateWithoutCampaignsInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gifts?: Prisma.GiftUncheckedUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutIdentityNestedInput
@@ -932,6 +1055,9 @@ export type SocialIdentityCreateManyUserInput = {
   verifiedAt?: Date | string | null
   balanceKobo?: number
   createdAt?: Date | string
+  frozenAt?: Date | string | null
+  frozenReason?: string | null
+  frozenById?: string | null
 }
 
 export type SocialIdentityUpdateWithoutUserInput = {
@@ -942,6 +1068,9 @@ export type SocialIdentityUpdateWithoutUserInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gifts?: Prisma.GiftUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUpdateManyWithoutIdentityNestedInput
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutIdentityNestedInput
@@ -956,6 +1085,9 @@ export type SocialIdentityUncheckedUpdateWithoutUserInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gifts?: Prisma.GiftUncheckedUpdateManyWithoutRecipientNestedInput
   withdrawals?: Prisma.WithdrawalUncheckedUpdateManyWithoutIdentityNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutIdentityNestedInput
@@ -970,6 +1102,9 @@ export type SocialIdentityUncheckedUpdateManyWithoutUserInput = {
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   balanceKobo?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  frozenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  frozenReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frozenById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1038,6 +1173,9 @@ export type SocialIdentitySelect<ExtArgs extends runtime.Types.Extensions.Intern
   verifiedAt?: boolean
   balanceKobo?: boolean
   createdAt?: boolean
+  frozenAt?: boolean
+  frozenReason?: boolean
+  frozenById?: boolean
   userId?: boolean
   user?: boolean | Prisma.SocialIdentity$userArgs<ExtArgs>
   gifts?: boolean | Prisma.SocialIdentity$giftsArgs<ExtArgs>
@@ -1055,6 +1193,9 @@ export type SocialIdentitySelectCreateManyAndReturn<ExtArgs extends runtime.Type
   verifiedAt?: boolean
   balanceKobo?: boolean
   createdAt?: boolean
+  frozenAt?: boolean
+  frozenReason?: boolean
+  frozenById?: boolean
   userId?: boolean
   user?: boolean | Prisma.SocialIdentity$userArgs<ExtArgs>
 }, ExtArgs["result"]["socialIdentity"]>
@@ -1067,6 +1208,9 @@ export type SocialIdentitySelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   verifiedAt?: boolean
   balanceKobo?: boolean
   createdAt?: boolean
+  frozenAt?: boolean
+  frozenReason?: boolean
+  frozenById?: boolean
   userId?: boolean
   user?: boolean | Prisma.SocialIdentity$userArgs<ExtArgs>
 }, ExtArgs["result"]["socialIdentity"]>
@@ -1079,10 +1223,13 @@ export type SocialIdentitySelectScalar = {
   verifiedAt?: boolean
   balanceKobo?: boolean
   createdAt?: boolean
+  frozenAt?: boolean
+  frozenReason?: boolean
+  frozenById?: boolean
   userId?: boolean
 }
 
-export type SocialIdentityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "platform" | "username" | "platformUserId" | "verifiedAt" | "balanceKobo" | "createdAt" | "userId", ExtArgs["result"]["socialIdentity"]>
+export type SocialIdentityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "platform" | "username" | "platformUserId" | "verifiedAt" | "balanceKobo" | "createdAt" | "frozenAt" | "frozenReason" | "frozenById" | "userId", ExtArgs["result"]["socialIdentity"]>
 export type SocialIdentityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.SocialIdentity$userArgs<ExtArgs>
   gifts?: boolean | Prisma.SocialIdentity$giftsArgs<ExtArgs>
@@ -1115,6 +1262,9 @@ export type $SocialIdentityPayload<ExtArgs extends runtime.Types.Extensions.Inte
     verifiedAt: Date | null
     balanceKobo: number
     createdAt: Date
+    frozenAt: Date | null
+    frozenReason: string | null
+    frozenById: string | null
     userId: string | null
   }, ExtArgs["result"]["socialIdentity"]>
   composites: {}
@@ -1551,6 +1701,9 @@ export interface SocialIdentityFieldRefs {
   readonly verifiedAt: Prisma.FieldRef<"SocialIdentity", 'DateTime'>
   readonly balanceKobo: Prisma.FieldRef<"SocialIdentity", 'Int'>
   readonly createdAt: Prisma.FieldRef<"SocialIdentity", 'DateTime'>
+  readonly frozenAt: Prisma.FieldRef<"SocialIdentity", 'DateTime'>
+  readonly frozenReason: Prisma.FieldRef<"SocialIdentity", 'String'>
+  readonly frozenById: Prisma.FieldRef<"SocialIdentity", 'String'>
   readonly userId: Prisma.FieldRef<"SocialIdentity", 'String'>
 }
     

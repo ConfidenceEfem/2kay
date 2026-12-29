@@ -14,6 +14,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/verify/, "Verify identity"],
   [/^\/pin/, "Withdrawal PIN"],
   [/^\/withdraw/, "Withdraw"],
+  [/^\/admin/, "Review queue"],
   [/^\/fundraisers/, "Fundraisers"],
   [/^\/c\//, "Fundraiser"],
   [/^\/share/, "Gift link and QR"],

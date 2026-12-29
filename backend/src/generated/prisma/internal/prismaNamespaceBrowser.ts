@@ -59,7 +59,8 @@ export const ModelName = {
   WebhookEvent: 'WebhookEvent',
   PendingClaim: 'PendingClaim',
   Campaign: 'Campaign',
-  GiftBatch: 'GiftBatch'
+  GiftBatch: 'GiftBatch',
+  ReviewFlag: 'ReviewFlag'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -85,6 +86,11 @@ export const UserScalarFieldEnum = {
   kycVerifiedAt: 'kycVerifiedAt',
   kycFullName: 'kycFullName',
   createdAt: 'createdAt',
+  isStaff: 'isStaff',
+  ninVerifiedAt: 'ninVerifiedAt',
+  manualReviewAt: 'manualReviewAt',
+  bvnHash: 'bvnHash',
+  ninHash: 'ninHash',
   pinHash: 'pinHash',
   pinFailures: 'pinFailures',
   pinLockedUntil: 'pinLockedUntil'
@@ -101,6 +107,9 @@ export const SocialIdentityScalarFieldEnum = {
   verifiedAt: 'verifiedAt',
   balanceKobo: 'balanceKobo',
   createdAt: 'createdAt',
+  frozenAt: 'frozenAt',
+  frozenReason: 'frozenReason',
+  frozenById: 'frozenById',
   userId: 'userId'
 } as const
 
@@ -122,6 +131,8 @@ export const GiftScalarFieldEnum = {
   fxRate: 'fxRate',
   createdAt: 'createdAt',
   fundedAt: 'fundedAt',
+  refundedAt: 'refundedAt',
+  refundNote: 'refundNote',
   senderId: 'senderId',
   recipientId: 'recipientId',
   campaignId: 'campaignId',
@@ -198,6 +209,7 @@ export const CampaignScalarFieldEnum = {
   title: 'title',
   story: 'story',
   goalTokens: 'goalTokens',
+  endsAt: 'endsAt',
   closedAt: 'closedAt',
   createdAt: 'createdAt',
   identityId: 'identityId',
@@ -221,6 +233,23 @@ export const GiftBatchScalarFieldEnum = {
 } as const
 
 export type GiftBatchScalarFieldEnum = (typeof GiftBatchScalarFieldEnum)[keyof typeof GiftBatchScalarFieldEnum]
+
+
+export const ReviewFlagScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  subjectType: 'subjectType',
+  subjectId: 'subjectId',
+  identityId: 'identityId',
+  detail: 'detail',
+  status: 'status',
+  note: 'note',
+  createdAt: 'createdAt',
+  resolvedAt: 'resolvedAt',
+  resolvedById: 'resolvedById'
+} as const
+
+export type ReviewFlagScalarFieldEnum = (typeof ReviewFlagScalarFieldEnum)[keyof typeof ReviewFlagScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -14,6 +14,8 @@ const STATUS: Record<string, { label: string; tone: string }> = {
   FUNDED: { label: "Delivered", tone: "bg-mint text-bottle" },
   PENDING: { label: "Awaiting payment", tone: "bg-[#fff1c2] text-[#6b4e00]" },
   FAILED: { label: "Failed", tone: "bg-[#fbd9d3] text-[#8a1f10]" },
+  REFUND_DUE: { label: "Being refunded", tone: "bg-[#fff1c2] text-[#6b4e00]" },
+  REFUNDED: { label: "Refunded", tone: "bg-mist text-bottle" },
 };
 
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : "");

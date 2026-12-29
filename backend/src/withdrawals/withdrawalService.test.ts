@@ -159,6 +159,52 @@ describe.skipIf(!hasTestDb)("withdrawal service", () => {
       expect(await balance()).toBe(100_000);
     });
 
+    describe("money held for a running fundraiser", () => {
+      // N50,000 raised for a fundraiser that ends in 30 days, on top of the N1,000 already on the handle
+      async function runningFundraiser() {
+        const campaign = await db.campaign.create({ data: { slug: "fees-1", title: "School fees", identityId, endsAt: new Date(Date.now() + 30 * 86_400_000) } });
+        await db.$transaction((tx) => postCredit(tx, { identityId, amountKobo: 5_000_000, type: "GIFT_CREDIT", refId: "camp1", idempotencyKey: "gift:camp1:credit" }));
+        await db.gift.create({
+          data: { tokens: 500, amountKobo: 5_000_000, paymentCurrency: "NGN", recipientId: identityId, campaignId: campaign.id, status: "FUNDED", fundedAt: new Date(), senderEmail: "giver@example.com", koraReference: "ref_camp1" },
+        });
+        return campaign;
+      }
+
+      it("lets the owner withdraw only what is not held, before touching Kora", async () => {
+        await runningFundraiser();
+        const fake = kora();
+
+        const error = await withdraw(fake, { tokens: 11 }).catch((e) => e); // N1,100: more than the N1,000 that is free
+        expect(error).toMatchObject({ code: "FUNDS_LOCKED" });
+        expect(error.issues[0]).toContain("₦50,000 raised for your fundraiser \"School fees\" is held until");
+        expect(error.issues[0]).toContain("You can withdraw up to ₦1,000 now");
+        expect(fake.fetchMock).not.toHaveBeenCalled();
+
+        await expect(withdraw(kora(), { tokens: 10 })).resolves.toMatchObject({ status: "PROCESSING" });
+      });
+
+      it("keeps holding the money when the owner ends the fundraiser early", async () => {
+        const campaign = await runningFundraiser();
+        await db.campaign.update({ where: { id: campaign.id }, data: { closedAt: new Date() } });
+
+        await expect(withdraw(kora(), { tokens: 400 })).rejects.toMatchObject({ code: "FUNDS_LOCKED" });
+      });
+
+      it("releases the money once the end date has passed", async () => {
+        const campaign = await runningFundraiser();
+        await db.campaign.update({ where: { id: campaign.id }, data: { endsAt: new Date(Date.now() - 1000) } });
+
+        await expect(withdraw(kora(), { tokens: 400 })).resolves.toMatchObject({ status: "PROCESSING" }); // N40,000
+      });
+
+      it("does not hold money from fundraisers made before the end-date rule", async () => {
+        await db.campaign.create({ data: { slug: "old-1", title: "Old one", identityId } });
+        await db.$transaction((tx) => postCredit(tx, { identityId, amountKobo: 5_000_000, type: "GIFT_CREDIT", refId: "old1", idempotencyKey: "gift:old1:credit" }));
+
+        await expect(withdraw(kora(), { tokens: 400 })).resolves.toMatchObject({ status: "PROCESSING" });
+      });
+    });
+
     describe("withdrawal limits", () => {
       // Top up the balance so the limit, not the balance, is what stops the withdrawal
       const fund = (kobo: number) =>

@@ -24,7 +24,7 @@ export interface CreditPosting {
 export interface DebitPosting {
   identityId: string;
   amountKobo: number;
-  type: "WITHDRAWAL_DEBIT";
+  type: "WITHDRAWAL_DEBIT" | "GIFT_REFUND";
   refId: string;
   idempotencyKey: string;
 }

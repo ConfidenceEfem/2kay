@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { Db } from "../db/client.js";
 import { postCredit } from "../ledger/ledgerService.js";
 import { enforceSendLimit } from "../limits/sendLimits.js";
+import { recordGiftFlags } from "../review/recordFlags.js";
 import { tokensToKobo } from "./money.js";
 import { createGiftSchema } from "./schemas.js";
 
@@ -40,9 +41,9 @@ export async function createGift(db: Db, sender: Sender, input: unknown) {
   // The recipient does not need an account yet: a handle can hold a balance until they claim it
   // A gift for a fundraiser always goes to that fundraiser's handle, whatever else was sent
   const campaign = campaignSlug
-    ? await db.campaign.findUnique({ where: { slug: campaignSlug }, select: { id: true, identityId: true, closedAt: true } })
+    ? await db.campaign.findUnique({ where: { slug: campaignSlug }, select: { id: true, identityId: true, closedAt: true, endsAt: true } })
     : null;
-  if (campaignSlug && (!campaign || campaign.closedAt)) {
+  if (campaignSlug && (!campaign || campaign.closedAt || (campaign.endsAt && campaign.endsAt <= new Date()))) {
     throw new GiftError("INVALID_INPUT", ["This fundraiser has ended or doesn't exist"]);
   }
 
@@ -95,6 +96,12 @@ export type FundResult =
 // Called when a payment is confirmed. Safe to call any number of times, even at the same moment:
 // only the first call changes anything.
 export async function fundGift(db: Db, koraReference: string, details: FundDetails = {}): Promise<FundResult> {
+  const result = await fundGiftOnce(db, koraReference, details);
+  if (result.applied) await recordGiftFlags(db, [result.giftId]); // after the payment is safe, and never able to undo it
+  return result;
+}
+
+async function fundGiftOnce(db: Db, koraReference: string, details: FundDetails): Promise<FundResult> {
   return db.$transaction(async (tx) => {
     const gift = await tx.gift.findUnique({ where: { koraReference } });
     if (!gift) throw new GiftError("GIFT_NOT_FOUND");

@@ -405,7 +405,8 @@ export const ModelName = {
   WebhookEvent: 'WebhookEvent',
   PendingClaim: 'PendingClaim',
   Campaign: 'Campaign',
-  GiftBatch: 'GiftBatch'
+  GiftBatch: 'GiftBatch',
+  ReviewFlag: 'ReviewFlag'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -421,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "socialIdentity" | "gift" | "withdrawal" | "ledgerEntry" | "webhookEvent" | "pendingClaim" | "campaign" | "giftBatch"
+    modelProps: "user" | "socialIdentity" | "gift" | "withdrawal" | "ledgerEntry" | "webhookEvent" | "pendingClaim" | "campaign" | "giftBatch" | "reviewFlag"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1091,6 +1092,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ReviewFlag: {
+      payload: Prisma.$ReviewFlagPayload<ExtArgs>
+      fields: Prisma.ReviewFlagFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReviewFlagFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewFlagPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReviewFlagFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewFlagPayload>
+        }
+        findFirst: {
+          args: Prisma.ReviewFlagFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewFlagPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReviewFlagFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewFlagPayload>
+        }
+        findMany: {
+          args: Prisma.ReviewFlagFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewFlagPayload>[]
+        }
+        create: {
+          args: Prisma.ReviewFlagCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewFlagPayload>
+        }
+        createMany: {
+          args: Prisma.ReviewFlagCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReviewFlagCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewFlagPayload>[]
+        }
+        delete: {
+          args: Prisma.ReviewFlagDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewFlagPayload>
+        }
+        update: {
+          args: Prisma.ReviewFlagUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewFlagPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReviewFlagDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReviewFlagUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReviewFlagUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewFlagPayload>[]
+        }
+        upsert: {
+          args: Prisma.ReviewFlagUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewFlagPayload>
+        }
+        aggregate: {
+          args: Prisma.ReviewFlagAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReviewFlag>
+        }
+        groupBy: {
+          args: Prisma.ReviewFlagGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReviewFlagGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReviewFlagCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReviewFlagCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1137,6 +1212,11 @@ export const UserScalarFieldEnum = {
   kycVerifiedAt: 'kycVerifiedAt',
   kycFullName: 'kycFullName',
   createdAt: 'createdAt',
+  isStaff: 'isStaff',
+  ninVerifiedAt: 'ninVerifiedAt',
+  manualReviewAt: 'manualReviewAt',
+  bvnHash: 'bvnHash',
+  ninHash: 'ninHash',
   pinHash: 'pinHash',
   pinFailures: 'pinFailures',
   pinLockedUntil: 'pinLockedUntil'
@@ -1153,6 +1233,9 @@ export const SocialIdentityScalarFieldEnum = {
   verifiedAt: 'verifiedAt',
   balanceKobo: 'balanceKobo',
   createdAt: 'createdAt',
+  frozenAt: 'frozenAt',
+  frozenReason: 'frozenReason',
+  frozenById: 'frozenById',
   userId: 'userId'
 } as const
 
@@ -1174,6 +1257,8 @@ export const GiftScalarFieldEnum = {
   fxRate: 'fxRate',
   createdAt: 'createdAt',
   fundedAt: 'fundedAt',
+  refundedAt: 'refundedAt',
+  refundNote: 'refundNote',
   senderId: 'senderId',
   recipientId: 'recipientId',
   campaignId: 'campaignId',
@@ -1250,6 +1335,7 @@ export const CampaignScalarFieldEnum = {
   title: 'title',
   story: 'story',
   goalTokens: 'goalTokens',
+  endsAt: 'endsAt',
   closedAt: 'closedAt',
   createdAt: 'createdAt',
   identityId: 'identityId',
@@ -1273,6 +1359,23 @@ export const GiftBatchScalarFieldEnum = {
 } as const
 
 export type GiftBatchScalarFieldEnum = (typeof GiftBatchScalarFieldEnum)[keyof typeof GiftBatchScalarFieldEnum]
+
+
+export const ReviewFlagScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  subjectType: 'subjectType',
+  subjectId: 'subjectId',
+  identityId: 'identityId',
+  detail: 'detail',
+  status: 'status',
+  note: 'note',
+  createdAt: 'createdAt',
+  resolvedAt: 'resolvedAt',
+  resolvedById: 'resolvedById'
+} as const
+
+export type ReviewFlagScalarFieldEnum = (typeof ReviewFlagScalarFieldEnum)[keyof typeof ReviewFlagScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1334,6 +1437,13 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'Int'
  */
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -1358,13 +1468,6 @@ export type EnumPlatformFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
  * Reference to a field of type 'Platform[]'
  */
 export type ListEnumPlatformFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Platform[]'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -1583,6 +1686,7 @@ export type GlobalOmitConfig = {
   pendingClaim?: Prisma.PendingClaimOmit
   campaign?: Prisma.CampaignOmit
   giftBatch?: Prisma.GiftBatchOmit
+  reviewFlag?: Prisma.ReviewFlagOmit
 }
 
 /* Types for Logging */

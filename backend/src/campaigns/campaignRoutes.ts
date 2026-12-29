@@ -15,7 +15,26 @@ const createSchema = z.object({
   title: z.string().trim().min(3, "Give your fundraiser a title of at least 3 characters").max(80, "The title can be at most 80 characters"),
   story: z.string().trim().max(1000, "The story can be at most 1000 characters").default(""),
   goalTokens: z.number().int().min(1).max(100_000, "The goal is too large").optional(),
+  // The last day people can give, as YYYY-MM-DD. The raised money can be withdrawn after the end of that day.
+  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose an end date"),
 });
+
+export const MAX_CAMPAIGN_DAYS = 90;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// A date means the end of that day in Nigeria (UTC+1, which has no daylight saving)
+export function endOfDay(date: string): Date {
+  return new Date(`${date}T23:59:59.999+01:00`);
+}
+
+export function validateEndDate(date: string, now: Date = new Date()): string | null {
+  const endsAt = endOfDay(date);
+  if (Number.isNaN(endsAt.getTime())) return "Choose a valid end date";
+  const todayInNigeria = new Date(now.getTime() + 60 * 60 * 1000).toISOString().slice(0, 10); // UTC+1
+  if (date <= todayInNigeria) return "The end date must be at least tomorrow";
+  if (endsAt.getTime() > now.getTime() + MAX_CAMPAIGN_DAYS * DAY_MS) return `A fundraiser can run for at most ${MAX_CAMPAIGN_DAYS} days`;
+  return null;
+}
 
 // "My final-year school fees" -> "my-final-year-school-fees-3fa9c1d2"
 export function makeSlug(title: string): string {
@@ -44,7 +63,13 @@ export function createCampaignRouter({ db, jwt }: CampaignRouterDeps): Router {
         return;
       }
 
-      const { identityId, title, story, goalTokens } = parsed.data;
+      const { identityId, title, story, goalTokens, endDate } = parsed.data;
+      const dateProblem = validateEndDate(endDate);
+      if (dateProblem) {
+        res.status(400).json({ error: { code: "INVALID_INPUT", message: "Please check the details you entered", issues: [dateProblem] } });
+        return;
+      }
+
       const identity = await db.socialIdentity.findUnique({ where: { id: identityId }, select: { userId: true } });
       if (!identity || identity.userId !== getUserId(res)) {
         res.status(403).json({ error: { code: "NOT_YOUR_HANDLE", message: "You can only raise money for a handle you've claimed" } });
@@ -52,8 +77,8 @@ export function createCampaignRouter({ db, jwt }: CampaignRouterDeps): Router {
       }
 
       const campaign = await db.campaign.create({
-        data: { slug: makeSlug(title), title, story, goalTokens, identityId },
-        select: { id: true, slug: true, title: true },
+        data: { slug: makeSlug(title), title, story, goalTokens, identityId, endsAt: endOfDay(endDate) },
+        select: { id: true, slug: true, title: true, endsAt: true },
       });
       res.status(201).json({ campaign });
     } catch (error) {
@@ -67,7 +92,7 @@ export function createCampaignRouter({ db, jwt }: CampaignRouterDeps): Router {
       const campaigns = await db.campaign.findMany({
         where: { identity: { userId: getUserId(res) } },
         orderBy: { createdAt: "desc" },
-        select: { id: true, slug: true, title: true, goalTokens: true, closedAt: true },
+        select: { id: true, slug: true, title: true, goalTokens: true, closedAt: true, endsAt: true },
       });
 
       const totals = await db.gift.groupBy({
@@ -78,7 +103,11 @@ export function createCampaignRouter({ db, jwt }: CampaignRouterDeps): Router {
       const raised = new Map(totals.map((t) => [t.campaignId, t._sum.tokens ?? 0]));
 
       res.json({
-        campaigns: campaigns.map(({ closedAt, ...c }) => ({ ...c, closed: closedAt !== null, raisedTokens: raised.get(c.id) ?? 0 })),
+        campaigns: campaigns.map(({ closedAt, ...c }) => ({
+          ...c,
+          closed: closedAt !== null || (c.endsAt !== null && c.endsAt <= new Date()), // closed by the owner, or the end date has passed
+          raisedTokens: raised.get(c.id) ?? 0,
+        })),
       });
     } catch (error) {
       next(error);
@@ -113,6 +142,7 @@ export function createCampaignRouter({ db, jwt }: CampaignRouterDeps): Router {
           story: true,
           goalTokens: true,
           closedAt: true,
+          endsAt: true,
           identity: { select: { platform: true, username: true } },
         },
       });
@@ -137,7 +167,8 @@ export function createCampaignRouter({ db, jwt }: CampaignRouterDeps): Router {
           title: campaign.title,
           story: campaign.story,
           goalTokens: campaign.goalTokens,
-          closed: campaign.closedAt !== null,
+          closed: campaign.closedAt !== null || (campaign.endsAt !== null && campaign.endsAt <= new Date()),
+          endsAt: campaign.endsAt,
           raisedTokens: totals._sum.tokens ?? 0,
           supporterCount: totals._count,
           handle: campaign.identity,

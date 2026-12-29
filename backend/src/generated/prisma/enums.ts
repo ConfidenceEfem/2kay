@@ -21,7 +21,9 @@ export type Platform = (typeof Platform)[keyof typeof Platform]
 export const GiftStatus = {
   PENDING: 'PENDING',
   FUNDED: 'FUNDED',
-  FAILED: 'FAILED'
+  FAILED: 'FAILED',
+  REFUND_DUE: 'REFUND_DUE',
+  REFUNDED: 'REFUNDED'
 } as const
 
 export type GiftStatus = (typeof GiftStatus)[keyof typeof GiftStatus]
@@ -41,7 +43,8 @@ export type WithdrawalStatus = (typeof WithdrawalStatus)[keyof typeof Withdrawal
 export const LedgerEntryType = {
   GIFT_CREDIT: 'GIFT_CREDIT',
   WITHDRAWAL_DEBIT: 'WITHDRAWAL_DEBIT',
-  WITHDRAWAL_REFUND: 'WITHDRAWAL_REFUND'
+  WITHDRAWAL_REFUND: 'WITHDRAWAL_REFUND',
+  GIFT_REFUND: 'GIFT_REFUND'
 } as const
 
 export type LedgerEntryType = (typeof LedgerEntryType)[keyof typeof LedgerEntryType]

@@ -5,7 +5,7 @@ import { NAIRA_PER_TOKEN, formatNaira } from "../lib/money";
 import Button, { ButtonLink } from "../components/Button";
 import PageHeading from "../components/PageHeading";
 
-interface Item { id: string; slug: string; title: string; goalTokens: number | null; raisedTokens: number; closed: boolean }
+interface Item { id: string; slug: string; title: string; goalTokens: number | null; raisedTokens: number; closed: boolean; endsAt: string | null }
 
 export default function Fundraisers() {
   const [items, setItems] = useState<Item[] | null>(null);
@@ -57,6 +57,12 @@ export default function Fundraisers() {
                   <h2 className="text-2xl font-extrabold leading-tight">{c.title}</h2>
                   <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${c.closed ? "bg-[#ededed] text-[#444]" : "bg-mint"}`}>{c.closed ? "Ended" : "Active"}</span>
                 </div>
+                {c.endsAt && (
+                  <p className="mt-2 text-sm text-bottle-soft">
+                    {c.closed ? "Ended" : "Ends"} {new Date(c.endsAt).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" })}
+                    {!c.closed && ". You can withdraw the money after that."}
+                  </p>
+                )}
                 <p className="mt-5 flex items-baseline justify-between gap-3">
                   <strong className="font-display text-2xl font-extrabold tracking-tight">{formatNaira(raised)}</strong>
                   <span className="text-bottle-soft">{goal ? `of ${formatNaira(goal)}` : "raised"}</span>

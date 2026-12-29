@@ -25,6 +25,8 @@ const ERRORS: Record<WithdrawalErrorCode, { status: number; message: string }> =
   INVALID_INPUT: { status: 400, message: "Please check the details you entered" },
   KYC_REQUIRED: { status: 403, message: "Please verify your identity before withdrawing" },
   LIMIT_EXCEEDED: { status: 403, message: "This is above your withdrawal limit" },
+  IDENTITY_FROZEN: { status: 403, message: "Withdrawals from this handle are on hold. Please contact support." },
+  FUNDS_LOCKED: { status: 403, message: "Fundraiser money is held until the fundraiser ends" },
   IDENTITY_NOT_FOUND: { status: 404, message: "That account was not found" },
   ACCOUNT_NOT_FOUND: { status: 422, message: "We couldn't find that bank account" },
   NAME_MISMATCH: { status: 422, message: "The bank account name must match your verified name" },

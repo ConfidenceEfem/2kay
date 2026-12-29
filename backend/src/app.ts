@@ -17,6 +17,7 @@ import { createKoraWebhookRouter } from "./webhooks/koraWebhookRoute.js";
 import { createWithdrawalRouter } from "./withdrawals/withdrawalRoutes.js";
 import { createGiftNotifier } from "./email/giftEmails.js";
 import type { Mailer } from "./email/mailer.js";
+import { createAdminRouter } from "./admin/adminRoutes.js";
 import { createCampaignRouter } from "./campaigns/campaignRoutes.js";
 import { createPinRouter } from "./pin/pinRoutes.js";
 import { createBatchNotifier } from "./email/batchEmails.js"
@@ -35,10 +36,11 @@ export interface AppOptions {
   trustProxy?: number;
   mailer?: Mailer;
   requirePin?: boolean;
+  identityHashSecret?: string; // key for the BVN/NIN fingerprints
 }
 
 export function createApp(options: AppOptions = {}) {
-  const { db, jwt, kora, koraSecretKey, frontendUrl, backendUrl, telegramBotToken, claimProviders, rateLimits, trustProxy,requirePin, mailer } =
+  const { db, jwt, kora, koraSecretKey, frontendUrl, backendUrl, telegramBotToken, claimProviders, rateLimits, trustProxy,requirePin, mailer, identityHashSecret } =
     options;
 
       const onGiftFunded = db && mailer && frontendUrl ? createGiftNotifier({ db, mailer, frontendUrl }) : undefined;
@@ -49,6 +51,8 @@ export function createApp(options: AppOptions = {}) {
   app.disable("x-powered-by");
   if (trustProxy !== undefined) app.set("trust proxy", trustProxy);
   app.use(cors({ origin: frontendUrl }));
+  // A selfie is a photo: this one route may carry a larger body than the usual 100 KB
+  app.use("/kyc/nin", express.json({ limit: "3mb" }));
   app.use(express.json());
 
   if (rateLimits) {
@@ -70,6 +74,7 @@ export function createApp(options: AppOptions = {}) {
       if (kora) {
         // Login runs first, so strangers cannot use up a real person's allowance
         app.post("/kyc/bvn", requireAuth(jwt.secret), limitByUser(rateLimits.bvn));
+        app.post("/kyc/nin", requireAuth(jwt.secret), limitByUser(rateLimits.bvn));
         app.post("/withdrawals", requireAuth(jwt.secret), limitByUser(rateLimits.withdrawal));
       }
     }
@@ -83,6 +88,7 @@ export function createApp(options: AppOptions = {}) {
     app.use("/auth", createAuthRouter({ db, jwt, bcryptCost: options.bcryptCost }));
     app.use("/identities", createIdentityRouter({ db, jwt, telegramBotToken, frontendUrl, claimProviders }));
     app.use("/campaigns", createCampaignRouter({ db, jwt }));
+    app.use("/admin", createAdminRouter({ db, jwt }));
     app.use("/pin", createPinRouter({ db, jwt, bcryptCost: options.bcryptCost }));
   }
 
@@ -91,7 +97,7 @@ export function createApp(options: AppOptions = {}) {
   }
 
   if (db && jwt && kora) {
-    app.use("/kyc", createKycRouter({ db, kora, jwt }));
+    app.use("/kyc", createKycRouter({ db, kora, jwt, identityHashSecret }));
   }
 
   if (jwt && kora) {

@@ -24,20 +24,8 @@ export function sendLimitMessage(result: Extract<LimitCheck, { ok: false }>, has
   return `You can send up to ${naira(result.limitKobo)} in 30 days, and ${naira(result.remainingKobo)} is left.${how}`;
 }
 
-// Throws LIMIT_EXCEEDED if this payment would pass the sender's cap.
-// Logged in, the account's tier decides. A guest is always the lowest tier, counted by email address.
-export async function enforceSendLimit(
-  db: LimitDb,
-  sender: { id: string | null; email: string },
-  giftsKobo: number | number[],
-  now: Date = new Date()
-): Promise<void> {
-  const gifts = Array.isArray(giftsKobo) ? giftsKobo : [giftsKobo];
-  const amountKobo = gifts.reduce((a, b) => a + b, 0);
-  const user = sender.id
-    ? await db.user.findUnique({ where: { id: sender.id }, select: { kycVerifiedAt: true, ninVerifiedAt: true, manualReviewAt: true } })
-    : null;
-
+// What a sender has paid (or just started paying) in the last 30 days, by account or by email address
+export async function sentInWindow(db: Pick<Tx, "gift">, sender: { id: string | null; email: string }, now: Date = new Date()): Promise<number> {
   const who = [{ senderEmail: { equals: sender.email, mode: "insensitive" as const } }, ...(sender.id ? [{ senderId: sender.id }] : [])];
   const { _sum } = await db.gift.aggregate({
     where: {
@@ -54,7 +42,25 @@ export async function enforceSendLimit(
     },
     _sum: { amountKobo: true },
   });
+  return _sum.amountKobo ?? 0;
+}
 
-  const result = checkSend({ tier: tierOf(user), amountKobo, largestGiftKobo: Math.max(...gifts), sentLast30dKobo: _sum.amountKobo ?? 0 });
+// Throws LIMIT_EXCEEDED if this payment would pass the sender's cap.
+// Logged in, the account's tier decides. A guest is always the lowest tier, counted by email address.
+export async function enforceSendLimit(
+  db: LimitDb,
+  sender: { id: string | null; email: string },
+  giftsKobo: number | number[],
+  now: Date = new Date()
+): Promise<void> {
+  const gifts = Array.isArray(giftsKobo) ? giftsKobo : [giftsKobo];
+  const amountKobo = gifts.reduce((a, b) => a + b, 0);
+  const user = sender.id
+    ? await db.user.findUnique({ where: { id: sender.id }, select: { kycVerifiedAt: true, ninVerifiedAt: true, manualReviewAt: true } })
+    : null;
+
+  const sentLast30dKobo = await sentInWindow(db, sender, now);
+
+  const result = checkSend({ tier: tierOf(user), amountKobo, largestGiftKobo: Math.max(...gifts), sentLast30dKobo });
   if (!result.ok) throw new GiftError("LIMIT_EXCEEDED", [sendLimitMessage(result, Boolean(sender.id))]);
 }

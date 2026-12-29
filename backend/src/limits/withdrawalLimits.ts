@@ -28,18 +28,23 @@ export function limitMessage(result: Extract<LimitCheck, { ok: false }>): string
   }
 }
 
+// How much a person has withdrawn in the last `ms` milliseconds, counted the same way the limit counts it
+export async function withdrawnSince(db: Pick<Tx, "withdrawal">, userId: string, ms: number, now: Date = new Date()): Promise<number> {
+  const { _sum } = await db.withdrawal.aggregate({
+    where: { userId, status: { in: [...COUNTED] }, createdAt: { gte: new Date(now.getTime() - ms) } },
+    _sum: { amountKobo: true },
+  });
+  return _sum.amountKobo ?? 0;
+}
+export const WITHDRAW_DAY_MS = DAY_MS;
+export const WITHDRAW_WINDOW_MS = WINDOW_MS;
+
 // Throws LIMIT_EXCEEDED if this withdrawal would pass the person's cap.
 export async function enforceWithdrawalLimit(db: LimitDb, userId: string, amountKobo: number, now: Date = new Date()): Promise<void> {
   const user = await db.user.findUnique({ where: { id: userId }, select: { kycVerifiedAt: true, ninVerifiedAt: true, manualReviewAt: true } });
   const tier = tierOf(user);
 
-  const sumSince = async (ms: number) => {
-    const { _sum } = await db.withdrawal.aggregate({
-      where: { userId, status: { in: [...COUNTED] }, createdAt: { gte: new Date(now.getTime() - ms) } },
-      _sum: { amountKobo: true },
-    });
-    return _sum.amountKobo ?? 0;
-  };
+  const sumSince = (ms: number) => withdrawnSince(db, userId, ms, now);
 
   const result = checkWithdraw({
     tier,

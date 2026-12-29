@@ -14,6 +14,7 @@ interface CampaignData {
   story: string;
   goalTokens: number | null;
   closed: boolean;
+  endsAt: string | null;
   raisedTokens: number;
   supporterCount: number;
   handle: { platform: Platform; username: string };
@@ -71,7 +72,11 @@ export default function Campaign() {
               <div className="h-full rounded-full bg-pay" style={{ width: `${percent}%` }} />
             </div>
           )}
-          <p className="mt-3 text-bottle-soft">{campaign.supporterCount} {campaign.supporterCount === 1 ? "gift" : "gifts"}</p>
+          <p className="mt-3 text-bottle-soft">
+            {campaign.supporterCount} {campaign.supporterCount === 1 ? "gift" : "gifts"}
+            {campaign.endsAt && ` · ${campaign.closed ? "Ended" : "Ends"} ${new Date(campaign.endsAt).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" })}`}
+          </p>
+          {campaign.endsAt && !campaign.closed && <p className="mt-2 text-sm text-bottle-soft">The money raised stays untouched until this date.</p>}
         </div>
 
         {campaign.story && (

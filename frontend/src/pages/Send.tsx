@@ -143,7 +143,7 @@ export default function Send() {
         </div>
         <div className="mt-4 rounded-[1.75rem] bg-night p-6 text-white">
           <h2 className="text-lg font-extrabold">What happens next</h2>
-          <p className="mt-2 text-white/75">You pay by card through Kora. The gift waits on the handle until its owner logs in to claim it. You get a receipt by email.</p>
+          <p className="mt-2 text-white/75">You pay by card through Kora. The gift waits on the handle until its owner logs in to claim it. If nobody claims it within 30 days, it is refunded to you. You get a receipt by email.</p>
         </div>
       </aside>
     </section>

@@ -5,7 +5,7 @@ import { signToken } from "../auth/token.js";
 import type { Db } from "../db/client.js";
 import { createGift, GiftError } from "../gifts/giftService.js";
 import { createTestDb, hasTestDb, resetDb } from "../test/db.js";
-import { makeSlug } from "./campaignRoutes.js";
+import { endOfDay, makeSlug, validateEndDate } from "./campaignRoutes.js";
 
 const jwt = { secret: "s".repeat(32), expiresInSeconds: 60 };
 
@@ -14,6 +14,27 @@ describe("makeSlug", () => {
     expect(makeSlug("My final-year School Fees!")).toMatch(/^my-final-year-school-fees-[0-9a-f]{8}$/);
     expect(makeSlug("!!!")).toMatch(/^fundraiser-[0-9a-f]{8}$/);
     expect(makeSlug("same title")).not.toBe(makeSlug("same title"));
+  });
+});
+
+// A date string like 2027-01-10, some days from now, in Nigerian time
+const inDays = (n: number) => new Date(Date.now() + n * 86_400_000 + 3_600_000).toISOString().slice(0, 10);
+
+describe("fundraiser end dates", () => {
+  const now = new Date("2027-01-01T10:00:00Z");
+
+  it("means the end of that day in Nigeria", () => {
+    expect(endOfDay("2027-01-10").toISOString()).toBe("2027-01-10T22:59:59.999Z");
+  });
+  it("accepts tomorrow up to 90 days ahead", () => {
+    expect(validateEndDate("2027-01-02", now)).toBeNull();
+    expect(validateEndDate("2027-03-30", now)).toBeNull();
+  });
+  it("refuses today, the past, and more than 90 days ahead", () => {
+    expect(validateEndDate("2027-01-01", now)).toMatch(/at least tomorrow/);
+    expect(validateEndDate("2026-12-01", now)).toMatch(/at least tomorrow/);
+    expect(validateEndDate("2027-04-05", now)).toMatch(/at most 90 days/);
+    expect(validateEndDate("2027-13-45", now)).toMatch(/valid end date/);
   });
 });
 
@@ -44,7 +65,7 @@ describe.skipIf(!hasTestDb)("fundraisers", () => {
   const as = (user: { id: string }, req: request.Test) => req.set("Authorization", `Bearer ${signToken(user.id, jwt)}`);
 
   const create = (user: { id: string }, body: object) => as(user, request(app()).post("/campaigns").send(body));
-  const valid = () => ({ identityId, title: "School fees", story: "Help me finish", goalTokens: 100 });
+  const valid = () => ({ identityId, title: "School fees", story: "Help me finish", goalTokens: 100, endDate: inDays(30) });
 
   async function fundedGift(campaignId: string, extra: object) {
     return db.gift.create({
@@ -64,6 +85,20 @@ describe.skipIf(!hasTestDb)("fundraisers", () => {
     expect((await create(owner, { ...valid(), identityId: unclaimedId })).status).toBe(403);
     expect((await request(app()).post("/campaigns").send(valid())).status).toBe(401);
     expect((await create(owner, { ...valid(), title: "x" })).status).toBe(400);
+  });
+
+  it("needs an end date, and keeps it", async () => {
+    const { endDate: _omit, ...without } = valid();
+    const missing = await create(owner, without);
+    expect(missing.status).toBe(400);
+
+    const past = await create(owner, { ...valid(), endDate: "2020-01-01" });
+    expect(past.body.error.issues[0]).toMatch(/at least tomorrow/);
+
+    const ok = await create(owner, valid());
+    expect(ok.status).toBe(201);
+    const stored = await db.campaign.findUniqueOrThrow({ where: { slug: ok.body.campaign.slug } });
+    expect(stored.endsAt?.toISOString()).toBe(endOfDay(valid().endDate).toISOString());
   });
 
   it("shows a public page with totals from paid gifts only, never emails, and hides anonymous givers", async () => {
@@ -105,6 +140,19 @@ describe.skipIf(!hasTestDb)("fundraisers", () => {
     expect((await as(other, request(app()).post(`/campaigns/${id}/close`))).status).toBe(404);
     expect((await as(owner, request(app()).post(`/campaigns/${id}/close`))).status).toBe(200);
 
+    await expect(
+      createGift(db, { id: null, email: "giver@example.com" }, { platform: "X", username: "ada", tokens: 5, paymentCurrency: "NGN", campaignSlug: slug })
+    ).rejects.toBeInstanceOf(GiftError);
+  });
+
+  it("counts a fundraiser as ended once its date passes, and takes no more gifts", async () => {
+    const { slug } = (await create(owner, valid())).body.campaign;
+    expect((await request(app()).get(`/campaigns/${slug}`)).body.campaign).toMatchObject({ closed: false });
+
+    await db.campaign.update({ where: { slug }, data: { endsAt: new Date(Date.now() - 1000) } });
+
+    const page = await request(app()).get(`/campaigns/${slug}`);
+    expect(page.body.campaign.closed).toBe(true);
     await expect(
       createGift(db, { id: null, email: "giver@example.com" }, { platform: "X", username: "ada", tokens: 5, paymentCurrency: "NGN", campaignSlug: slug })
     ).rejects.toBeInstanceOf(GiftError);

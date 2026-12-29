@@ -12,7 +12,7 @@ export function createTestDb(): Db {
 // Empties every table so each test starts clean
 export async function resetDb(db: Db): Promise<void> {
   await db.$executeRawUnsafe(
-    'TRUNCATE TABLE "LedgerEntry","Withdrawal","Gift","WebhookEvent","SocialIdentity","User" RESTART IDENTITY CASCADE'
+    'TRUNCATE TABLE "ReviewFlag","LedgerEntry","Withdrawal","Gift","WebhookEvent","SocialIdentity","User" RESTART IDENTITY CASCADE'
   );
 }
 

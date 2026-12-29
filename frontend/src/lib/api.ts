@@ -1,4 +1,4 @@
-const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:4000";
+export const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:4000";
 
 // Carries what a page needs to show a good message: readable text, and a code to branch on
 export class ApiError extends Error {

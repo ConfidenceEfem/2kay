@@ -40,6 +40,7 @@ export type CampaignMinAggregateOutputType = {
   title: string | null
   story: string | null
   goalTokens: number | null
+  endsAt: Date | null
   closedAt: Date | null
   createdAt: Date | null
   identityId: string | null
@@ -52,6 +53,7 @@ export type CampaignMaxAggregateOutputType = {
   title: string | null
   story: string | null
   goalTokens: number | null
+  endsAt: Date | null
   closedAt: Date | null
   createdAt: Date | null
   identityId: string | null
@@ -64,6 +66,7 @@ export type CampaignCountAggregateOutputType = {
   title: number
   story: number
   goalTokens: number
+  endsAt: number
   closedAt: number
   createdAt: number
   identityId: number
@@ -86,6 +89,7 @@ export type CampaignMinAggregateInputType = {
   title?: true
   story?: true
   goalTokens?: true
+  endsAt?: true
   closedAt?: true
   createdAt?: true
   identityId?: true
@@ -98,6 +102,7 @@ export type CampaignMaxAggregateInputType = {
   title?: true
   story?: true
   goalTokens?: true
+  endsAt?: true
   closedAt?: true
   createdAt?: true
   identityId?: true
@@ -110,6 +115,7 @@ export type CampaignCountAggregateInputType = {
   title?: true
   story?: true
   goalTokens?: true
+  endsAt?: true
   closedAt?: true
   createdAt?: true
   identityId?: true
@@ -209,6 +215,7 @@ export type CampaignGroupByOutputType = {
   title: string
   story: string
   goalTokens: number | null
+  endsAt: Date | null
   closedAt: Date | null
   createdAt: Date
   identityId: string
@@ -244,6 +251,7 @@ export type CampaignWhereInput = {
   title?: Prisma.StringFilter<"Campaign"> | string
   story?: Prisma.StringFilter<"Campaign"> | string
   goalTokens?: Prisma.IntNullableFilter<"Campaign"> | number | null
+  endsAt?: Prisma.DateTimeNullableFilter<"Campaign"> | Date | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Campaign"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
   identityId?: Prisma.StringFilter<"Campaign"> | string
@@ -259,6 +267,7 @@ export type CampaignOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   story?: Prisma.SortOrder
   goalTokens?: Prisma.SortOrderInput | Prisma.SortOrder
+  endsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   identityId?: Prisma.SortOrder
@@ -277,6 +286,7 @@ export type CampaignWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"Campaign"> | string
   story?: Prisma.StringFilter<"Campaign"> | string
   goalTokens?: Prisma.IntNullableFilter<"Campaign"> | number | null
+  endsAt?: Prisma.DateTimeNullableFilter<"Campaign"> | Date | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Campaign"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
   identityId?: Prisma.StringFilter<"Campaign"> | string
@@ -292,6 +302,7 @@ export type CampaignOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   story?: Prisma.SortOrder
   goalTokens?: Prisma.SortOrderInput | Prisma.SortOrder
+  endsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   identityId?: Prisma.SortOrder
@@ -312,6 +323,7 @@ export type CampaignScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Campaign"> | string
   story?: Prisma.StringWithAggregatesFilter<"Campaign"> | string
   goalTokens?: Prisma.IntNullableWithAggregatesFilter<"Campaign"> | number | null
+  endsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Campaign"> | Date | string | null
   closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Campaign"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Campaign"> | Date | string
   identityId?: Prisma.StringWithAggregatesFilter<"Campaign"> | string
@@ -324,6 +336,7 @@ export type CampaignCreateInput = {
   title: string
   story?: string
   goalTokens?: number | null
+  endsAt?: Date | string | null
   closedAt?: Date | string | null
   createdAt?: Date | string
   identity: Prisma.SocialIdentityCreateNestedOneWithoutCampaignsInput
@@ -337,6 +350,7 @@ export type CampaignUncheckedCreateInput = {
   title: string
   story?: string
   goalTokens?: number | null
+  endsAt?: Date | string | null
   closedAt?: Date | string | null
   createdAt?: Date | string
   identityId: string
@@ -350,6 +364,7 @@ export type CampaignUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   story?: Prisma.StringFieldUpdateOperationsInput | string
   goalTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   identity?: Prisma.SocialIdentityUpdateOneRequiredWithoutCampaignsNestedInput
@@ -363,6 +378,7 @@ export type CampaignUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   story?: Prisma.StringFieldUpdateOperationsInput | string
   goalTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   identityId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -376,6 +392,7 @@ export type CampaignCreateManyInput = {
   title: string
   story?: string
   goalTokens?: number | null
+  endsAt?: Date | string | null
   closedAt?: Date | string | null
   createdAt?: Date | string
   identityId: string
@@ -388,6 +405,7 @@ export type CampaignUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   story?: Prisma.StringFieldUpdateOperationsInput | string
   goalTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -398,6 +416,7 @@ export type CampaignUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   story?: Prisma.StringFieldUpdateOperationsInput | string
   goalTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   identityId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -425,6 +444,7 @@ export type CampaignCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   story?: Prisma.SortOrder
   goalTokens?: Prisma.SortOrder
+  endsAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   identityId?: Prisma.SortOrder
@@ -441,6 +461,7 @@ export type CampaignMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   story?: Prisma.SortOrder
   goalTokens?: Prisma.SortOrder
+  endsAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   identityId?: Prisma.SortOrder
@@ -453,6 +474,7 @@ export type CampaignMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   story?: Prisma.SortOrder
   goalTokens?: Prisma.SortOrder
+  endsAt?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   identityId?: Prisma.SortOrder
@@ -569,6 +591,7 @@ export type CampaignCreateWithoutIdentityInput = {
   title: string
   story?: string
   goalTokens?: number | null
+  endsAt?: Date | string | null
   closedAt?: Date | string | null
   createdAt?: Date | string
   gifts?: Prisma.GiftCreateNestedManyWithoutCampaignInput
@@ -581,6 +604,7 @@ export type CampaignUncheckedCreateWithoutIdentityInput = {
   title: string
   story?: string
   goalTokens?: number | null
+  endsAt?: Date | string | null
   closedAt?: Date | string | null
   createdAt?: Date | string
   ledgerEntryId?: string | null
@@ -622,6 +646,7 @@ export type CampaignScalarWhereInput = {
   title?: Prisma.StringFilter<"Campaign"> | string
   story?: Prisma.StringFilter<"Campaign"> | string
   goalTokens?: Prisma.IntNullableFilter<"Campaign"> | number | null
+  endsAt?: Prisma.DateTimeNullableFilter<"Campaign"> | Date | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Campaign"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Campaign"> | Date | string
   identityId?: Prisma.StringFilter<"Campaign"> | string
@@ -634,6 +659,7 @@ export type CampaignCreateWithoutGiftsInput = {
   title: string
   story?: string
   goalTokens?: number | null
+  endsAt?: Date | string | null
   closedAt?: Date | string | null
   createdAt?: Date | string
   identity: Prisma.SocialIdentityCreateNestedOneWithoutCampaignsInput
@@ -646,6 +672,7 @@ export type CampaignUncheckedCreateWithoutGiftsInput = {
   title: string
   story?: string
   goalTokens?: number | null
+  endsAt?: Date | string | null
   closedAt?: Date | string | null
   createdAt?: Date | string
   identityId: string
@@ -674,6 +701,7 @@ export type CampaignUpdateWithoutGiftsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   story?: Prisma.StringFieldUpdateOperationsInput | string
   goalTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   identity?: Prisma.SocialIdentityUpdateOneRequiredWithoutCampaignsNestedInput
@@ -686,6 +714,7 @@ export type CampaignUncheckedUpdateWithoutGiftsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   story?: Prisma.StringFieldUpdateOperationsInput | string
   goalTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   identityId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -698,6 +727,7 @@ export type CampaignCreateWithoutLedgerEntryInput = {
   title: string
   story?: string
   goalTokens?: number | null
+  endsAt?: Date | string | null
   closedAt?: Date | string | null
   createdAt?: Date | string
   identity: Prisma.SocialIdentityCreateNestedOneWithoutCampaignsInput
@@ -710,6 +740,7 @@ export type CampaignUncheckedCreateWithoutLedgerEntryInput = {
   title: string
   story?: string
   goalTokens?: number | null
+  endsAt?: Date | string | null
   closedAt?: Date | string | null
   createdAt?: Date | string
   identityId: string
@@ -748,6 +779,7 @@ export type CampaignCreateManyIdentityInput = {
   title: string
   story?: string
   goalTokens?: number | null
+  endsAt?: Date | string | null
   closedAt?: Date | string | null
   createdAt?: Date | string
   ledgerEntryId?: string | null
@@ -759,6 +791,7 @@ export type CampaignUpdateWithoutIdentityInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   story?: Prisma.StringFieldUpdateOperationsInput | string
   goalTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   gifts?: Prisma.GiftUpdateManyWithoutCampaignNestedInput
@@ -771,6 +804,7 @@ export type CampaignUncheckedUpdateWithoutIdentityInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   story?: Prisma.StringFieldUpdateOperationsInput | string
   goalTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledgerEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -783,6 +817,7 @@ export type CampaignUncheckedUpdateManyWithoutIdentityInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   story?: Prisma.StringFieldUpdateOperationsInput | string
   goalTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledgerEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -794,6 +829,7 @@ export type CampaignCreateManyLedgerEntryInput = {
   title: string
   story?: string
   goalTokens?: number | null
+  endsAt?: Date | string | null
   closedAt?: Date | string | null
   createdAt?: Date | string
   identityId: string
@@ -805,6 +841,7 @@ export type CampaignUpdateWithoutLedgerEntryInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   story?: Prisma.StringFieldUpdateOperationsInput | string
   goalTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   identity?: Prisma.SocialIdentityUpdateOneRequiredWithoutCampaignsNestedInput
@@ -817,6 +854,7 @@ export type CampaignUncheckedUpdateWithoutLedgerEntryInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   story?: Prisma.StringFieldUpdateOperationsInput | string
   goalTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   identityId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -829,6 +867,7 @@ export type CampaignUncheckedUpdateManyWithoutLedgerEntryInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   story?: Prisma.StringFieldUpdateOperationsInput | string
   goalTokens?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   identityId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -871,6 +910,7 @@ export type CampaignSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   title?: boolean
   story?: boolean
   goalTokens?: boolean
+  endsAt?: boolean
   closedAt?: boolean
   createdAt?: boolean
   identityId?: boolean
@@ -887,6 +927,7 @@ export type CampaignSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   title?: boolean
   story?: boolean
   goalTokens?: boolean
+  endsAt?: boolean
   closedAt?: boolean
   createdAt?: boolean
   identityId?: boolean
@@ -901,6 +942,7 @@ export type CampaignSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   title?: boolean
   story?: boolean
   goalTokens?: boolean
+  endsAt?: boolean
   closedAt?: boolean
   createdAt?: boolean
   identityId?: boolean
@@ -915,13 +957,14 @@ export type CampaignSelectScalar = {
   title?: boolean
   story?: boolean
   goalTokens?: boolean
+  endsAt?: boolean
   closedAt?: boolean
   createdAt?: boolean
   identityId?: boolean
   ledgerEntryId?: boolean
 }
 
-export type CampaignOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "story" | "goalTokens" | "closedAt" | "createdAt" | "identityId" | "ledgerEntryId", ExtArgs["result"]["campaign"]>
+export type CampaignOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "story" | "goalTokens" | "endsAt" | "closedAt" | "createdAt" | "identityId" | "ledgerEntryId", ExtArgs["result"]["campaign"]>
 export type CampaignInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   identity?: boolean | Prisma.SocialIdentityDefaultArgs<ExtArgs>
   gifts?: boolean | Prisma.Campaign$giftsArgs<ExtArgs>
@@ -950,6 +993,7 @@ export type $CampaignPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     title: string
     story: string
     goalTokens: number | null
+    endsAt: Date | null
     closedAt: Date | null
     createdAt: Date
     identityId: string
@@ -1385,6 +1429,7 @@ export interface CampaignFieldRefs {
   readonly title: Prisma.FieldRef<"Campaign", 'String'>
   readonly story: Prisma.FieldRef<"Campaign", 'String'>
   readonly goalTokens: Prisma.FieldRef<"Campaign", 'Int'>
+  readonly endsAt: Prisma.FieldRef<"Campaign", 'DateTime'>
   readonly closedAt: Prisma.FieldRef<"Campaign", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Campaign", 'DateTime'>
   readonly identityId: Prisma.FieldRef<"Campaign", 'String'>

@@ -86,3 +86,8 @@ export type Campaign = Prisma.CampaignModel
  * 
  */
 export type GiftBatch = Prisma.GiftBatchModel
+/**
+ * Model ReviewFlag
+ * 
+ */
+export type ReviewFlag = Prisma.ReviewFlagModel

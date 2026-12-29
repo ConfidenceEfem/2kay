@@ -55,6 +55,8 @@ export type GiftMinAggregateOutputType = {
   fxRate: number | null
   createdAt: Date | null
   fundedAt: Date | null
+  refundedAt: Date | null
+  refundNote: string | null
   senderId: string | null
   recipientId: string | null
   campaignId: string | null
@@ -76,6 +78,8 @@ export type GiftMaxAggregateOutputType = {
   fxRate: number | null
   createdAt: Date | null
   fundedAt: Date | null
+  refundedAt: Date | null
+  refundNote: string | null
   senderId: string | null
   recipientId: string | null
   campaignId: string | null
@@ -97,6 +101,8 @@ export type GiftCountAggregateOutputType = {
   fxRate: number
   createdAt: number
   fundedAt: number
+  refundedAt: number
+  refundNote: number
   senderId: number
   recipientId: number
   campaignId: number
@@ -134,6 +140,8 @@ export type GiftMinAggregateInputType = {
   fxRate?: true
   createdAt?: true
   fundedAt?: true
+  refundedAt?: true
+  refundNote?: true
   senderId?: true
   recipientId?: true
   campaignId?: true
@@ -155,6 +163,8 @@ export type GiftMaxAggregateInputType = {
   fxRate?: true
   createdAt?: true
   fundedAt?: true
+  refundedAt?: true
+  refundNote?: true
   senderId?: true
   recipientId?: true
   campaignId?: true
@@ -176,6 +186,8 @@ export type GiftCountAggregateInputType = {
   fxRate?: true
   createdAt?: true
   fundedAt?: true
+  refundedAt?: true
+  refundNote?: true
   senderId?: true
   recipientId?: true
   campaignId?: true
@@ -284,6 +296,8 @@ export type GiftGroupByOutputType = {
   fxRate: number | null
   createdAt: Date
   fundedAt: Date | null
+  refundedAt: Date | null
+  refundNote: string | null
   senderId: string | null
   recipientId: string
   campaignId: string | null
@@ -328,6 +342,8 @@ export type GiftWhereInput = {
   fxRate?: Prisma.FloatNullableFilter<"Gift"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Gift"> | Date | string
   fundedAt?: Prisma.DateTimeNullableFilter<"Gift"> | Date | string | null
+  refundedAt?: Prisma.DateTimeNullableFilter<"Gift"> | Date | string | null
+  refundNote?: Prisma.StringNullableFilter<"Gift"> | string | null
   senderId?: Prisma.StringNullableFilter<"Gift"> | string | null
   recipientId?: Prisma.StringFilter<"Gift"> | string
   campaignId?: Prisma.StringNullableFilter<"Gift"> | string | null
@@ -353,6 +369,8 @@ export type GiftOrderByWithRelationInput = {
   fxRate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   fundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundNote?: Prisma.SortOrderInput | Prisma.SortOrder
   senderId?: Prisma.SortOrderInput | Prisma.SortOrder
   recipientId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -381,6 +399,8 @@ export type GiftWhereUniqueInput = Prisma.AtLeast<{
   fxRate?: Prisma.FloatNullableFilter<"Gift"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Gift"> | Date | string
   fundedAt?: Prisma.DateTimeNullableFilter<"Gift"> | Date | string | null
+  refundedAt?: Prisma.DateTimeNullableFilter<"Gift"> | Date | string | null
+  refundNote?: Prisma.StringNullableFilter<"Gift"> | string | null
   senderId?: Prisma.StringNullableFilter<"Gift"> | string | null
   recipientId?: Prisma.StringFilter<"Gift"> | string
   campaignId?: Prisma.StringNullableFilter<"Gift"> | string | null
@@ -406,6 +426,8 @@ export type GiftOrderByWithAggregationInput = {
   fxRate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   fundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  refundNote?: Prisma.SortOrderInput | Prisma.SortOrder
   senderId?: Prisma.SortOrderInput | Prisma.SortOrder
   recipientId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -435,6 +457,8 @@ export type GiftScalarWhereWithAggregatesInput = {
   fxRate?: Prisma.FloatNullableWithAggregatesFilter<"Gift"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Gift"> | Date | string
   fundedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Gift"> | Date | string | null
+  refundedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Gift"> | Date | string | null
+  refundNote?: Prisma.StringNullableWithAggregatesFilter<"Gift"> | string | null
   senderId?: Prisma.StringNullableWithAggregatesFilter<"Gift"> | string | null
   recipientId?: Prisma.StringWithAggregatesFilter<"Gift"> | string
   campaignId?: Prisma.StringNullableWithAggregatesFilter<"Gift"> | string | null
@@ -456,6 +480,8 @@ export type GiftCreateInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   sender?: Prisma.UserCreateNestedOneWithoutGiftsSentInput
   recipient: Prisma.SocialIdentityCreateNestedOneWithoutGiftsInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutGiftsInput
@@ -477,6 +503,8 @@ export type GiftUncheckedCreateInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   senderId?: string | null
   recipientId: string
   campaignId?: string | null
@@ -498,6 +526,8 @@ export type GiftUpdateInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sender?: Prisma.UserUpdateOneWithoutGiftsSentNestedInput
   recipient?: Prisma.SocialIdentityUpdateOneRequiredWithoutGiftsNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutGiftsNestedInput
@@ -519,6 +549,8 @@ export type GiftUncheckedUpdateInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
   campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -540,6 +572,8 @@ export type GiftCreateManyInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   senderId?: string | null
   recipientId: string
   campaignId?: string | null
@@ -561,6 +595,8 @@ export type GiftUpdateManyMutationInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GiftUncheckedUpdateManyInput = {
@@ -578,6 +614,8 @@ export type GiftUncheckedUpdateManyInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
   campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -609,6 +647,8 @@ export type GiftCountOrderByAggregateInput = {
   fxRate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   fundedAt?: Prisma.SortOrder
+  refundedAt?: Prisma.SortOrder
+  refundNote?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   recipientId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
@@ -637,6 +677,8 @@ export type GiftMaxOrderByAggregateInput = {
   fxRate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   fundedAt?: Prisma.SortOrder
+  refundedAt?: Prisma.SortOrder
+  refundNote?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   recipientId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
@@ -658,6 +700,8 @@ export type GiftMinOrderByAggregateInput = {
   fxRate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   fundedAt?: Prisma.SortOrder
+  refundedAt?: Prisma.SortOrder
+  refundNote?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   recipientId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
@@ -753,10 +797,6 @@ export type GiftUncheckedUpdateManyWithoutRecipientNestedInput = {
   update?: Prisma.GiftUpdateWithWhereUniqueWithoutRecipientInput | Prisma.GiftUpdateWithWhereUniqueWithoutRecipientInput[]
   updateMany?: Prisma.GiftUpdateManyWithWhereWithoutRecipientInput | Prisma.GiftUpdateManyWithWhereWithoutRecipientInput[]
   deleteMany?: Prisma.GiftScalarWhereInput | Prisma.GiftScalarWhereInput[]
-}
-
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
 }
 
 export type EnumGiftStatusFieldUpdateOperationsInput = {
@@ -878,6 +918,8 @@ export type GiftCreateWithoutSenderInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   recipient: Prisma.SocialIdentityCreateNestedOneWithoutGiftsInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutGiftsInput
   batch?: Prisma.GiftBatchCreateNestedOneWithoutGiftsInput
@@ -898,6 +940,8 @@ export type GiftUncheckedCreateWithoutSenderInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   recipientId: string
   campaignId?: string | null
   batchId?: string | null
@@ -947,6 +991,8 @@ export type GiftScalarWhereInput = {
   fxRate?: Prisma.FloatNullableFilter<"Gift"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Gift"> | Date | string
   fundedAt?: Prisma.DateTimeNullableFilter<"Gift"> | Date | string | null
+  refundedAt?: Prisma.DateTimeNullableFilter<"Gift"> | Date | string | null
+  refundNote?: Prisma.StringNullableFilter<"Gift"> | string | null
   senderId?: Prisma.StringNullableFilter<"Gift"> | string | null
   recipientId?: Prisma.StringFilter<"Gift"> | string
   campaignId?: Prisma.StringNullableFilter<"Gift"> | string | null
@@ -968,6 +1014,8 @@ export type GiftCreateWithoutRecipientInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   sender?: Prisma.UserCreateNestedOneWithoutGiftsSentInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutGiftsInput
   batch?: Prisma.GiftBatchCreateNestedOneWithoutGiftsInput
@@ -988,6 +1036,8 @@ export type GiftUncheckedCreateWithoutRecipientInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   senderId?: string | null
   campaignId?: string | null
   batchId?: string | null
@@ -1034,6 +1084,8 @@ export type GiftCreateWithoutCampaignInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   sender?: Prisma.UserCreateNestedOneWithoutGiftsSentInput
   recipient: Prisma.SocialIdentityCreateNestedOneWithoutGiftsInput
   batch?: Prisma.GiftBatchCreateNestedOneWithoutGiftsInput
@@ -1054,6 +1106,8 @@ export type GiftUncheckedCreateWithoutCampaignInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   senderId?: string | null
   recipientId: string
   batchId?: string | null
@@ -1100,6 +1154,8 @@ export type GiftCreateWithoutBatchInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   sender?: Prisma.UserCreateNestedOneWithoutGiftsSentInput
   recipient: Prisma.SocialIdentityCreateNestedOneWithoutGiftsInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutGiftsInput
@@ -1120,6 +1176,8 @@ export type GiftUncheckedCreateWithoutBatchInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   senderId?: string | null
   recipientId: string
   campaignId?: string | null
@@ -1166,6 +1224,8 @@ export type GiftCreateManySenderInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   recipientId: string
   campaignId?: string | null
   batchId?: string | null
@@ -1186,6 +1246,8 @@ export type GiftUpdateWithoutSenderInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipient?: Prisma.SocialIdentityUpdateOneRequiredWithoutGiftsNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutGiftsNestedInput
   batch?: Prisma.GiftBatchUpdateOneWithoutGiftsNestedInput
@@ -1206,6 +1268,8 @@ export type GiftUncheckedUpdateWithoutSenderInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
   campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1226,6 +1290,8 @@ export type GiftUncheckedUpdateManyWithoutSenderInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
   campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1246,6 +1312,8 @@ export type GiftCreateManyRecipientInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   senderId?: string | null
   campaignId?: string | null
   batchId?: string | null
@@ -1266,6 +1334,8 @@ export type GiftUpdateWithoutRecipientInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sender?: Prisma.UserUpdateOneWithoutGiftsSentNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutGiftsNestedInput
   batch?: Prisma.GiftBatchUpdateOneWithoutGiftsNestedInput
@@ -1286,6 +1356,8 @@ export type GiftUncheckedUpdateWithoutRecipientInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1306,6 +1378,8 @@ export type GiftUncheckedUpdateManyWithoutRecipientInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1326,6 +1400,8 @@ export type GiftCreateManyCampaignInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   senderId?: string | null
   recipientId: string
   batchId?: string | null
@@ -1346,6 +1422,8 @@ export type GiftUpdateWithoutCampaignInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sender?: Prisma.UserUpdateOneWithoutGiftsSentNestedInput
   recipient?: Prisma.SocialIdentityUpdateOneRequiredWithoutGiftsNestedInput
   batch?: Prisma.GiftBatchUpdateOneWithoutGiftsNestedInput
@@ -1366,6 +1444,8 @@ export type GiftUncheckedUpdateWithoutCampaignInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1386,6 +1466,8 @@ export type GiftUncheckedUpdateManyWithoutCampaignInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
   batchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1406,6 +1488,8 @@ export type GiftCreateManyBatchInput = {
   fxRate?: number | null
   createdAt?: Date | string
   fundedAt?: Date | string | null
+  refundedAt?: Date | string | null
+  refundNote?: string | null
   senderId?: string | null
   recipientId: string
   campaignId?: string | null
@@ -1426,6 +1510,8 @@ export type GiftUpdateWithoutBatchInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sender?: Prisma.UserUpdateOneWithoutGiftsSentNestedInput
   recipient?: Prisma.SocialIdentityUpdateOneRequiredWithoutGiftsNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutGiftsNestedInput
@@ -1446,6 +1532,8 @@ export type GiftUncheckedUpdateWithoutBatchInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
   campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1466,6 +1554,8 @@ export type GiftUncheckedUpdateManyWithoutBatchInput = {
   fxRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   fundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  refundNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recipientId?: Prisma.StringFieldUpdateOperationsInput | string
   campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1488,6 +1578,8 @@ export type GiftSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   fxRate?: boolean
   createdAt?: boolean
   fundedAt?: boolean
+  refundedAt?: boolean
+  refundNote?: boolean
   senderId?: boolean
   recipientId?: boolean
   campaignId?: boolean
@@ -1513,6 +1605,8 @@ export type GiftSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   fxRate?: boolean
   createdAt?: boolean
   fundedAt?: boolean
+  refundedAt?: boolean
+  refundNote?: boolean
   senderId?: boolean
   recipientId?: boolean
   campaignId?: boolean
@@ -1538,6 +1632,8 @@ export type GiftSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   fxRate?: boolean
   createdAt?: boolean
   fundedAt?: boolean
+  refundedAt?: boolean
+  refundNote?: boolean
   senderId?: boolean
   recipientId?: boolean
   campaignId?: boolean
@@ -1563,13 +1659,15 @@ export type GiftSelectScalar = {
   fxRate?: boolean
   createdAt?: boolean
   fundedAt?: boolean
+  refundedAt?: boolean
+  refundNote?: boolean
   senderId?: boolean
   recipientId?: boolean
   campaignId?: boolean
   batchId?: boolean
 }
 
-export type GiftOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tokens" | "amountKobo" | "message" | "anonymous" | "senderName" | "senderEmail" | "status" | "koraReference" | "paymentCurrency" | "paymentAmount" | "fxRate" | "createdAt" | "fundedAt" | "senderId" | "recipientId" | "campaignId" | "batchId", ExtArgs["result"]["gift"]>
+export type GiftOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tokens" | "amountKobo" | "message" | "anonymous" | "senderName" | "senderEmail" | "status" | "koraReference" | "paymentCurrency" | "paymentAmount" | "fxRate" | "createdAt" | "fundedAt" | "refundedAt" | "refundNote" | "senderId" | "recipientId" | "campaignId" | "batchId", ExtArgs["result"]["gift"]>
 export type GiftInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sender?: boolean | Prisma.Gift$senderArgs<ExtArgs>
   recipient?: boolean | Prisma.SocialIdentityDefaultArgs<ExtArgs>
@@ -1612,6 +1710,8 @@ export type $GiftPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     fxRate: number | null
     createdAt: Date
     fundedAt: Date | null
+    refundedAt: Date | null
+    refundNote: string | null
     senderId: string | null
     recipientId: string
     campaignId: string | null
@@ -2057,6 +2157,8 @@ export interface GiftFieldRefs {
   readonly fxRate: Prisma.FieldRef<"Gift", 'Float'>
   readonly createdAt: Prisma.FieldRef<"Gift", 'DateTime'>
   readonly fundedAt: Prisma.FieldRef<"Gift", 'DateTime'>
+  readonly refundedAt: Prisma.FieldRef<"Gift", 'DateTime'>
+  readonly refundNote: Prisma.FieldRef<"Gift", 'String'>
   readonly senderId: Prisma.FieldRef<"Gift", 'String'>
   readonly recipientId: Prisma.FieldRef<"Gift", 'String'>
   readonly campaignId: Prisma.FieldRef<"Gift", 'String'>

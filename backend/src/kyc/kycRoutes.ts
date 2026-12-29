@@ -1,3 +1,5 @@
+import { sentInWindow } from "../limits/sendLimits.js";
+import { WITHDRAW_DAY_MS, WITHDRAW_WINDOW_MS, withdrawnSince } from "../limits/withdrawalLimits.js";
 import { Router } from "express";
 import { getUserId, requireAuth } from "../auth/authMiddleware.js";
 import type { TokenOptions } from "../auth/token.js";
@@ -34,7 +36,13 @@ export function createKycRouter({ db, kora, jwt, identityHashSecret }: KycRouter
       const tier = tierOf(user);
       // What the next step up would unlock. Past NIN the only step is a review by us, which isn't self-service.
       const next = tier === "NONE" ? "BVN" : tier === "BVN" ? "NIN" : null;
-      const levels = { tier, limits: limitsFor(tier), nextLimits: next ? limitsFor(next) : null };
+      const userId = getUserId(res);
+      const usage = {
+        withdrawnTodayKobo: await withdrawnSince(db, userId, WITHDRAW_DAY_MS),
+        withdrawn30dKobo: await withdrawnSince(db, userId, WITHDRAW_WINDOW_MS),
+        sent30dKobo: await sentInWindow(db, { id: userId, email: (await db.user.findUnique({ where: { id: userId }, select: { email: true } }))?.email ?? "" }),
+      };
+      const levels = { tier, limits: limitsFor(tier), nextLimits: next ? limitsFor(next) : null, usage };
       res.json(
         user.kycVerifiedAt && user.kycFullName
           ? { verified: true, fullName: user.kycFullName, ninVerified: Boolean(user.ninVerifiedAt), ...levels }

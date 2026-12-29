@@ -87,6 +87,21 @@ describe.skipIf(!hasTestDb)("kyc routes", () => {
     expect(status.body.nextLimits).toMatchObject({ sendPerGiftKobo: 50_000_000, withdrawDailyKobo: 50_000_000 }); // after NIN
   });
 
+  it("reports how much of the limits the person has used", async () => {
+    const { app } = appWith(matching);
+    const user = await db.user.findFirstOrThrow();
+    const identity = await db.socialIdentity.create({ data: { platform: "TELEGRAM", username: "ada_u", userId: user.id } });
+    const mk = (status: "PAID" | "FAILED", amountKobo: number, hoursAgo: number, ref: string) =>
+      db.withdrawal.create({
+        data: { userId: user.id, identityId: identity.id, amountKobo, status, createdAt: new Date(Date.now() - hoursAgo * 3_600_000), payoutCurrency: "NGN", destinationType: "bank_account", destinationCode: "044", destinationAccount: "0123456789", payoutReference: ref },
+      });
+    await mk("PAID", 100_000, 2, "r1");
+    await mk("PAID", 200_000, 72, "r2");
+    await mk("FAILED", 999_000, 1, "r3"); // gave the money back, so it does not count
+    const status = await request(app).get("/kyc").set("Authorization", `Bearer ${token}`);
+    expect(status.body.usage).toEqual({ withdrawnTodayKobo: 100_000, withdrawn30dKobo: 300_000, sent30dKobo: 0 });
+  });
+
   it("answers not verified, without an error, when the details do not match", async () => {
     const mismatch: Reply = {
       status: 200,

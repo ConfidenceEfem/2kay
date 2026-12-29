@@ -94,7 +94,7 @@ export default function Withdraw() {
   }
 
   async function fail(err: unknown) {
-    setError(err instanceof ApiError ? (err.code === "LIMIT_EXCEEDED" && err.issues[0]) || err.message : "Something went wrong. Try again.");
+    setError(err instanceof ApiError ? ((err.code === "LIMIT_EXCEEDED" || err.code === "FUNDS_LOCKED") && err.issues[0]) || err.message : "Something went wrong. Try again.");
   }
 
   async function submitBank(e: FormEvent) {

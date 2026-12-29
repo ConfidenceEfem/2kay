@@ -6,7 +6,7 @@ import { formatNaira } from "../lib/money";
 import Button, { ButtonLink } from "../components/Button";
 import { FormError, TextField } from "../components/Field";
 import PageHeading from "../components/PageHeading";
-import SelfieCapture from "../components/SelfCapture"
+import SelfieCapture from "../components/SelfieCapture"
 import StatusPanel from "../components/StatusPanel";
 
 interface Limits { sendPerGiftKobo: number; sendWindowKobo: number; withdrawDailyKobo: number; withdrawWindowKobo: number }

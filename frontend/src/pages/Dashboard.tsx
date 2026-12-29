@@ -10,9 +10,26 @@ import type { Platform } from "../components/PlatformIcon";
 
 interface Identity { id: string; platform: Platform; username: string; balanceKobo: number }
 interface Overview { identities: Identity[]; totalKobo: number }
-interface Limits { sendPerGiftKobo: number; withdrawDailyKobo: number }
-interface Kyc { verified: boolean; ninVerified: boolean; tier: string; limits: Limits; nextLimits: Limits | null }
+interface Limits { sendPerGiftKobo: number; sendWindowKobo: number; withdrawDailyKobo: number; withdrawWindowKobo: number }
+interface Usage { withdrawnTodayKobo: number; withdrawn30dKobo: number; sent30dKobo: number }
+interface Kyc { verified: boolean; ninVerified: boolean; tier: string; limits: Limits; nextLimits: Limits | null; usage?: Usage }
 interface ReceivedGift { id: string; amountKobo: number; from: string | null; fundedAt: string | null; recipient: { platform: Platform; username: string } }
+
+// One line of a limit: how much is used, with a bar that turns amber near the cap
+function UsageBar({ label, used, cap }: { label: string; used: number; cap: number }) {
+  const pct = cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : 0;
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3 text-[0.95rem]">
+        <span className="font-bold">{label}</span>
+        <span className="text-bottle-soft">{formatNaira(used / 100)} of {formatNaira(cap / 100)}</span>
+      </div>
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-mist" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+        <div className={`h-full rounded-full ${pct >= 90 ? "bg-marigold" : "bg-pay"}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -80,6 +97,18 @@ export default function Dashboard() {
             </div>
           </div>
           {!kyc.ninVerified && <ButtonLink to="/verify" variant="outline" className="shrink-0">{kyc.verified ? "Raise my limits" : "Verify now"}</ButtonLink>}
+        </div>
+      )}
+
+      {kyc?.usage && (
+        <div className="mt-5 rounded-[1.75rem] bg-white p-5 sm:p-6">
+          <p className="text-lg font-extrabold">Your limits</p>
+          <div className="mt-4 grid gap-5 sm:grid-cols-3">
+            {kyc.verified && <UsageBar label="Withdrawn today" used={kyc.usage.withdrawnTodayKobo} cap={kyc.limits.withdrawDailyKobo} />}
+            {kyc.verified && <UsageBar label="Withdrawn in 30 days" used={kyc.usage.withdrawn30dKobo} cap={kyc.limits.withdrawWindowKobo} />}
+            <UsageBar label="Sent in 30 days" used={kyc.usage.sent30dKobo} cap={kyc.limits.sendWindowKobo} />
+          </div>
+          {!kyc.ninVerified && <p className="mt-4 text-sm text-bottle-soft">Need more room? <Link to="/verify" className="font-bold text-bottle underline decoration-pay decoration-[3px] underline-offset-[6px]">Verify to raise your limits</Link>.</p>}
         </div>
       )}
 
