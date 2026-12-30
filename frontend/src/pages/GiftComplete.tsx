@@ -16,7 +16,7 @@ const MAX_TRIES = 20;
 
 export default function GiftComplete() {
   const [params] = useSearchParams();
-  const reference = params.get("reference") ?? params.get("ref");
+  const reference = params.get("reference") ?? params.get("ref") ?? params.get("tx_ref");
   const [gift, setGift] = useState<GiftInfo | null>(null);
   const [tries, setTries] = useState(0);
   const [failed, setFailed] = useState(false);

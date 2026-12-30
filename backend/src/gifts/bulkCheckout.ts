@@ -1,13 +1,12 @@
 import type { Db } from "../db/client.js";
-import { initializeCheckout } from "../kora/checkout.js";
-import type { KoraClient } from "../kora/koraClient.js";
+import type { Collections } from "../payments/collections.js";
 import { createBulkGift, failBatch } from "./bulkService.js";
 import type { CheckoutUrls } from "./giftCheckout.js";
 import type { Sender } from "./giftService.js";
 
 export async function startBulkCheckout(
   db: Db,
-  kora: KoraClient,
+  collections: Collections,
   sender: Sender & { id: string },
   input: unknown,
   urls: CheckoutUrls
@@ -15,7 +14,7 @@ export async function startBulkCheckout(
   const batch = await createBulkGift(db, sender, input);
 
   try {
-    const checkout = await initializeCheckout(kora, {
+    const checkout = await collections.initializeCheckout({
       reference: batch.koraReference,
       amountKobo: batch.totalKobo,
       paymentCurrency: batch.paymentCurrency,

@@ -17,6 +17,8 @@ import { createKoraWebhookRouter } from "./webhooks/koraWebhookRoute.js";
 import { createWithdrawalRouter } from "./withdrawals/withdrawalRoutes.js";
 import { createGiftNotifier } from "./email/giftEmails.js";
 import type { Mailer } from "./email/mailer.js";
+import type { Collections } from "./payments/collections.js";
+import { createFlutterwaveWebhookRouter } from "./webhooks/flutterwaveWebhookRoute.js";
 import { createAdminRouter } from "./admin/adminRoutes.js";
 import { createCampaignRouter } from "./campaigns/campaignRoutes.js";
 import { createPinRouter } from "./pin/pinRoutes.js";
@@ -30,6 +32,8 @@ export interface AppOptions {
   bcryptCost?: number;
   kora?: KoraClient; // already holds the secret and public keys it needs
   koraSecretKey?: string; // used only to verify webhook signatures
+  collections?: Collections; // who takes the sender's money; Kora when left out
+  flutterwaveSecretHash?: string; // checks that a webhook really comes from Flutterwave
   telegramBotToken?: string;
   claimProviders?: ClaimProviders; // X and TikTok logins, for claiming a handle
   rateLimits?: RateLimitConfig; // leave out to switch limiting off (tests)
@@ -40,7 +44,7 @@ export interface AppOptions {
 }
 
 export function createApp(options: AppOptions = {}) {
-  const { db, jwt, kora, koraSecretKey, frontendUrl, backendUrl, telegramBotToken, claimProviders, rateLimits, trustProxy,requirePin, mailer, identityHashSecret } =
+  const { db, jwt, kora, koraSecretKey, collections, flutterwaveSecretHash, frontendUrl, backendUrl, telegramBotToken, claimProviders, rateLimits, trustProxy,requirePin, mailer, identityHashSecret } =
     options;
 
       const onGiftFunded = db && mailer && frontendUrl ? createGiftNotifier({ db, mailer, frontendUrl }) : undefined;
@@ -92,6 +96,10 @@ export function createApp(options: AppOptions = {}) {
     app.use("/pin", createPinRouter({ db, jwt, bcryptCost: options.bcryptCost }));
   }
 
+  if (db && collections && flutterwaveSecretHash) {
+    app.use("/webhooks", createFlutterwaveWebhookRouter({ db, collections, secretHash: flutterwaveSecretHash, onGiftFunded, onBatchFunded }));
+  }
+
   if (db && kora && koraSecretKey) {
    app.use("/webhooks", createKoraWebhookRouter({ db, kora, secretKey: koraSecretKey, onGiftFunded, onBatchFunded }));
   }
@@ -110,6 +118,7 @@ export function createApp(options: AppOptions = {}) {
       createGiftRouter({
         db,
         kora,
+        collections,
         jwt,
         redirectUrl: `${frontendUrl}/gift/complete`,
         bulkRedirectUrl: `${frontendUrl}/gift/bulk-complete`,

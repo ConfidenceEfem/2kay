@@ -3,6 +3,7 @@ import type { Db } from "../db/client.js";
 import { KoraApiError } from "../kora/koraClient.js";
 import type { KoraClient } from "../kora/koraClient.js";
 import { createTestDb, hasTestDb, resetDb } from "../test/db.js";
+import { koraCollections } from "../payments/koraCollections.js";
 import { startGiftCheckout } from "./giftCheckout.js";
 
 const input = { platform: "TELEGRAM", username: "ada_lovelace", tokens: 5, paymentCurrency: "USD" };
@@ -39,7 +40,7 @@ describe.skipIf(!hasTestDb)("startGiftCheckout", () => {
       checkout_url: "https://checkout.korapay.com/abc/pay",
     }));
 
-    const result = await startGiftCheckout(db, kora, sender, input, urls);
+    const result = await startGiftCheckout(db, koraCollections(kora), sender, input, urls);
 
     expect(result.checkoutUrl).toBe("https://checkout.korapay.com/abc/pay");
     expect(result.gift.status).toBe("PENDING");
@@ -58,7 +59,7 @@ describe.skipIf(!hasTestDb)("startGiftCheckout", () => {
   it("does not credit anyone just because a checkout link was created", async () => {
     const kora = fakeKora(async () => ({ checkout_url: "https://checkout.korapay.com/abc/pay" }));
 
-    await startGiftCheckout(db, kora, sender, input, urls);
+    await startGiftCheckout(db, koraCollections(kora), sender, input, urls);
 
     expect(await db.ledgerEntry.count()).toBe(0);
   });
@@ -68,7 +69,7 @@ describe.skipIf(!hasTestDb)("startGiftCheckout", () => {
       throw new KoraApiError("Currency not supported", 400);
     });
 
-    await expect(startGiftCheckout(db, kora, sender, input, urls)).rejects.toMatchObject({
+    await expect(startGiftCheckout(db, koraCollections(kora), sender, input, urls)).rejects.toMatchObject({
       message: "Currency not supported",
     });
 
@@ -80,7 +81,7 @@ describe.skipIf(!hasTestDb)("startGiftCheckout", () => {
   it("does not call Kora or save anything for invalid input", async () => {
     const kora = fakeKora(async () => ({ checkout_url: "x" }));
 
-    await expect(startGiftCheckout(db, kora, sender, { ...input, tokens: 0 }, urls)).rejects.toMatchObject({
+    await expect(startGiftCheckout(db, koraCollections(kora), sender, { ...input, tokens: 0 }, urls)).rejects.toMatchObject({
       code: "INVALID_INPUT",
     });
 

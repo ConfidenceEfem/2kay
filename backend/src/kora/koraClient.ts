@@ -1,15 +1,9 @@
-export class KoraApiError extends Error {
-  constructor(
-    message: string,
-    public readonly status: number, // HTTP status, or 0 if we never got a response
-    public readonly body?: unknown
-  ) {
-    super(message);
-    this.name = "KoraApiError";
-  }
+import { PaymentProviderError } from "../payments/errors.js";
 
-  get isOutcomeUncertain(): boolean {
-    return this.status === 0 || this.status >= 500;
+export class KoraApiError extends PaymentProviderError {
+  constructor(message: string, status: number, body?: unknown) {
+    super(message, status, body);
+    this.name = "KoraApiError";
   }
 }
 

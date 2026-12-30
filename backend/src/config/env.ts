@@ -24,6 +24,12 @@ const envSchema = z
     KORA_SECRET_KEY: z.string().min(1),
     KORA_PUBLIC_KEY: z.string().min(1).optional(),
     KORA_BASE_URL: z.url().default("https://api.korapay.com").transform(withoutTrailingSlash),
+    // Who takes the sender's money. Kora until told otherwise.
+    PAYMENTS_PROVIDER: z.enum(["kora", "flutterwave"]).default("kora"),
+    FLUTTERWAVE_SECRET_KEY: z.string().min(1).optional(),
+    // The "secret hash" you type into Flutterwave's webhook settings. Flutterwave sends it back with every webhook.
+    FLUTTERWAVE_SECRET_HASH: z.string().min(16, "must be at least 16 characters").optional(),
+    FLUTTERWAVE_BASE_URL: z.url().default("https://api.flutterwave.com").transform(withoutTrailingSlash),
     TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
     X_CLIENT_ID: z.string().min(1).optional(),
     X_CLIENT_SECRET: z.string().min(1).optional(),
@@ -36,6 +42,11 @@ const envSchema = z
     EMAIL_FROM_NAME: z.string().min(1).default("2kay"),
   })
   .superRefine((value, ctx) => {
+    if (value.PAYMENTS_PROVIDER === "flutterwave") {
+      for (const name of ["FLUTTERWAVE_SECRET_KEY", "FLUTTERWAVE_SECRET_HASH"] as const) {
+        if (!value[name]) ctx.addIssue({ code: "custom", path: [name], message: `is required when PAYMENTS_PROVIDER is flutterwave` });
+      }
+    }
     for (const [first, second] of CREDENTIAL_PAIRS) {
       if (Boolean(value[first]) !== Boolean(value[second])) {
         ctx.addIssue({

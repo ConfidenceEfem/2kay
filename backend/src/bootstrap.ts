@@ -5,6 +5,9 @@ import { getDb } from "./db/client.js";
 import { createBrevoMailer } from "./email/mailer.js";
 import { PRODUCTION_LIMITS } from "./http/rateLimit.js";
 import { createKoraClient } from "./kora/koraClient.js";
+import { createFlutterwaveClient } from "./payments/flutterwaveClient.js";
+import { flutterwaveCollections } from "./payments/flutterwaveCollections.js";
+import { koraCollections } from "./payments/koraCollections.js";
 
 // Builds the whole backend from environment variables. Shared by the Render server and the Vercel function.
 export function bootstrap() {
@@ -20,6 +23,13 @@ export function bootstrap() {
     publicKey: env.KORA_PUBLIC_KEY,
     baseUrl: env.KORA_BASE_URL,
   });
+
+  // Who takes the sender's money. Withdrawals and identity checks still go through Kora for now.
+  const collections =
+    env.PAYMENTS_PROVIDER === "flutterwave"
+      ? flutterwaveCollections(createFlutterwaveClient({ secretKey: env.FLUTTERWAVE_SECRET_KEY!, baseUrl: env.FLUTTERWAVE_BASE_URL }))
+      : koraCollections(kora);
+  console.log(`Payments are taken by: ${collections.name}`);
 
   const claimProviders = createClaimProviders(env);
   console.log(`Social login switched on for: ${Object.keys(claimProviders).join(", ") || "none"}`);
@@ -37,6 +47,9 @@ export function bootstrap() {
     jwt: { secret: env.JWT_SECRET, expiresInSeconds: env.JWT_EXPIRES_IN_SECONDS },
     kora,
     koraSecretKey: env.KORA_SECRET_KEY,
+    collections,
+    flutterwaveSecretHash: env.PAYMENTS_PROVIDER === "flutterwave" ? env.FLUTTERWAVE_SECRET_HASH : undefined,
+    identityHashSecret: env.IDENTITY_HASH_SECRET,
     telegramBotToken: env.TELEGRAM_BOT_TOKEN,
     claimProviders,
     rateLimits: PRODUCTION_LIMITS,

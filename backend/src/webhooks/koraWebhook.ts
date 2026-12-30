@@ -1,8 +1,8 @@
 import type { Db } from "../db/client.js";
-import { failGift, fundGift } from "../gifts/giftService.js";
-import type { FundDetails } from "../gifts/giftService.js";
+import { failGift } from "../gifts/giftService.js";
 import type { KoraClient } from "../kora/koraClient.js";
-import { verifyCharge } from "../kora/verifyCharge.js";
+import { confirmGiftCharge } from "../payments/chargeConfirmation.js";
+import { koraCollections } from "../payments/koraCollections.js";
 import { settleWithdrawal } from "../withdrawals/withdrawalService.js";
 import { BULK_PREFIX, failBatch } from "../gifts/bulkService.js";
 import { handleBulkCharge } from "./bulkCharge.js";
@@ -59,55 +59,5 @@ export async function handleKoraWebhook(db: Db, kora: KoraClient, payload: KoraW
   
   if (reference.startsWith(BULK_PREFIX)) return handleBulkCharge(db, kora, reference, onBatchFunded);
 
-  const gift = await db.gift.findUnique({ where: { koraReference: reference } });
-  if (!gift) return "ignored";
-
-    if (gift.batchId) return "ignored"; 
-  if (gift.status === "FUNDED") return "already_funded";
-
-  // Never trust the webhook alone: ask Kora whether this payment really succeeded
-  const charge = await verifyCharge(kora, reference);
-
-  if (charge.status !== "success") {
-    if (charge.status === "failed") {
-      console.error(`[kora webhook] ${reference}: webhook said success but Kora says failed`);
-      return "needs_review";
-    }
-    return "unconfirmed";
-  }
-
-  if (!Number.isFinite(charge.amount) || charge.amount <= 0) {
-    console.error(`[kora webhook] ${reference}: Kora reported an unusable amount`);
-    return "needs_review";
-  }
-
-  const paidMinor = Math.round(charge.amount * 100);
-  let details: FundDetails = {};
-
-  if (charge.currency === "NGN") {
-    // Kora reports the naira value we collect: it must match the gift exactly
-    if (paidMinor !== gift.amountKobo) {
-      console.error(`[kora webhook] ${reference}: paid ${paidMinor} kobo but the gift is worth ${gift.amountKobo}`);
-      return "needs_review";
-    }
-    if (gift.paymentCurrency === "NGN") details = { paymentAmount: paidMinor };
-  } else if (charge.currency === gift.paymentCurrency) {
-    // Kora reports what the sender paid in their own currency: record it and the rate
-    details = { paymentAmount: paidMinor, fxRate: gift.amountKobo / 100 / charge.amount };
-  } else {
-    console.error(`[kora webhook] ${reference}: unexpected currency ${charge.currency}`);
-    return "needs_review";
-  }
-
-   const result = await fundGift(db, reference, details);
-  if (!result.applied) return "already_funded";
-
-  // Runs in the background: emails must never slow down or break the payment
-  if (onGiftFunded) {
-    void Promise.resolve()
-      .then(() => onGiftFunded(result.giftId))
-      .catch((error: Error) => console.error(`[gift ${result.giftId}] notification failed: ${error.message}`));
-  }
-
-  return "funded";
+  return confirmGiftCharge(db, koraCollections(kora), reference, onGiftFunded);
 }

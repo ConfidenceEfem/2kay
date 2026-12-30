@@ -1,6 +1,5 @@
 import type { Db } from "../db/client.js";
-import { initializeCheckout } from "../kora/checkout.js";
-import type { KoraClient } from "../kora/koraClient.js";
+import type { Collections } from "../payments/collections.js";
 import { createGift, failGift } from "./giftService.js";
 import type { Sender } from "./giftService.js";
 
@@ -9,11 +8,11 @@ export interface CheckoutUrls {
   notificationUrl: string;
 }
 
-export async function startGiftCheckout(db: Db, kora: KoraClient, sender: Sender, input: unknown, urls: CheckoutUrls) {
+export async function startGiftCheckout(db: Db, collections: Collections, sender: Sender, input: unknown, urls: CheckoutUrls) {
   const gift = await createGift(db, sender, input);
 
   try {
-    const checkout = await initializeCheckout(kora, {
+    const checkout = await collections.initializeCheckout({
       reference: gift.koraReference,
       amountKobo: gift.amountKobo,
       paymentCurrency: gift.paymentCurrency,

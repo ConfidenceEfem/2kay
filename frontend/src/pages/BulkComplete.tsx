@@ -18,7 +18,7 @@ const MAX_TRIES = 20;
 
 export default function BulkComplete() {
   const [params] = useSearchParams();
-  const reference = params.get("reference") ?? params.get("ref");
+  const reference = params.get("reference") ?? params.get("ref") ?? params.get("tx_ref");
   const [batch, setBatch] = useState<BatchInfo | null>(null);
   const [tries, setTries] = useState(0);
   const [failed, setFailed] = useState(false);

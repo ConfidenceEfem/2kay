@@ -3,9 +3,11 @@ import type { Response } from "express";
 import { getOptionalUserId, getUserId, optionalAuth, requireAuth } from "../auth/authMiddleware.js";
 import type { TokenOptions } from "../auth/token.js";
 import type { Db } from "../db/client.js";
-import { KoraApiError } from "../kora/koraClient.js";
+import { PaymentProviderError } from "../payments/errors.js";
 import type { KoraClient } from "../kora/koraClient.js";
-import { handleKoraWebhook } from "../webhooks/koraWebhook.js";
+import { confirmBatchCharge, confirmGiftCharge } from "../payments/chargeConfirmation.js";
+import type { Collections } from "../payments/collections.js";
+import { koraCollections } from "../payments/koraCollections.js";
 import { startGiftCheckout } from "./giftCheckout.js";
 import { GiftError } from "./giftService.js";
 import type { Sender } from "./giftService.js";
@@ -15,6 +17,7 @@ import { startBulkCheckout } from "./bulkCheckout.js";
 export interface GiftRouterDeps {
   db: Db;
   kora: KoraClient;
+  collections?: Collections; // who takes the sender's money; Kora unless told otherwise
   jwt: TokenOptions;
   redirectUrl: string;
   bulkRedirectUrl: string;
@@ -51,6 +54,7 @@ function unauthorized(res: Response) {
 export function createGiftRouter({
   db,
   kora,
+  collections = koraCollections(kora),
   jwt,
   redirectUrl,
   bulkRedirectUrl,
@@ -88,7 +92,7 @@ export function createGiftRouter({
         sender = { id: null, email: guestEmail.data };
       }
 
-      const { gift, checkoutUrl } = await startGiftCheckout(db, kora, sender, req.body, { redirectUrl, notificationUrl });
+      const { gift, checkoutUrl } = await startGiftCheckout(db, collections, sender, req.body, { redirectUrl, notificationUrl });
 
       res.status(201).json({
         gift: {
@@ -115,7 +119,7 @@ export function createGiftRouter({
         return;
       }
 
-      if (error instanceof KoraApiError) {
+      if (error instanceof PaymentProviderError) {
         // The provider's own message stays in our log, not in the response
         console.error("[gifts] could not start checkout:", error.message);
         res.status(502).json({
@@ -190,7 +194,7 @@ export function createGiftRouter({
         return;
       }
 
-      const { batch, checkoutUrl } = await startBulkCheckout(db, kora, user, req.body, {
+      const { batch, checkoutUrl } = await startBulkCheckout(db, collections, user, req.body, {
         redirectUrl: bulkRedirectUrl,
         notificationUrl,
       });
@@ -213,7 +217,7 @@ export function createGiftRouter({
         return;
       }
 
-      if (error instanceof KoraApiError) {
+      if (error instanceof PaymentProviderError) {
         console.error("[gifts] could not start bulk checkout:", error.message);
         res.status(502).json({
           error: { code: "PAYMENT_PROVIDER_ERROR", message: "We couldn't start the payment. Please try again." },
@@ -239,10 +243,11 @@ export function createGiftRouter({
 
       if (batch.status === "PENDING") {
         try {
-          await handleKoraWebhook(db, kora, { event: "charge.success", data: { reference } }, onGiftFunded, onBatchFunded);
+          await confirmBatchCharge(db, collections, reference, onBatchFunded);
           batch = (await db.giftBatch.findFirst({ where, select: publicBatchSelect })) ?? batch;
-        } catch {
-          // Kora can't confirm yet: the page asks again in a few seconds
+        } catch (error) {
+          // The provider can't confirm yet: the page asks again in a few seconds. Log it, so a stuck payment is not silent.
+          console.error(`[${collections.name}] could not confirm batch ${reference}:`, error instanceof Error ? error.message : "unknown error");
         }
       }
 
@@ -266,10 +271,10 @@ export function createGiftRouter({
       if (gift.status === "PENDING") {
      
         try {
-                   await handleKoraWebhook(db, kora, { event: "charge.success", data: { reference } }, onGiftFunded);
+                   await confirmGiftCharge(db, collections, reference, onGiftFunded);
           gift = (await db.gift.findFirst({ where, select: publicGiftSelect })) ?? gift;
-        } catch {
-
+        } catch (error) {
+          console.error(`[${collections.name}] could not confirm gift ${reference}:`, error instanceof Error ? error.message : "unknown error");
         }
       }
 
