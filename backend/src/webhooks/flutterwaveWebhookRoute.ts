@@ -4,6 +4,8 @@ import type { Db } from "../db/client.js";
 import { BULK_PREFIX } from "../gifts/bulkService.js";
 import { confirmBatchCharge, confirmGiftCharge } from "../payments/chargeConfirmation.js";
 import type { Collections } from "../payments/collections.js";
+import type { PayoutsSource } from "../payments/payouts.js";
+import { settleWithdrawal } from "../withdrawals/withdrawalService.js";
 
 // Flutterwave sends the secret hash you chose in its dashboard in the "verif-hash" header
 export function verifyFlutterwaveHash(header: string | undefined, secretHash: string): boolean {
@@ -16,12 +18,13 @@ export function verifyFlutterwaveHash(header: string | undefined, secretHash: st
 export interface FlutterwaveWebhookDeps {
   db: Db;
   collections: Collections;
+  payouts?: PayoutsSource; // set when withdrawals also go through Flutterwave
   secretHash: string;
   onGiftFunded?: (giftId: string) => void | Promise<void>;
   onBatchFunded?: (batchId: string) => void | Promise<void>;
 }
 
-export function createFlutterwaveWebhookRouter({ db, collections, secretHash, onGiftFunded, onBatchFunded }: FlutterwaveWebhookDeps): Router {
+export function createFlutterwaveWebhookRouter({ db, collections, payouts, secretHash, onGiftFunded, onBatchFunded }: FlutterwaveWebhookDeps): Router {
   const router = Router();
 
   router.post("/flutterwave", async (req, res, next) => {
@@ -30,7 +33,19 @@ export function createFlutterwaveWebhookRouter({ db, collections, secretHash, on
       return;
     }
 
-    const body = req.body as { event?: unknown; data?: { tx_ref?: unknown; status?: unknown } } | undefined;
+    const body = req.body as { event?: unknown; data?: { tx_ref?: unknown; reference?: unknown; status?: unknown } } | undefined;
+
+    // A payout finished or failed. Like a payment, this is only a nudge: we ask Flutterwave what really happened.
+    if (body?.event === "transfer.completed" && payouts && typeof body.data?.reference === "string") {
+      try {
+        const settled = await settleWithdrawal(db, payouts, body.data.reference);
+        res.status(settled === "unconfirmed" ? 503 : 200).json({ outcome: settled });
+      } catch (error) {
+        next(error);
+      }
+      return;
+    }
+
     const reference = body?.data?.tx_ref;
 
     // Only a finished, successful card or bank payment matters. A failed attempt can be retried on the same page,

@@ -1,5 +1,5 @@
 import type { Db } from "../db/client.js";
-import type { KoraClient } from "../kora/koraClient.js";
+import type { PayoutsSource } from "../payments/payouts.js";
 import { flagStaleWithdrawals, settleWithdrawal } from "./withdrawalService.js";
 
 export interface ReconcileOptions {
@@ -17,7 +17,7 @@ export interface ReconcileResult {
 }
 
 // Asks Kora about every withdrawal still open, so a lost webhook never leaves money stuck
-export async function reconcileWithdrawals(db: Db, kora: KoraClient, options: ReconcileOptions): Promise<ReconcileResult> {
+export async function reconcileWithdrawals(db: Db, kora: PayoutsSource, options: ReconcileOptions): Promise<ReconcileResult> {
   const now = options.now ?? new Date();
   const minAgeMs = options.minAgeMs ?? 30_000;
 

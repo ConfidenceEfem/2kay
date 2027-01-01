@@ -18,6 +18,7 @@ import { createWithdrawalRouter } from "./withdrawals/withdrawalRoutes.js";
 import { createGiftNotifier } from "./email/giftEmails.js";
 import type { Mailer } from "./email/mailer.js";
 import type { Collections } from "./payments/collections.js";
+import type { Payouts } from "./payments/payouts.js";
 import { createFlutterwaveWebhookRouter } from "./webhooks/flutterwaveWebhookRoute.js";
 import { createAdminRouter } from "./admin/adminRoutes.js";
 import { createCampaignRouter } from "./campaigns/campaignRoutes.js";
@@ -32,6 +33,7 @@ export interface AppOptions {
   bcryptCost?: number;
   kora?: KoraClient; // already holds the secret and public keys it needs
   koraSecretKey?: string; // used only to verify webhook signatures
+  payouts?: Payouts; // who sends money out (withdrawals, bank list); Kora when left out
   collections?: Collections; // who takes the sender's money; Kora when left out
   flutterwaveSecretHash?: string; // checks that a webhook really comes from Flutterwave
   telegramBotToken?: string;
@@ -44,7 +46,7 @@ export interface AppOptions {
 }
 
 export function createApp(options: AppOptions = {}) {
-  const { db, jwt, kora, koraSecretKey, collections, flutterwaveSecretHash, frontendUrl, backendUrl, telegramBotToken, claimProviders, rateLimits, trustProxy,requirePin, mailer, identityHashSecret } =
+  const { db, jwt, kora, koraSecretKey, collections, payouts, flutterwaveSecretHash, frontendUrl, backendUrl, telegramBotToken, claimProviders, rateLimits, trustProxy,requirePin, mailer, identityHashSecret } =
     options;
 
       const onGiftFunded = db && mailer && frontendUrl ? createGiftNotifier({ db, mailer, frontendUrl }) : undefined;
@@ -97,7 +99,7 @@ export function createApp(options: AppOptions = {}) {
   }
 
   if (db && collections && flutterwaveSecretHash) {
-    app.use("/webhooks", createFlutterwaveWebhookRouter({ db, collections, secretHash: flutterwaveSecretHash, onGiftFunded, onBatchFunded }));
+    app.use("/webhooks", createFlutterwaveWebhookRouter({ db, collections, payouts, secretHash: flutterwaveSecretHash, onGiftFunded, onBatchFunded }));
   }
 
   if (db && kora && koraSecretKey) {
@@ -109,7 +111,7 @@ export function createApp(options: AppOptions = {}) {
   }
 
   if (jwt && kora) {
-    app.use("/banks", createBankRouter({ jwt, kora }));
+    app.use("/banks", createBankRouter({ jwt, kora: payouts ?? kora }));
   }
 
   if (db && jwt && kora && frontendUrl && backendUrl) {
@@ -130,7 +132,7 @@ export function createApp(options: AppOptions = {}) {
   }
 
   if (db && jwt && kora && backendUrl) {
-    app.use("/withdrawals", createWithdrawalRouter({ db, kora, jwt, notificationUrl: `${backendUrl}/webhooks/kora`, requirePin }));
+    app.use("/withdrawals", createWithdrawalRouter({ db, kora: payouts ?? kora, jwt, notificationUrl: `${backendUrl}/webhooks/kora`, requirePin }));
   }
 
   app.use((_req, res) => {

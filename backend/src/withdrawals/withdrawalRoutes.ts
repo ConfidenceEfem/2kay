@@ -6,8 +6,8 @@ import type { Db } from "../db/client.js";
 import { sendError } from "../http/errors.js";
 import { PIN_ERRORS } from "../pin/pinRoutes.js";
 import { PinError, verifyPin } from "../pin/pinService.js";
-import { KoraApiError } from "../kora/koraClient.js";
-import type { KoraClient } from "../kora/koraClient.js";
+import { PaymentProviderError } from "../payments/errors.js";
+import type { PayoutsSource } from "../payments/payouts.js";
 import { FOREIGN_PAYOUTS, MAX_FOREIGN_WITHDRAWAL_TOKENS } from "./foreignCurrencies.js";
 import { confirmForeignWithdrawal, quoteForeignWithdrawal } from "./foreignWithdrawalService.js";
 import { MIN_WITHDRAWAL_TOKENS, WithdrawalError, requestWithdrawal, settleWithdrawal } from "./withdrawalService.js";
@@ -15,7 +15,7 @@ import type { WithdrawalErrorCode } from "./withdrawalService.js";
 
 export interface WithdrawalRouterDeps {
   db: Db;
-  kora: KoraClient;
+  kora: PayoutsSource;
   jwt: TokenOptions;
   notificationUrl: string;
   requirePin?: boolean; // money only leaves with the right PIN (switched off only in older tests)
@@ -62,9 +62,9 @@ function sendFailure(error: unknown, res: Response, next: NextFunction) {
     return;
   }
 
-  if (error instanceof KoraApiError) {
+  if (error instanceof PaymentProviderError) {
     // Only steps before any money is taken can fail this way
-    console.error(`[withdrawals] provider error before payout (Kora status ${error.status})`);
+    console.error(`[withdrawals] provider error before payout (provider status ${error.status})`);
     sendError(
       res,
       502,

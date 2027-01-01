@@ -2,7 +2,7 @@
 import { bootstrap } from "../dist/bootstrap.js";
 import { reconcileWithdrawals } from "../dist/withdrawals/reconcile.js";
 
-const { db, kora } = bootstrap();
+const { db, payouts } = bootstrap();
 
 export default async function handler(req, res) {
   const secret = process.env.CRON_SECRET;
@@ -10,6 +10,6 @@ export default async function handler(req, res) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
-  const result = await reconcileWithdrawals(db, kora, { staleAfterMs: 60 * 60 * 1000 });
+  const result = await reconcileWithdrawals(db, payouts, { staleAfterMs: 60 * 60 * 1000 });
   res.status(200).json(result);
 }

@@ -7,7 +7,9 @@ import { PRODUCTION_LIMITS } from "./http/rateLimit.js";
 import { createKoraClient } from "./kora/koraClient.js";
 import { createFlutterwaveClient } from "./payments/flutterwaveClient.js";
 import { flutterwaveCollections } from "./payments/flutterwaveCollections.js";
+import { flutterwavePayouts } from "./payments/flutterwavePayouts.js";
 import { koraCollections } from "./payments/koraCollections.js";
+import { koraPayouts } from "./payments/payouts.js";
 
 // Builds the whole backend from environment variables. Shared by the Render server and the Vercel function.
 export function bootstrap() {
@@ -25,11 +27,13 @@ export function bootstrap() {
   });
 
   // Who takes the sender's money. Withdrawals and identity checks still go through Kora for now.
-  const collections =
+  const flutterwave =
     env.PAYMENTS_PROVIDER === "flutterwave"
-      ? flutterwaveCollections(createFlutterwaveClient({ secretKey: env.FLUTTERWAVE_SECRET_KEY!, baseUrl: env.FLUTTERWAVE_BASE_URL }))
-      : koraCollections(kora);
-  console.log(`Payments are taken by: ${collections.name}`);
+      ? createFlutterwaveClient({ secretKey: env.FLUTTERWAVE_SECRET_KEY!, baseUrl: env.FLUTTERWAVE_BASE_URL })
+      : undefined;
+  const collections = flutterwave ? flutterwaveCollections(flutterwave) : koraCollections(kora);
+  const payouts = flutterwave ? flutterwavePayouts(flutterwave) : koraPayouts(kora);
+  console.log(`Payments are taken by: ${collections.name}. Payouts are sent by: ${payouts.name}`);
 
   const claimProviders = createClaimProviders(env);
   console.log(`Social login switched on for: ${Object.keys(claimProviders).join(", ") || "none"}`);
@@ -48,6 +52,7 @@ export function bootstrap() {
     kora,
     koraSecretKey: env.KORA_SECRET_KEY,
     collections,
+    payouts,
     flutterwaveSecretHash: env.PAYMENTS_PROVIDER === "flutterwave" ? env.FLUTTERWAVE_SECRET_HASH : undefined,
     identityHashSecret: env.IDENTITY_HASH_SECRET,
     telegramBotToken: env.TELEGRAM_BOT_TOKEN,
@@ -58,5 +63,5 @@ export function bootstrap() {
     mailer,
   });
 
-  return { env, db, kora, app };
+  return { env, db, kora, payouts, app };
 }

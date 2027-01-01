@@ -1,4 +1,4 @@
-import { KoraApiError } from "./koraClient.js";
+import { PaymentProviderError } from "../payments/errors.js";
 import type { KoraClient } from "./koraClient.js";
 
 export interface PayoutParams {
@@ -25,7 +25,7 @@ export type PayoutSubmission =
 
 // Kora says a 502/504 does not mean the payout failed. Only a clear refusal counts as one.
 // 408 (timeout) is ambiguous, so it is treated as uncertain too.
-export function isDefiniteRejection(error: KoraApiError): boolean {
+export function isDefiniteRejection(error: PaymentProviderError): boolean {
   return error.status !== 0 && error.status < 500 && error.status !== 408;
 }
 
@@ -85,7 +85,7 @@ export async function submitPayout(kora: KoraClient, params: PayoutParams): Prom
     const data = await kora.post<{ status?: unknown }>("/transactions/disburse", body);
     return { kind: "submitted", status: normalizePayoutStatus(data?.status) };
   } catch (error) {
-    if (!(error instanceof KoraApiError)) throw error; // a bug in our code is not a payout answer
+    if (!(error instanceof PaymentProviderError)) throw error; // a bug in our code is not a payout answer
 
     return isDefiniteRejection(error) ? { kind: "rejected", message: error.message } : { kind: "uncertain" };
   }

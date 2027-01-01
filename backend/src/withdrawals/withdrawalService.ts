@@ -3,11 +3,9 @@ import { z } from "zod";
 import type { Db } from "../db/client.js";
 import { tokensToKobo } from "../gifts/money.js";
 import { namesMatch } from "../kyc/nameMatch.js";
-import { resolveBankAccount } from "../kora/bankAccount.js";
-import { KoraApiError } from "../kora/koraClient.js";
-import type { KoraClient } from "../kora/koraClient.js";
-import { submitPayout, verifyPayout } from "../kora/payout.js";
-import type { PayoutSubmission } from "../kora/payout.js";
+import { PaymentProviderError } from "../payments/errors.js";
+import { asPayouts } from "../payments/payouts.js";
+import type { PayoutSubmission, PayoutsSource } from "../payments/payouts.js";
 import { InsufficientBalanceError, postCredit, postDebit } from "../ledger/ledgerService.js";
 import { enforceFundraiserLock } from "../limits/fundraiserLock.js";
 import { recordWithdrawalFlags } from "../review/recordFlags.js";
@@ -49,7 +47,7 @@ export const withdrawalInputSchema = z.object({
 });
 
 export interface WithdrawalDeps {
-  kora: KoraClient;
+  kora: PayoutsSource; // Kora's client, or any other payout provider
   notificationUrl?: string;
 }
 
@@ -67,12 +65,12 @@ export const publicWithdrawalSelect = {
 
 const OPEN_STATUSES = ["PROCESSING", "NEEDS_REVIEW"] as const;
 
-async function lookUpAccountName(kora: KoraClient, bankCode: string, accountNumber: string): Promise<string> {
+async function lookUpAccountName(kora: PayoutsSource, bankCode: string, accountNumber: string): Promise<string> {
   try {
-    return (await resolveBankAccount(kora, { bankCode, accountNumber })).accountName;
+    return (await asPayouts(kora).resolveBankAccount({ bankCode, accountNumber })).accountName;
   } catch (error) {
     // Only "that account does not exist" counts as a user mistake: a bad Kora key or outage must not look like one
-    if (error instanceof KoraApiError && [400, 404, 422].includes(error.status)) {
+    if (error instanceof PaymentProviderError && [400, 404, 422].includes(error.status)) {
       throw new WithdrawalError("ACCOUNT_NOT_FOUND");
     }
     throw error;
@@ -164,7 +162,7 @@ async function attemptPayout(
 ) {
   let submission: PayoutSubmission;
   try {
-    submission = await submitPayout(deps.kora, {
+    submission = await asPayouts(deps.kora).submit({
       reference: payout.reference,
       amount: payout.amountKobo / 100,
       currency: "NGN",
@@ -237,14 +235,14 @@ export async function flagForReview(db: Db, withdrawalId: string, reason: string
 export type SettleOutcome = "paid" | "refunded" | "unconfirmed" | "already_final" | "not_found";
 
 // Asks Kora what became of a payout and finishes the job. Safe to call any number of times, at any moment.
-export async function settleWithdrawal(db: Db, kora: KoraClient, payoutReference: string): Promise<SettleOutcome> {
+export async function settleWithdrawal(db: Db, kora: PayoutsSource, payoutReference: string): Promise<SettleOutcome> {
   const withdrawal = await db.withdrawal.findUnique({ where: { payoutReference } });
   if (!withdrawal) return "not_found";
   if (withdrawal.status === "PAID" || withdrawal.status === "FAILED") return "already_final";
 
   let status;
   try {
-    status = await verifyPayout(kora, payoutReference);
+    status = await asPayouts(kora).verify(payoutReference);
   } catch {
     return "unconfirmed"; // Kora could not answer: try again later
   }

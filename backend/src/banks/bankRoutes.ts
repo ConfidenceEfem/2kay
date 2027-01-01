@@ -2,12 +2,13 @@ import { Router } from "express";
 import { requireAuth } from "../auth/authMiddleware.js";
 import type { TokenOptions } from "../auth/token.js";
 import { sendError } from "../http/errors.js";
-import { KoraApiError } from "../kora/koraClient.js";
-import type { KoraClient } from "../kora/koraClient.js";
+import { PaymentProviderError } from "../payments/errors.js";
+import { asPayouts } from "../payments/payouts.js";
+import type { PayoutsSource } from "../payments/payouts.js";
 
 export interface BankRouterDeps {
   jwt: TokenOptions;
-  kora: KoraClient;
+  kora: PayoutsSource;
   cacheMs?: number;
   now?: () => number; // injectable so tests can move the clock
 }
@@ -27,7 +28,7 @@ export function createBankRouter({ jwt, kora, cacheMs = 60 * 60 * 1000, now = Da
   router.get("/", async (_req, res, next) => {
     try {
       if (!cache || now() >= cache.expiresAt) {
-        const banks = await kora.listBanks("NG");
+        const banks = await asPayouts(kora).listBanks("NG");
         cache = {
           banks: banks.map(({ name, code }) => ({ name, code })).sort((a, b) => a.name.localeCompare(b.name)),
           expiresAt: now() + cacheMs,
@@ -36,7 +37,7 @@ export function createBankRouter({ jwt, kora, cacheMs = 60 * 60 * 1000, now = Da
 
       res.json({ banks: cache.banks });
     } catch (error) {
-      if (error instanceof KoraApiError) {
+      if (error instanceof PaymentProviderError) {
         console.error(`[banks] could not load the bank list (Kora status ${error.status})`);
         sendError(res, 502, "BANKS_UNAVAILABLE", "We couldn't load the list of banks. Please try again.");
         return;

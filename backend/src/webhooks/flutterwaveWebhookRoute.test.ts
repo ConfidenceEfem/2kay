@@ -5,7 +5,9 @@ import type { Db } from "../db/client.js";
 import { createGift } from "../gifts/giftService.js";
 import type { Collections } from "../payments/collections.js";
 import { createTestDb, hasTestDb, resetDb } from "../test/db.js";
-import { payoutKora } from "../test/fixtures.js";
+import { createVerifiedUser, payoutKora, withdrawalInput } from "../test/fixtures.js";
+import { requestWithdrawal } from "../withdrawals/withdrawalService.js";
+import type { Payouts } from "../payments/payouts.js";
 import { verifyFlutterwaveHash } from "./flutterwaveWebhookRoute.js";
 
 const HASH = "a-long-shared-secret-hash";
@@ -85,5 +87,25 @@ describe.skipIf(!hasTestDb)("POST /webhooks/flutterwave", () => {
     expect((await send({ ...paid, data: { ...paid.data, tx_ref: "nobody" } })).body.outcome).toBe("ignored");
     expect(verify).not.toHaveBeenCalled();
     expect(await status()).toBe("PENDING");
+  });
+
+  describe("payout events", () => {
+    it("settles a withdrawal only on what Flutterwave itself says", async () => {
+      const { userId, identityId } = await createVerifiedUser(db, { username: "payout_person" });
+      const w = await requestWithdrawal(db, { kora: payoutKora().kora }, { id: userId }, withdrawalInput(identityId));
+      const payoutReference = (await db.withdrawal.findUniqueOrThrow({ where: { id: w.id } })).payoutReference;
+      const payouts = { name: "flutterwave", submit: vi.fn(), verify: vi.fn().mockResolvedValue("success") } as unknown as Payouts;
+      const collections: Collections = { name: "flutterwave", initializeCheckout: vi.fn(), verifyCharge: verify as never };
+      const app2 = createApp({ db, jwt, kora: payoutKora().kora, collections, payouts, flutterwaveSecretHash: HASH, frontendUrl: "https://app", backendUrl: "https://api" });
+      const event = { event: "transfer.completed", data: { reference: payoutReference, status: "SUCCESSFUL" } };
+
+      expect((await request(app2).post("/webhooks/flutterwave").set("verif-hash", "nope").send(event)).status).toBe(401);
+      expect((await db.withdrawal.findUniqueOrThrow({ where: { id: w.id } })).status).toBe("PROCESSING");
+
+      const res = await request(app2).post("/webhooks/flutterwave").set("verif-hash", HASH).send(event);
+      expect(res.body.outcome).toBe("paid");
+      expect(payouts.verify).toHaveBeenCalledWith(payoutReference);
+      expect((await db.withdrawal.findUniqueOrThrow({ where: { id: w.id } })).status).toBe("PAID");
+    });
   });
 });

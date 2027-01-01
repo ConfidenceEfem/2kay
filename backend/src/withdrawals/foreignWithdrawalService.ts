@@ -2,10 +2,10 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import type { Db } from "../db/client.js";
 import { tokensToKobo } from "../gifts/money.js";
-import { getConversionQuote, initiateConversion } from "../kora/conversion.js";
-import { KoraApiError } from "../kora/koraClient.js";
-import type { KoraClient } from "../kora/koraClient.js";
-import { isDefiniteRejection, submitPayout } from "../kora/payout.js";
+import { isDefiniteRejection } from "../kora/payout.js";
+import { PaymentProviderError } from "../payments/errors.js";
+import { asPayouts } from "../payments/payouts.js";
+import type { PayoutsSource } from "../payments/payouts.js";
 import { InsufficientBalanceError, isUniqueViolation, postDebit } from "../ledger/ledgerService.js";
 import { enforceFundraiserLock } from "../limits/fundraiserLock.js";
 import { recordWithdrawalFlags } from "../review/recordFlags.js";
@@ -23,7 +23,7 @@ import {
 } from "./withdrawalService.js";
 
 export interface ForeignDeps {
-  kora: KoraClient;
+  kora: PayoutsSource; // Kora's client, or any other payout provider
   jwtSecret: string;
   notificationUrl?: string;
   now?: () => Date; // injectable so tests can move the clock
@@ -79,8 +79,7 @@ export async function quoteForeignWithdrawal(db: Db, deps: ForeignDeps, user: { 
   await enforceNotFrozen(db, identity.id);
   await enforceFundraiserLock(db, identity.id, amountKobo);
 
-  const quote = await getConversionQuote(
-    deps.kora,
+  const quote = await asPayouts(deps.kora).quote(
     { toCurrency: currency, amountKobo, reference: `2kay_q_${randomBytes(8).toString("hex")}` },
     nowFrom(deps)
   );
@@ -190,8 +189,7 @@ export async function confirmForeignWithdrawal(db: Db, deps: ForeignDeps, user: 
   // Convert the naira at the quoted rate
   let convertedAmount: number;
   try {
-    const conversion = await initiateConversion(
-      deps.kora,
+    const conversion = await asPayouts(deps.kora).convert(
       {
         quote: {
           rateReference: claims.rateReference,
@@ -217,7 +215,7 @@ export async function confirmForeignWithdrawal(db: Db, deps: ForeignDeps, user: 
     if (error instanceof Error && error.message === "QUOTE_EXPIRED") {
       // The rate lapsed before we could use it. Nothing was converted, so the money goes back.
       await failWithdrawal(db, withdrawal.id, "The quote expired before the conversion");
-    } else if (error instanceof KoraApiError && isDefiniteRejection(error)) {
+    } else if (error instanceof PaymentProviderError && isDefiniteRejection(error)) {
       await failWithdrawal(db, withdrawal.id, `Conversion refused: ${error.message}`);
     } else {
       // We cannot tell whether the naira was converted, and Kora only gives us a conversion reference
@@ -230,7 +228,7 @@ export async function confirmForeignWithdrawal(db: Db, deps: ForeignDeps, user: 
 
   // Pay out the converted money
   try {
-    const submission = await submitPayout(deps.kora, {
+    const submission = await asPayouts(deps.kora).submit({
       reference: payoutReference,
       amount: convertedAmount,
       currency: claims.currency,
